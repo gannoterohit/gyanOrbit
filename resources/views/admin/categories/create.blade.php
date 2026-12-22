@@ -1,0 +1,84 @@
+@extends('layouts.admin')
+
+@section('title', 'Add category')
+
+@section('content')
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="font-serif text-4xl font-semibold text-navy">Add category</h1>
+            <p class="mt-1 text-sm text-ink/65">One compact form — switch language tabs to add English, Hindi, or Hinglish details.</p>
+        </div>
+        <a href="{{ route('admin.categories.index') }}" class="rounded-full border border-navy/15 bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-brand hover:text-brand">Back to categories</a>
+    </div>
+
+    <form method="post" action="{{ route('admin.categories.store') }}" class="mt-5 grid w-full gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        @csrf
+
+        <div class="grid gap-4 border-b border-navy/10 pb-5 sm:grid-cols-3">
+            <div>
+                <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/60" for="slug">Base slug <span class="font-normal lowercase text-ink/45">(auto)</span></label>
+                <input class="field font-mono text-sm" id="slug" name="slug" type="text" value="{{ old('slug') }}" placeholder="auto-generated">
+            </div>
+            <div>
+                <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/60" for="status">Status</label>
+                <select class="field" id="status" name="status">
+                    <option value="active" @selected(old('status', 'active') === 'active')>Active</option>
+                    <option value="inactive" @selected(old('status') === 'inactive')>Inactive</option>
+                </select>
+            </div>
+            <div>
+                <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/60" for="display_order">Display order</label>
+                <input class="field" id="display_order" name="display_order" type="number" min="0" value="{{ old('display_order', 0) }}">
+            </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Category languages">
+            @foreach ($locales as $code => $meta)
+                @php $isActive = $code === 'en'; @endphp
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected="{{ $isActive ? 'true' : 'false' }}"
+                    data-lang-tab="{{ $code }}"
+                    class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition {{ $isActive ? 'bg-navy text-white shadow-sm' : 'border border-navy/15 bg-white text-navy hover:bg-paper' }}">
+                    <span>{{ $meta['native'] }}</span>
+                    <span class="text-xs opacity-70">({{ $code }})</span>
+                </button>
+            @endforeach
+        </div>
+
+        @foreach ($locales as $code => $meta)
+            <div data-lang-panel="{{ $code }}" class="{{ $code === 'en' ? '' : 'hidden' }} grid gap-4">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1 block text-sm font-semibold text-navy">Name ({{ $meta['label'] }}) @if($code === 'en')<span class="text-red-600">*</span>@endif</label>
+                        <input class="field" name="translations[{{ $code }}][name]" type="text" value="{{ old("translations.{$code}.name") }}" @required($code === 'en') placeholder="Category name in {{ $meta['label'] }}">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-sm font-semibold text-navy">Slug ({{ $code }})</label>
+                        <input class="field font-mono text-sm" name="translations[{{ $code }}][slug]" type="text" value="{{ old("translations.{$code}.slug") }}" placeholder="auto-generated">
+                    </div>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-semibold text-navy">Description ({{ $meta['label'] }})</label>
+                    <textarea class="field" name="translations[{{ $code }}][description]" rows="2" placeholder="Short description for readers and search engines...">{{ old("translations.{$code}.description") }}</textarea>
+                </div>
+                <div class="grid gap-4 rounded-xl border border-navy/10 bg-paper p-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/60">SEO title</label>
+                        <input class="field" name="translations[{{ $code }}][seo_title]" type="text" value="{{ old("translations.{$code}.seo_title") }}">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/60">SEO description</label>
+                        <input class="field" name="translations[{{ $code }}][seo_description]" type="text" value="{{ old("translations.{$code}.seo_description") }}">
+                    </div>
+                </div>
+            </div>
+        @endforeach
+
+        <div class="flex flex-wrap items-center gap-3 border-t border-navy/10 pt-4">
+            <button class="rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy" type="submit">Create category</button>
+            <a href="{{ route('admin.categories.index') }}" class="rounded-full border border-navy/15 px-5 py-2.5 text-sm font-semibold text-navy hover:bg-paper">Cancel</a>
+        </div>
+    </form>
+@endsection

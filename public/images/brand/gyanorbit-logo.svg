@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="180" viewBox="0 0 720 180">
+<g transform="translate(8 10)">
+<path d="M20 105 A65 65 0 0 1 130 25" fill="none" stroke="#E9781C" stroke-width="8" stroke-linecap="round"/>
+<path d="M20 64 L58 82 L73 119 L73 132 L39 115 L20 110 Z" fill="#172B4D"/>
+<path d="M75 119 L90 82 L128 64 L128 110 L109 115 L75 132 Z" fill="#172B4D"/>
+<path d="M74 119 V132 M76 119 V132" stroke="#E9781C" stroke-width="3"/>
+<path d="M45 40 L74 28 L103 40 L74 52 Z" fill="#172B4D"/>
+<path d="M96 40 V57" stroke="#E9781C" stroke-width="3"/>
+<path d="M116 19 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5z" fill="#E9781C"/>
+</g>
+<text x="178" y="105" font-family="Arial, sans-serif" font-size="72" font-weight="700" fill="#E9781C">Gyan</text>
+<text x="350" y="105" font-family="Arial, sans-serif" font-size="72" font-weight="700" fill="#172B4D">Orbit</text>
+<text x="183" y="145" font-family="Arial, sans-serif" font-size="25" fill="#172B4D">Explore Knowledge. Discover More.</text>
+</svg>

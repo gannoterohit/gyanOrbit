@@ -1,0 +1,74 @@
+@php
+    $seoSettings = \Illuminate\Support\Facades\Schema::hasTable('settings')
+        ? \App\Models\Setting::query()->whereIn('key', [
+            'site_name', 'site_favicon', 'site_apple_icon', 'default_seo_title', 'default_seo_description', 'default_seo_keywords',
+            'google_analytics_id', 'google_search_console_meta', 'adsense_publisher_id',
+        ])->pluck('value', 'key')
+        : collect();
+    $siteFavicon = asset(($seoSettings['site_favicon'] ?? '') ?: 'images/brand/favicon.ico');
+    $siteAppleIcon = asset(($seoSettings['site_apple_icon'] ?? '') ?: 'images/brand/favicon-180x180.png');
+    $gaId = trim((string) ($seoSettings['google_analytics_id'] ?? ''));
+    $gscMeta = trim((string) ($seoSettings['google_search_console_meta'] ?? ''));
+    $adsenseId = trim((string) ($seoSettings['adsense_publisher_id'] ?? ''));
+    $defaultTitle = ($seoSettings['default_seo_title'] ?? '') ?: ($seoSettings['site_name'] ?? 'GyanOrbit');
+    $defaultDesc = ($seoSettings['default_seo_description'] ?? '') ?: 'Explore Knowledge. Discover More.';
+    $defaultKeywords = trim((string) ($seoSettings['default_seo_keywords'] ?? ''));
+@endphp
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', $defaultTitle)</title>
+    @hasSection('robots')
+        <meta name="robots" content="@yield('robots')">
+    @endif
+    <link rel="icon" href="{{ $siteFavicon }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/brand/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/brand/favicon-16x16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ $siteAppleIcon }}">
+    <meta name="description" content="@yield('description', $defaultDesc)">
+    @if (trim($__env->yieldContent('keywords')) !== '')
+        <meta name="keywords" content="@yield('keywords')">
+    @elseif ($defaultKeywords !== '')
+        <meta name="keywords" content="{{ $defaultKeywords }}">
+    @endif
+    @if ($gscMeta !== '')
+        <meta name="google-site-verification" content="{{ $gscMeta }}">
+    @endif
+    @hasSection('seo')
+        @yield('seo')
+    @else
+        <link rel="canonical" href="{{ url()->current() }}">
+        <meta property="og:site_name" content="{{ $seoSettings['site_name'] ?? 'GyanOrbit' }}">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="@yield('title', $defaultTitle)">
+        <meta property="og:description" content="@yield('description', $defaultDesc)">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta name="twitter:card" content="summary">
+    @endif
+    @if ($gaId !== '' && preg_match('/^G-[A-Z0-9]+$/i', $gaId))
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', @json($gaId));
+        </script>
+    @endif
+    @if ($adsenseId !== '' && preg_match('/^ca-pub-[0-9]+$/i', $adsenseId))
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $adsenseId }}" crossorigin="anonymous"></script>
+    @endif
+    @include('partials.assets')
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body class="min-h-screen bg-paper pb-16 font-sans text-ink antialiased lg:pb-0">
+    @include('partials.public.header')
+    <main>
+        @yield('content')
+    </main>
+    @include('partials.public.footer')
+    @include('partials.public.mobile-bottom-nav')
+    <script src="{{ asset('js/app.js') }}"></script>
+</body>
+</html>

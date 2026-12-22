@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'home' => 'Home',
+    'latest' => 'Latest',
+    'categories' => 'Categories',
+    'admin' => 'Admin',
+    'search_placeholder' => 'Search articles',
+    'search_heading' => 'Search results',
+    'search_button' => 'Search',
+    'knowledge_platform' => 'Knowledge platform',
+    'featured' => 'Featured',
+    'latest_articles' => 'Latest Articles',
+    'popular_articles' => 'Popular Articles',
+    'editors_picks' => "Editor's Picks",
+    'browse_categories' => 'Browse Categories',
+    'read_article' => 'Read article',
+    'no_articles' => 'Published articles will appear here soon.',
+    'no_search_results' => 'No articles matched your search.',
+    'by' => 'By',
+    'published' => 'Published',
+    'tags' => 'Tags',
+    'related_articles' => 'Related Articles',
+    'available_in' => 'Available languages',
+    'original_language' => 'Original',
+    'footer_note' => 'Original knowledge articles in English, Hindi, and Hinglish.',
+    'back_home' => 'Back to home',
+];

@@ -1,0 +1,245 @@
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+
+    // Admin mobile sidebar drawer with backdrop
+    const sidebar = document.querySelector('[data-sidebar]');
+    const backdrop = document.querySelector('[data-sidebar-backdrop]');
+    const openButton = document.querySelector('[data-sidebar-toggle]');
+    const closeButton = document.querySelector('[data-sidebar-close]');
+
+    if (sidebar && openButton) {
+        const setOpen = (open) => {
+            sidebar.classList.toggle('hidden', !open);
+            backdrop?.classList.toggle('hidden', !open);
+            openButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+            document.body.classList.toggle('overflow-hidden', open && window.innerWidth < 1024);
+        };
+
+        openButton.addEventListener('click', () => {
+            setOpen(sidebar.classList.contains('hidden'));
+        });
+
+        closeButton?.addEventListener('click', () => setOpen(false));
+        backdrop?.addEventListener('click', () => setOpen(false));
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1024) {
+                backdrop?.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+        });
+    }
+
+    // 6amMart-style multilingual tabs on article create form
+    const tabButtons = document.querySelectorAll('[data-lang-tab]');
+    const tabPanels = document.querySelectorAll('[data-lang-panel]');
+
+    if (tabButtons.length && tabPanels.length) {
+        const activate = (code) => {
+            tabButtons.forEach((btn) => {
+                const active = btn.getAttribute('data-lang-tab') === code;
+                const isAttachedTab = btn.classList.contains('rounded-t-xl');
+                btn.setAttribute('aria-selected', active ? 'true' : 'false');
+
+                if (isAttachedTab) {
+                    btn.classList.toggle('bg-white', active);
+                    btn.classList.toggle('text-navy', active);
+                    btn.classList.toggle('border-navy/10', active);
+                    btn.classList.toggle('shadow-[0_2px_0_#fff]', active);
+                    btn.classList.toggle('border-transparent', !active);
+                    btn.classList.toggle('text-ink/60', !active);
+                } else {
+                    btn.classList.toggle('bg-navy', active);
+                    btn.classList.toggle('text-white', active);
+                    btn.classList.toggle('shadow-sm', active);
+                    btn.classList.toggle('bg-white', !active);
+                    btn.classList.toggle('text-navy', !active);
+                    btn.classList.toggle('border', !active);
+                    btn.classList.toggle('border-navy/15', !active);
+                }
+            });
+
+            tabPanels.forEach((panel) => {
+                panel.classList.toggle('hidden', panel.getAttribute('data-lang-panel') !== code);
+            });
+        };
+
+        tabButtons.forEach((btn) => {
+            btn.addEventListener('click', () => activate(btn.getAttribute('data-lang-tab')));
+        });
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const stepButtons = document.querySelectorAll('[data-step-btn]');
+    const stepPanels = document.querySelectorAll('[data-step-panel]');
+
+    if (!stepButtons.length || !stepPanels.length) {
+        return;
+    }
+
+    const total = stepButtons.length;
+    let current = 1;
+
+    const goToStep = (step) => {
+        current = Math.max(1, Math.min(total, Number(step)));
+
+        stepPanels.forEach((panel) => {
+            const num = Number(panel.getAttribute('data-step-panel'));
+            panel.classList.toggle('hidden', num !== current);
+        });
+
+        stepButtons.forEach((btn) => {
+            const num = Number(btn.getAttribute('data-step-btn'));
+            const active = num === current;
+            const done = num < current;
+            const badge = btn.querySelector('[data-step-badge]');
+
+            btn.setAttribute('aria-current', active ? 'step' : 'false');
+            btn.classList.toggle('bg-navy', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('border-navy', active);
+            btn.classList.toggle('shadow-sm', active);
+            btn.classList.toggle('bg-emerald-50', done);
+            btn.classList.toggle('text-emerald-800', done);
+            btn.classList.toggle('border-emerald-200', done);
+            btn.classList.toggle('bg-white', !active && !done);
+            btn.classList.toggle('text-ink/70', !active && !done);
+            btn.classList.toggle('border-slate-200', !active && !done);
+
+            if (badge) {
+                badge.className = active
+                    ? 'grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand text-[11px] font-bold text-white'
+                    : done
+                        ? 'grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-600 text-[11px] font-bold text-white'
+                        : 'grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-700';
+            }
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    stepButtons.forEach((btn) => {
+        btn.addEventListener('click', () => goToStep(btn.getAttribute('data-step-btn')));
+    });
+
+    document.querySelectorAll('[data-step-next]').forEach((btn) => {
+        btn.addEventListener('click', () => goToStep(current + 1));
+    });
+
+    document.querySelectorAll('[data-step-prev]').forEach((btn) => {
+        btn.addEventListener('click', () => goToStep(current - 1));
+    });
+});
+
+// Initialize Quill rich text editors (zero API key, CDN-loaded)
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof window.Quill === 'undefined') {
+        return;
+    }
+
+    const editors = document.querySelectorAll('[data-rich-editor]');
+    const instances = [];
+
+    editors.forEach((container) => {
+        const targetSelector = container.getAttribute('data-rich-target');
+        const textarea = targetSelector ? document.querySelector(targetSelector) : null;
+        if (!textarea) {
+            return;
+        }
+
+        const uploadUrl = document.body.getAttribute('data-editor-upload-url');
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+        const quill = new window.Quill(container, {
+            theme: 'snow',
+            placeholder: container.getAttribute('data-placeholder') || 'Start writing your article...',
+            modules: {
+                toolbar: {
+                    container: [
+                        [{ header: [2, 3, false] }],
+                        ['bold', 'italic', 'underline', 'strike'],
+                        [{ list: 'ordered' }, { list: 'bullet' }],
+                        ['blockquote', 'code-block'],
+                        ['link', 'image'],
+                        ['clean'],
+                    ],
+                    handlers: {
+                        image: () => {
+                            if (!uploadUrl || !csrfToken) {
+                                const url = window.prompt('Paste image URL:');
+                                if (url) {
+                                    const range = quill.getSelection(true);
+                                    quill.insertEmbed(range.index, 'image', url);
+                                }
+                                return;
+                            }
+
+                            const input = document.createElement('input');
+                            input.setAttribute('type', 'file');
+                            input.setAttribute('accept', 'image/jpeg,image/png,image/webp,image/gif');
+                            input.click();
+
+                            input.onchange = async () => {
+                                const file = input.files?.[0];
+                                if (!file) {
+                                    return;
+                                }
+
+                                const formData = new FormData();
+                                formData.append('image', file);
+
+                                try {
+                                    const res = await fetch(uploadUrl, {
+                                        method: 'POST',
+                                        headers: {
+                                            'X-CSRF-TOKEN': csrfToken,
+                                            'Accept': 'application/json',
+                                        },
+                                        body: formData,
+                                    });
+
+                                    if (!res.ok) {
+                                        throw new Error('Upload failed');
+                                    }
+
+                                    const data = await res.json();
+                                    const range = quill.getSelection(true);
+                                    quill.insertEmbed(range.index, 'image', data.url);
+                                    quill.setSelection(range.index + 1);
+                                } catch (err) {
+                                    window.alert('Image upload failed. Please use JPG, PNG, WebP, or GIF under 5 MB.');
+                                }
+                            };
+                        },
+                    },
+                },
+            },
+        });
+
+        if (textarea.value.trim() !== '') {
+            quill.clipboard.dangerouslyPasteHTML(textarea.value);
+        }
+
+        quill.on('text-change', () => {
+            const html = quill.root.innerHTML;
+            textarea.value = html === '<p><br></p>' ? '' : html;
+        });
+
+        instances.push({ quill, textarea });
+    });
+
+    // Ensure latest HTML is synced right before form submit
+    document.querySelectorAll('form').forEach((form) => {
+        form.addEventListener('submit', () => {
+            instances.forEach(({ quill, textarea }) => {
+                if (form.contains(textarea)) {
+                    const html = quill.root.innerHTML;
+                    textarea.value = html === '<p><br></p>' ? '' : html;
+                }
+            });
+        });
+    });
+});

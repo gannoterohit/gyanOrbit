@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'home' => 'Home',
+    'latest' => 'Latest',
+    'categories' => 'Categories',
+    'admin' => 'Admin',
+    'search_placeholder' => 'Articles search karein',
+    'search_heading' => 'Search results',
+    'search_button' => 'Search',
+    'knowledge_platform' => 'Knowledge platform',
+    'featured' => 'Featured',
+    'latest_articles' => 'Naye Articles',
+    'popular_articles' => 'Popular Articles',
+    'editors_picks' => "Editor's Picks",
+    'browse_categories' => 'Categories Dekhein',
+    'read_article' => 'Article padhein',
+    'no_articles' => 'Published articles jaldi hi yahan dikhenge.',
+    'no_search_results' => 'Aapki search se match karta koi article nahi mila.',
+    'by' => 'Author',
+    'published' => 'Published',
+    'tags' => 'Tags',
+    'related_articles' => 'Related Articles',
+    'available_in' => 'Available languages',
+    'original_language' => 'Original',
+    'footer_note' => 'English, Hindi aur Hinglish mein useful knowledge articles.',
+    'back_home' => 'Home par wapas jayein',
+];

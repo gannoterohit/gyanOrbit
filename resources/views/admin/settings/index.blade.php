@@ -1,0 +1,171 @@
+@extends('layouts.admin')
+
+@section('title', 'Business Settings')
+
+@section('content')
+    <form method="post" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" class="w-full">
+        @csrf
+        @method('PUT')
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.14em] text-brand">Configuration</p>
+                <h1 class="mt-1 font-serif text-3xl font-semibold text-navy sm:text-4xl">Business Settings</h1>
+                <p class="mt-1 text-sm text-ink/65">Manage branding, default SEO, Google Analytics, Search Console, social links, and contact details dynamically.</p>
+            </div>
+            <button class="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy" type="submit">
+                <i data-lucide="check" class="h-4 w-4"></i>
+                Save settings
+            </button>
+        </div>
+
+        <div class="mt-6 overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-sm">
+            {{-- Attached Tabs --}}
+            <div class="flex flex-wrap gap-1 border-b border-navy/10 bg-paper/70 px-3 pt-2.5 sm:px-5" role="tablist" aria-label="Settings sections">
+                <button type="button" role="tab" aria-selected="true" data-lang-tab="general" class="rounded-t-xl border-x border-t border-navy/10 bg-white px-4 py-2.5 text-xs font-semibold text-navy shadow-[0_2px_0_#fff] transition sm:text-sm">General &amp; Branding</button>
+                <button type="button" role="tab" aria-selected="false" data-lang-tab="seo" class="rounded-t-xl border-x border-t border-transparent px-4 py-2.5 text-xs font-semibold text-ink/60 transition hover:bg-white/60 hover:text-navy sm:text-sm">SEO &amp; Google</button>
+                <button type="button" role="tab" aria-selected="false" data-lang-tab="social" class="rounded-t-xl border-x border-t border-transparent px-4 py-2.5 text-xs font-semibold text-ink/60 transition hover:bg-white/60 hover:text-navy sm:text-sm">Social Links</button>
+                <button type="button" role="tab" aria-selected="false" data-lang-tab="contact" class="rounded-t-xl border-x border-t border-transparent px-4 py-2.5 text-xs font-semibold text-ink/60 transition hover:bg-white/60 hover:text-navy sm:text-sm">Contact &amp; Footer</button>
+            </div>
+
+            {{-- TAB 1: General & Branding --}}
+            <div data-lang-panel="general" class="grid gap-5 p-5 sm:p-7">
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="site_name">Website name</label>
+                        <input class="field" id="site_name" name="settings[site_name]" type="text" value="{{ old('settings.site_name', $values['site_name'] ?? 'GyanOrbit') }}">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="default_locale">Default language</label>
+                        <select class="field" id="default_locale" name="settings[default_locale]">
+                            @foreach (config('gyanorbit.locales', []) as $code => $meta)
+                                <option value="{{ $code }}" @selected(($values['default_locale'] ?? 'en') === $code)>{{ $meta['label'] }} ({{ $meta['native'] }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="site_tagline">Tagline</label>
+                    <input class="field" id="site_tagline" name="settings[site_tagline]" type="text" value="{{ old('settings.site_tagline', $values['site_tagline'] ?? '') }}">
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="site_description">Website description</label>
+                    <textarea class="field" id="site_description" name="settings[site_description]" rows="3">{{ old('settings.site_description', $values['site_description'] ?? '') }}</textarea>
+                </div>
+
+                {{-- Dynamic Brand Logos & Favicon --}}
+                <div class="grid gap-4 rounded-xl border border-slate-200 bg-paper/70 p-4 sm:grid-cols-3">
+                    <div class="grid gap-2">
+                        <label class="text-xs font-semibold uppercase tracking-wide text-navy/70" for="site_logo_file">Main Logo (Header)</label>
+                        <div class="flex h-16 items-center justify-center rounded-lg border border-slate-200 bg-white p-2">
+                            <img class="max-h-12 w-auto object-contain" src="{{ asset($values['site_logo'] ?? 'images/brand/gyanorbit-logo-720x180.png') }}" alt="Site Logo">
+                        </div>
+                        <input class="field bg-white text-xs" id="site_logo_file" name="site_logo_file" type="file" accept="image/png,image/jpeg,image/webp">
+                        <input class="field font-mono text-[11px]" name="settings[site_logo]" type="text" value="{{ old('settings.site_logo', $values['site_logo'] ?? 'images/brand/gyanorbit-logo-720x180.png') }}">
+                    </div>
+
+                    <div class="grid gap-2">
+                        <label class="text-xs font-semibold uppercase tracking-wide text-navy/70" for="site_logo_icon_file">Square Brand Icon (Sidebar / Footer)</label>
+                        <div class="flex h-16 items-center justify-center rounded-lg border border-slate-200 bg-white p-2">
+                            <img class="h-12 w-12 rounded-lg object-contain" src="{{ asset($values['site_logo_icon'] ?? 'images/brand/gyanorbit-icon-512.png') }}" alt="Brand Icon">
+                        </div>
+                        <input class="field bg-white text-xs" id="site_logo_icon_file" name="site_logo_icon_file" type="file" accept="image/png,image/jpeg,image/webp">
+                        <input class="field font-mono text-[11px]" name="settings[site_logo_icon]" type="text" value="{{ old('settings.site_logo_icon', $values['site_logo_icon'] ?? 'images/brand/gyanorbit-icon-512.png') }}">
+                    </div>
+
+                    <div class="grid gap-2">
+                        <label class="text-xs font-semibold uppercase tracking-wide text-navy/70" for="site_favicon_file">Favicon (.ico / .png)</label>
+                        <div class="flex h-16 items-center justify-center rounded-lg border border-slate-200 bg-white p-2">
+                            <img class="h-10 w-10 object-contain" src="{{ asset($values['site_favicon'] ?? 'images/brand/favicon.ico') }}" alt="Favicon">
+                        </div>
+                        <input class="field bg-white text-xs" id="site_favicon_file" name="site_favicon_file" type="file" accept=".ico,image/png,image/x-icon">
+                        <input class="field font-mono text-[11px]" name="settings[site_favicon]" type="text" value="{{ old('settings.site_favicon', $values['site_favicon'] ?? 'images/brand/favicon.ico') }}">
+                    </div>
+                </div>
+            </div>
+
+            {{-- TAB 2: SEO & Google Keys --}}
+            <div data-lang-panel="seo" class="hidden grid gap-5 p-5 sm:p-7">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="default_seo_title">Default SEO title</label>
+                        <input class="field" id="default_seo_title" name="settings[default_seo_title]" type="text" value="{{ old('settings.default_seo_title', $values['default_seo_title'] ?? '') }}">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="default_seo_keywords">Default meta keywords</label>
+                        <input class="field" id="default_seo_keywords" name="settings[default_seo_keywords]" type="text" value="{{ old('settings.default_seo_keywords', $values['default_seo_keywords'] ?? '') }}" placeholder="keyword1, keyword2, keyword3">
+                    </div>
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="default_seo_description">Default meta description</label>
+                    <textarea class="field" id="default_seo_description" name="settings[default_seo_description]" rows="2">{{ old('settings.default_seo_description', $values['default_seo_description'] ?? '') }}</textarea>
+                </div>
+
+                <div class="grid gap-4 rounded-xl border border-navy/10 bg-paper/70 p-4 sm:grid-cols-3">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="google_analytics_id">Google Analytics (GA4) ID</label>
+                        <input class="field font-mono text-xs" id="google_analytics_id" name="settings[google_analytics_id]" type="text" value="{{ old('settings.google_analytics_id', $values['google_analytics_id'] ?? '') }}" placeholder="G-XXXXXXXXXX">
+                        <p class="mt-1 text-[11px] text-ink/55">Auto-injected on public site when set.</p>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="google_search_console_meta">Search Console Verification Key</label>
+                        <input class="field font-mono text-xs" id="google_search_console_meta" name="settings[google_search_console_meta]" type="text" value="{{ old('settings.google_search_console_meta', $values['google_search_console_meta'] ?? '') }}" placeholder="google-site-verification content">
+                        <p class="mt-1 text-[11px] text-ink/55">Only paste the <code>content="..."</code> value.</p>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="adsense_publisher_id">Google AdSense Publisher ID</label>
+                        <input class="field font-mono text-xs" id="adsense_publisher_id" name="settings[adsense_publisher_id]" type="text" value="{{ old('settings.adsense_publisher_id', $values['adsense_publisher_id'] ?? '') }}" placeholder="ca-pub-XXXXXXXXXXXXXXXX">
+                        <p class="mt-1 text-[11px] text-ink/55">Optional global AdSense client ID.</p>
+                    </div>
+                </div>
+            </div>
+
+            {{-- TAB 3: Social Links --}}
+            <div data-lang-panel="social" class="hidden grid gap-4 p-5 sm:grid-cols-2 sm:p-7">
+                @foreach ([
+                    'social_facebook' => ['Facebook URL', 'https://facebook.com/gyanorbit'],
+                    'social_instagram' => ['Instagram URL', 'https://instagram.com/gyanorbit'],
+                    'social_twitter' => ['X / Twitter URL', 'https://x.com/gyanorbit'],
+                    'social_youtube' => ['YouTube Channel URL', 'https://youtube.com/@gyanorbit'],
+                    'social_linkedin' => ['LinkedIn URL', 'https://linkedin.com/company/gyanorbit'],
+                    'social_telegram' => ['Telegram URL', 'https://t.me/gyanorbit'],
+                    'social_whatsapp' => ['WhatsApp Channel / Link', 'https://whatsapp.com/channel/...'],
+                ] as $key => [$label, $placeholder])
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="{{ $key }}">{{ $label }}</label>
+                        <input class="field text-sm" id="{{ $key }}" name="settings[{{ $key }}]" type="url" value="{{ old("settings.{$key}", $values[$key] ?? '') }}" placeholder="{{ $placeholder }}">
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- TAB 4: Contact & Footer --}}
+            <div data-lang-panel="contact" class="hidden grid gap-5 p-5 sm:p-7">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="contact_email">Support / Contact email</label>
+                        <input class="field" id="contact_email" name="settings[contact_email]" type="email" value="{{ old('settings.contact_email', $values['contact_email'] ?? '') }}" placeholder="hello@gyanorbit.com">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="contact_phone">Contact phone <span class="font-normal lowercase text-ink/45">(optional)</span></label>
+                        <input class="field" id="contact_phone" name="settings[contact_phone]" type="text" value="{{ old('settings.contact_phone', $values['contact_phone'] ?? '') }}" placeholder="+91 XXXXX XXXXX">
+                    </div>
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="office_address">Office / Business address <span class="font-normal lowercase text-ink/45">(optional)</span></label>
+                    <input class="field" id="office_address" name="settings[office_address]" type="text" value="{{ old('settings.office_address', $values['office_address'] ?? '') }}">
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="footer_copyright">Footer copyright note</label>
+                    <input class="field" id="footer_copyright" name="settings[footer_copyright]" type="text" value="{{ old('settings.footer_copyright', $values['footer_copyright'] ?? 'All rights reserved.') }}">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end border-t border-navy/10 bg-paper/50 px-5 py-3.5">
+                <button class="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy" type="submit">
+                    <i data-lucide="check" class="h-4 w-4"></i>
+                    Save business settings
+                </button>
+            </div>
+        </div>
+    </form>
+@endsection

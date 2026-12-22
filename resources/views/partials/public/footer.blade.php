@@ -1,0 +1,95 @@
+@php
+    $footerPages = \Illuminate\Support\Facades\Schema::hasTable('pages')
+        ? \App\Models\Page::query()->where('status', 'published')->where('show_in_footer', true)->with('translations')->orderBy('display_order')->get()
+        : collect();
+    $footerCategories = \Illuminate\Support\Facades\Schema::hasTable('categories')
+        ? \App\Models\Category::query()->where('status', 'active')->with('translations')->orderBy('display_order')->limit(5)->get()
+        : collect();
+    $footerSettings = \Illuminate\Support\Facades\Schema::hasTable('settings')
+        ? \App\Models\Setting::query()->whereIn('key', [
+            'site_name', 'site_tagline', 'site_logo_icon', 'contact_email', 'contact_phone', 'office_address', 'footer_copyright',
+            'social_facebook', 'social_instagram', 'social_twitter', 'social_youtube',
+            'social_linkedin', 'social_telegram', 'social_whatsapp',
+        ])->pluck('value', 'key')
+        : collect();
+    $socialLinks = collect([
+        'social_facebook' => ['Facebook', 'facebook'],
+        'social_youtube' => ['YouTube', 'youtube'],
+        'social_twitter' => ['X', 'twitter'],
+        'social_linkedin' => ['LinkedIn', 'linkedin'],
+        'social_instagram' => ['Instagram', 'instagram'],
+        'social_telegram' => ['Telegram', 'send'],
+        'social_whatsapp' => ['WhatsApp', 'message-circle'],
+    ])->filter(fn ($meta, $key) => trim((string) ($footerSettings[$key] ?? '')) !== '');
+    $footerLocale = app()->getLocale();
+    $siteBrand = ($footerSettings['site_name'] ?? '') ?: 'GyanOrbit';
+@endphp
+<footer class="mt-16 border-t-4 border-brand bg-navy-deep text-white">
+    <div class="mx-auto grid max-w-[1600px] gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-10 xl:px-12">
+        <div>
+            <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5">
+                <img src="{{ asset(($footerSettings['site_logo_icon'] ?? '') ?: 'images/brand/gyanorbit-icon-512.png') }}" alt="{{ $siteBrand }}" class="h-10 w-10 rounded-xl bg-white object-contain p-0.5 shadow">
+                <span class="font-serif text-2xl font-bold">{{ $siteBrand }}</span>
+            </a>
+            <p class="mt-3 text-sm leading-relaxed text-white/75">{{ ($footerSettings['site_tagline'] ?? '') ?: config('gyanorbit.tagline') }}</p>
+            <p class="mt-2 text-xs leading-relaxed text-white/55">{{ __('site.footer_note') }}</p>
+            @if ($socialLinks->isNotEmpty())
+                <div class="mt-4 flex flex-wrap gap-2">
+                    @foreach ($socialLinks as $key => [$label, $icon])
+                        <a href="{{ $footerSettings[$key] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $label }}" class="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white transition hover:bg-brand">
+                            <i data-lucide="{{ $icon }}" class="h-4 w-4"></i>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
+        <div>
+            <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-brand">Quick Links</h3>
+            <ul class="mt-4 grid gap-2 text-sm text-white/75">
+                <li><a class="transition hover:text-brand" href="{{ route('home') }}">&rsaquo; {{ __('site.home') }}</a></li>
+                <li><a class="transition hover:text-brand" href="{{ route('search') }}">&rsaquo; {{ __('site.latest') }}</a></li>
+                @foreach ($footerPages->take(4) as $fp)
+                    <li><a class="transition hover:text-brand" href="{{ route('page.show', $fp->slug) }}">&rsaquo; {{ $fp->translation($footerLocale)?->title ?? $fp->slug }}</a></li>
+                @endforeach
+            </ul>
+        </div>
+
+        @if ($footerCategories->isNotEmpty())
+            <div>
+                <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-brand">{{ __('site.categories') }}</h3>
+                <ul class="mt-4 grid gap-2 text-sm text-white/75">
+                    @foreach ($footerCategories as $fc)
+                        <li><a class="transition hover:text-brand" href="{{ route('category.show', $fc->slug) }}">&rsaquo; {{ $fc->displayName($footerLocale) }}</a></li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <div>
+            <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-brand">Contact Us</h3>
+            <ul class="mt-4 grid gap-2.5 text-sm text-white/75">
+                @if (! empty($footerSettings['contact_email']))
+                    <li class="flex items-center gap-2"><i data-lucide="mail" class="h-4 w-4 text-brand"></i> <a class="hover:text-brand" href="mailto:{{ $footerSettings['contact_email'] }}">{{ $footerSettings['contact_email'] }}</a></li>
+                @endif
+                @if (! empty($footerSettings['contact_phone']))
+                    <li class="flex items-center gap-2"><i data-lucide="phone" class="h-4 w-4 text-brand"></i> <span>{{ $footerSettings['contact_phone'] }}</span></li>
+                @endif
+                <li class="flex items-center gap-2"><i data-lucide="map-pin" class="h-4 w-4 text-brand"></i> <span>{{ ($footerSettings['office_address'] ?? '') ?: 'India' }}</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="border-t border-white/10">
+        <div class="mx-auto flex max-w-[1600px] flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-white/55 sm:flex-row sm:px-6 lg:px-10 xl:px-12">
+            <p>&copy; {{ date('Y') }} {{ $siteBrand }}. {{ ($footerSettings['footer_copyright'] ?? '') ?: 'All rights reserved.' }}</p>
+            <div class="flex flex-wrap items-center gap-3">
+                <a class="hover:text-white" href="{{ route('page.show', 'disclaimer') }}">Disclaimer</a>
+                <span>|</span>
+                <a class="hover:text-white" href="{{ route('page.show', 'cookie-policy') }}">Cookie Policy</a>
+                <span>|</span>
+                <a class="hover:text-white" href="{{ route('seo.sitemap') }}">Sitemap</a>
+            </div>
+        </div>
+    </div>
+</footer>

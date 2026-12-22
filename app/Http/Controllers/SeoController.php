@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\Page;
+use App\Models\Post;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
+
+class SeoController extends Controller
+{
+    public const SITEMAP_CACHE_KEY = 'gyanorbit.sitemap.xml';
+
+    public function sitemap(): Response
+    {
+        $xml = Cache::remember(self::SITEMAP_CACHE_KEY, 3600, function (): string {
+            $posts = Post::query()
+                ->whereHas('translations', fn ($q) => $q->where('status', 'published'))
+                ->with(['translations' => fn ($q) => $q->where('status', 'published')])
+                ->latest('updated_at')
+                ->get();
+
+            $categories = Category::query()
+                ->where('status', 'active')
+                ->orderBy('display_order')
+                ->get();
+
+            $pages = Page::query()
+                ->where('status', 'published')
+                ->orderBy('display_order')
+                ->get();
+
+            return view('seo.sitemap', [
+                'posts' => $posts,
+                'categories' => $categories,
+                'pages' => $pages,
+            ])->render();
+        });
+
+        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
+    public function robots(): Response
+    {
+        $lines = [
+            'User-agent: *',
+            'Disallow: /admin/',
+            'Disallow: /search',
+            'Sitemap: '.url('/sitemap.xml'),
+        ];
+
+        return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+}

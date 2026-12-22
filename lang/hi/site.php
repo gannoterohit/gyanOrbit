@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'home' => 'होम',
+    'latest' => 'नवीनतम',
+    'categories' => 'श्रेणियाँ',
+    'admin' => 'एडमिन',
+    'search_placeholder' => 'लेख खोजें',
+    'search_heading' => 'खोज परिणाम',
+    'search_button' => 'खोजें',
+    'knowledge_platform' => 'ज्ञान मंच',
+    'featured' => 'प्रमुख लेख',
+    'latest_articles' => 'नवीनतम लेख',
+    'popular_articles' => 'लोकप्रिय लेख',
+    'editors_picks' => 'संपादक की पसंद',
+    'browse_categories' => 'श्रेणियाँ देखें',
+    'read_article' => 'लेख पढ़ें',
+    'no_articles' => 'प्रकाशित लेख जल्द ही यहाँ दिखाई देंगे।',
+    'no_search_results' => 'आपकी खोज से मेल खाने वाला कोई लेख नहीं मिला।',
+    'by' => 'लेखक',
+    'published' => 'प्रकाशित',
+    'tags' => 'टैग',
+    'related_articles' => 'संबंधित लेख',
+    'available_in' => 'उपलब्ध भाषाएँ',
+    'original_language' => 'मूल भाषा',
+    'footer_note' => 'अंग्रेज़ी, हिन्दी और हिंग्लिश में उपयोगी ज्ञान लेख।',
+    'back_home' => 'होम पर वापस जाएँ',
+];
