@@ -21,6 +21,7 @@ class SettingController extends Controller
 
         return view('admin.settings.index', [
             'values' => $values,
+            'adminUser' => $request->user(),
         ]);
     }
 
@@ -34,6 +35,12 @@ class SettingController extends Controller
             'site_logo_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'site_logo_icon_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'site_favicon_file' => ['nullable', 'file', 'mimes:ico,png', 'max:1024'],
+            'admin_name' => ['nullable', 'string', 'max:120'],
+            'admin_job_title' => ['nullable', 'string', 'max:120'],
+            'admin_bio' => ['nullable', 'string', 'max:1000'],
+            'admin_avatar_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_admin_avatar' => ['nullable', 'boolean'],
+            'active_tab' => ['nullable', 'in:general,seo,social,contact,profile'],
         ]);
 
         $groupMap = [
@@ -104,9 +111,54 @@ class SettingController extends Controller
             );
         }
 
+        // Update Super Admin / logged-in author profile & avatar
+        $user = $request->user();
+        $userDirty = false;
+
+        if (array_key_exists('admin_name', $validated) && trim((string) $validated['admin_name']) !== '') {
+            $user->name = trim((string) $validated['admin_name']);
+            $userDirty = true;
+        }
+        if (array_key_exists('admin_job_title', $validated)) {
+            $user->job_title = trim((string) ($validated['admin_job_title'] ?? '')) ?: null;
+            $userDirty = true;
+        }
+        if (array_key_exists('admin_bio', $validated)) {
+            $user->bio = trim((string) ($validated['admin_bio'] ?? '')) ?: null;
+            $userDirty = true;
+        }
+
+        if ($request->boolean('remove_admin_avatar') && $user->avatar_path) {
+            if (str_starts_with($user->avatar_path, 'storage/')) {
+                Storage::disk('public')->delete(substr($user->avatar_path, strlen('storage/')));
+            }
+            $user->avatar_path = null;
+            $userDirty = true;
+        }
+
+        if ($request->hasFile('admin_avatar_file')) {
+            if ($user->avatar_path && str_starts_with($user->avatar_path, 'storage/')) {
+                Storage::disk('public')->delete(substr($user->avatar_path, strlen('storage/')));
+            }
+            $avatarFile = $request->file('admin_avatar_file');
+            $ext = strtolower($avatarFile->getClientOriginalExtension()) ?: 'png';
+            $fileName = 'avatar-'.$user->id.'-'.Str::random(10).'.'.$ext;
+            Storage::disk('public')->putFileAs('avatars', $avatarFile, $fileName);
+            $user->avatar_path = 'storage/avatars/'.$fileName;
+            $userDirty = true;
+        }
+
+        if ($userDirty) {
+            $user->save();
+        }
+
         $logger->log('settings.updated', 'Updated business settings', null, [], $request->user());
         \Illuminate\Support\Facades\Cache::forget(\App\Models\Setting::CACHE_KEY);
 
-        return back()->with('status', 'Business settings saved.');
+        $activeTab = $validated['active_tab'] ?? 'general';
+
+        return back()
+            ->with('status', 'Business settings saved.')
+            ->with('active_tab', $activeTab);
     }
 }

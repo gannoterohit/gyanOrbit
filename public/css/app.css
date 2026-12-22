@@ -1,4 +1,90 @@
 /* ==========================================================================
+   GyanOrbit Central Design Tokens — Change ONCE, Updates Whole Public Site
+   --------------------------------------------------------------------------
+   To switch corner style across the ENTIRE public site, edit --go-radius:
+     0px  = Full Square (newspaper / print editorial)
+     4px  = Sharp Editorial (modern magazine)
+     8px  = Soft Square
+     12px = Rounded
+   ========================================================================== */
+:root {
+    --go-radius: 0px;
+    --go-radius-card: var(--go-radius);
+    --go-radius-btn: var(--go-radius);
+    --go-radius-input: var(--go-radius);
+    --go-radius-media: var(--go-radius);
+
+    /* Brand & Surface Colors */
+    --go-brand: #E9781C;
+    --go-brand-dark: #CF630D;
+    --go-navy: #172B4D;
+    --go-navy-deep: #0F1E38;
+    --go-paper: #F7F8FA;
+    --go-ink: #242B36;
+    --go-surface: #FFFFFF;
+    --go-border: #E2E8F0;
+
+    /* Layout Widths */
+    --go-container-base: 1320px;
+    --go-container-lg: 1440px;
+    --go-container-xl: 1560px;
+
+    /* Shadows */
+    --go-shadow-card: 0 1px 2px rgba(23, 43, 77, 0.05), 0 8px 24px -12px rgba(23, 43, 77, 0.12);
+    --go-shadow-hover: 0 4px 10px rgba(23, 43, 77, 0.08), 0 18px 36px -14px rgba(23, 43, 77, 0.2);
+}
+
+/* One-place corner control for all square/editorial utilities (keeps rounded-full circles intact) */
+.rounded-none,
+.rounded-sm,
+.rounded,
+.rounded-md,
+.rounded-lg,
+.rounded-xl,
+.rounded-2xl,
+.rounded-3xl {
+    border-radius: var(--go-radius) !important;
+}
+
+/* Reusable Theme Utility Classes (use these in new Blade files) */
+.go-card {
+    border: 1px solid var(--go-border);
+    border-radius: var(--go-radius-card);
+    background: var(--go-surface);
+}
+
+.go-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: var(--go-radius-btn);
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.go-btn-primary {
+    background: var(--go-brand);
+    color: #fff;
+}
+
+.go-btn-primary:hover {
+    background: var(--go-brand-dark);
+}
+
+.go-btn-navy {
+    background: var(--go-navy);
+    color: #fff;
+}
+
+.go-btn-navy:hover {
+    background: var(--go-brand);
+}
+
+/* ==========================================================================
    GyanOrbit Public Styles — Mobile-First Responsive System (No-Build CSS)
    Breakpoints:
    - Small Mobile:  320px - 374px
@@ -38,31 +124,31 @@ img {
 
 /* Standard centered container system */
 .go-container {
-    width: min(100% - 2rem, 1320px);
+    width: min(100% - 2rem, var(--go-container-base));
     margin-inline: auto;
 }
 
 @media (min-width: 576px) {
     .go-container {
-        width: min(100% - 3rem, 1320px);
+        width: min(100% - 3rem, var(--go-container-base));
     }
 }
 
 @media (min-width: 1400px) {
     .go-container {
-        max-width: 1320px;
+        max-width: var(--go-container-base);
     }
 }
 
 @media (min-width: 1600px) {
     .go-container {
-        max-width: 1440px;
+        max-width: var(--go-container-lg);
     }
 }
 
 @media (min-width: 1920px) {
     .go-container {
-        max-width: 1560px;
+        max-width: var(--go-container-xl);
     }
 }
 
@@ -115,9 +201,9 @@ h1, h2, h3, h4, p, a {
     width: 100%;
     min-height: 2.75rem;
     border: 1.5px solid #9aa7b8;
-    border-radius: 0.25rem;
-    background: #fff;
-    color: #172b4d;
+    border-radius: var(--go-radius-input);
+    background: var(--go-surface);
+    color: var(--go-navy);
     padding: 0.62rem 0.9rem;
     font-size: 0.95rem;
     box-shadow: inset 0 1px 2px rgba(23, 43, 77, 0.04);
@@ -141,15 +227,15 @@ h1, h2, h3, h4, p, a {
 
 input.field[type="search"],
 input.field[type="email"] {
-    border-radius: 0.25rem;
+    border-radius: var(--go-radius-input);
 }
 
 select.field {
-    border-radius: 0.25rem;
+    border-radius: var(--go-radius-input);
 }
 
 textarea.field {
-    border-radius: 0.25rem;
+    border-radius: var(--go-radius-input);
     line-height: 1.6;
 }
 
@@ -251,11 +337,11 @@ textarea.field {
 .prose-article .ql-indent-3 { padding-left: 6rem; }
 
 .prose-article code {
-    border-radius: 0.35rem;
+    border-radius: var(--go-radius);
     background: #eef2f6;
     padding: 0.12rem 0.38rem;
     font-size: 0.9em;
-    color: #0f1e38;
+    color: var(--go-navy-deep);
 }
 
 .prose-article pre code {
@@ -272,26 +358,26 @@ textarea.field {
 
 .prose-article blockquote {
     margin: 1.25rem 0;
-    border-left: 4px solid #e9781c;
-    background: #f7f8fa;
+    border-left: 4px solid var(--go-brand);
+    background: var(--go-paper);
     padding: 0.85rem 1.25rem;
     font-style: italic;
-    color: #172b4d;
-    border-radius: 0 0.25rem 0.25rem 0;
+    color: var(--go-navy);
+    border-radius: var(--go-radius);
 }
 
 .prose-article pre {
     margin: 1.25rem 0;
     overflow-x: auto;
-    border-radius: 0.25rem;
-    background: #0f1e38;
+    border-radius: var(--go-radius);
+    background: var(--go-navy-deep);
     padding: 1rem 1.25rem;
     color: #f8fafc;
     font-size: 0.9rem;
 }
 
 .prose-article a {
-    color: #e9781c;
+    color: var(--go-brand);
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 2px;
@@ -301,7 +387,7 @@ textarea.field {
     margin: 1.25rem 0;
     max-width: 100%;
     height: auto;
-    border-radius: 0.25rem;
+    border-radius: var(--go-radius-media);
 }
 
 .reading-progress {

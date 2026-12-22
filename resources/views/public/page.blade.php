@@ -12,7 +12,7 @@
         </nav>
 
         <div class="grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
-            <div class="min-w-0 rounded border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+            <div class="min-w-0 rounded-none border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
                 <div class="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
                     <span class="h-7 w-1.5 rounded-full bg-brand"></span>
                     <h1 class="fluid-h1 font-serif font-bold text-navy">{{ $translation->title }}</h1>
@@ -24,7 +24,7 @@
 
                 @if ($page->slug === 'contact-us')
                     @if (session('contact_status'))
-                        <div class="mt-6 rounded border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">
+                        <div class="mt-6 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">
                             {{ session('contact_status') }}
                         </div>
                     @endif
@@ -60,7 +60,7 @@
                             <textarea class="field" id="message" name="message" rows="5" placeholder="Write your message here..." required>{{ old('message') }}</textarea>
                         </div>
                         <div>
-                            <button class="inline-flex items-center gap-2 rounded bg-brand px-7 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-navy" type="submit">
+                            <button class="inline-flex items-center gap-2 rounded-none bg-brand px-7 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-navy" type="submit">
                                 <i data-lucide="send" class="h-4 w-4"></i>
                                 Send message
                             </button>

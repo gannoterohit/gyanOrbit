@@ -6,6 +6,7 @@
     <form method="post" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" class="w-full">
         @csrf
         @method('PUT')
+        <input type="hidden" name="active_tab" data-active-tab-input value="{{ old('active_tab', session('active_tab', 'general')) }}">
 
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -26,6 +27,7 @@
                 <button type="button" role="tab" aria-selected="false" data-lang-tab="seo" class="rounded-t-xl border-x border-t border-transparent px-4 py-2.5 text-xs font-semibold text-ink/60 transition hover:bg-white/60 hover:text-navy sm:text-sm">SEO &amp; Google</button>
                 <button type="button" role="tab" aria-selected="false" data-lang-tab="social" class="rounded-t-xl border-x border-t border-transparent px-4 py-2.5 text-xs font-semibold text-ink/60 transition hover:bg-white/60 hover:text-navy sm:text-sm">Social Links</button>
                 <button type="button" role="tab" aria-selected="false" data-lang-tab="contact" class="rounded-t-xl border-x border-t border-transparent px-4 py-2.5 text-xs font-semibold text-ink/60 transition hover:bg-white/60 hover:text-navy sm:text-sm">Contact &amp; Footer</button>
+                <button type="button" role="tab" aria-selected="false" data-lang-tab="profile" class="rounded-t-xl border-x border-t border-transparent px-4 py-2.5 text-xs font-semibold text-ink/60 transition hover:bg-white/60 hover:text-navy sm:text-sm">Admin Profile &amp; Avatar</button>
             </div>
 
             {{-- TAB 1: General & Branding --}}
@@ -160,6 +162,39 @@
                 </div>
             </div>
 
+            {{-- TAB 5: Admin Profile & Avatar --}}
+            <div data-lang-panel="profile" class="hidden grid gap-5 p-5 sm:p-7">
+                <div class="flex flex-col gap-5 rounded-xl border border-slate-200 bg-paper/70 p-5 sm:flex-row sm:items-center">
+                    @include('partials.avatar', ['user' => $adminUser, 'class' => 'h-20 w-20 text-2xl'])
+                    <div class="min-w-0 flex-1 space-y-2">
+                        <label class="block text-xs font-semibold uppercase tracking-wide text-navy/70" for="admin_avatar_file">Author Avatar Photo</label>
+                        <input class="field bg-white text-xs" id="admin_avatar_file" name="admin_avatar_file" type="file" accept="image/png,image/jpeg,image/webp">
+                        <p class="text-[11px] text-ink/55">JPG, PNG ya WebP (max 2 MB). Ye photo aapke har published article par author avatar ki tarah dikhegi.</p>
+                        @if ($adminUser->avatar_path)
+                            <label class="inline-flex items-center gap-2 text-xs font-medium text-red-700">
+                                <input type="checkbox" name="remove_admin_avatar" value="1">
+                                Remove current avatar
+                            </label>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="admin_name">Display Name (Author Name)</label>
+                        <input class="field" id="admin_name" name="admin_name" type="text" value="{{ old('admin_name', $adminUser->name) }}" placeholder="e.g. Rohit Gannote">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="admin_job_title">Role / Designation</label>
+                        <input class="field" id="admin_job_title" name="admin_job_title" type="text" value="{{ old('admin_job_title', $adminUser->job_title) }}" placeholder="e.g. Founder & Chief Editor">
+                    </div>
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="admin_bio">Short Author Bio</label>
+                    <textarea class="field" id="admin_bio" name="admin_bio" rows="3" placeholder="Write a short bio shown below your articles and on your author profile page...">{{ old('admin_bio', $adminUser->bio) }}</textarea>
+                </div>
+            </div>
+
             <div class="flex items-center justify-end border-t border-navy/10 bg-paper/50 px-5 py-3.5">
                 <button class="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy" type="submit">
                     <i data-lucide="check" class="h-4 w-4"></i>
@@ -169,3 +204,34 @@
         </div>
     </form>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const input = document.querySelector('[data-active-tab-input]');
+        const tabs = document.querySelectorAll('[data-lang-tab]');
+        if (!input || !tabs.length) return;
+
+        const hashTab = window.location.hash.replace('#', '');
+        const initial = ['general', 'seo', 'social', 'contact', 'profile'].includes(hashTab)
+            ? hashTab
+            : (input.value || 'general');
+
+        const targetBtn = document.querySelector(`[data-lang-tab="${initial}"]`);
+        if (targetBtn && initial !== 'general') {
+            targetBtn.click();
+        }
+        input.value = initial;
+
+        tabs.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const name = btn.getAttribute('data-lang-tab');
+                if (name) {
+                    input.value = name;
+                    history.replaceState(null, '', `#${name}`);
+                }
+            });
+        });
+    });
+</script>
+@endpush

@@ -24,6 +24,21 @@ class User extends Authenticatable
         return $this->hasMany(Post::class, 'author_id');
     }
 
+    public function avatarUrl(): ?string
+    {
+        $path = trim((string) $this->avatar_path);
+
+        if ($path === '') {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        return asset(ltrim($path, '/'));
+    }
+
     /**
      * Get the attributes that should be cast.
      *

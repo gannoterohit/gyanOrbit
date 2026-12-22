@@ -14,6 +14,36 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Header language icon dropdown
+    const langMenu = document.querySelector('[data-lang-menu]');
+    const langToggle = document.querySelector('[data-lang-menu-toggle]');
+    const langPanel = document.querySelector('[data-lang-menu-panel]');
+
+    if (langMenu && langToggle && langPanel) {
+        const closeLangMenu = () => {
+            langPanel.classList.add('hidden');
+            langToggle.setAttribute('aria-expanded', 'false');
+        };
+
+        langToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const open = langPanel.classList.toggle('hidden') === false;
+            langToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!langMenu.contains(e.target)) {
+                closeLangMenu();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeLangMenu();
+            }
+        });
+    }
+
     // Article reading progress bar
     const progress = document.querySelector('[data-reading-progress]');
     if (progress) {

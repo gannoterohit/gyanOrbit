@@ -28,7 +28,7 @@
     <div class="go-container grid gap-8 py-12 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4">
         <div>
             <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5">
-                <img src="{{ asset(($footerSettings['site_logo_icon'] ?? '') ?: 'images/brand/gyanorbit-icon-512.png') }}" alt="{{ $siteBrand }}" width="40" height="40" class="h-10 w-10 rounded bg-white object-contain p-0.5 shadow">
+                <img src="{{ asset(($footerSettings['site_logo_icon'] ?? '') ?: 'images/brand/gyanorbit-icon-512.png') }}" alt="{{ $siteBrand }}" width="40" height="40" class="h-10 w-10 rounded-none bg-white object-contain p-0.5 shadow">
                 <span class="font-serif text-2xl font-bold">{{ $siteBrand }}</span>
             </a>
             <p class="mt-3 text-sm leading-relaxed text-white/75">{{ ($footerSettings['site_tagline'] ?? '') ?: config('gyanorbit.tagline') }}</p>
@@ -36,7 +36,7 @@
             @if ($socialLinks->isNotEmpty())
                 <div class="mt-4 flex flex-wrap gap-2">
                     @foreach ($socialLinks as $key => [$label, $icon])
-                        <a href="{{ $footerSettings[$key] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $label }}" class="grid h-8 w-8 place-items-center rounded bg-white/10 text-white transition hover:bg-brand">
+                        <a href="{{ $footerSettings[$key] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $label }}" class="grid h-8 w-8 place-items-center rounded-none bg-white/10 text-white transition hover:bg-brand">
                             <i data-lucide="{{ $icon }}" class="h-4 w-4"></i>
                         </a>
                     @endforeach

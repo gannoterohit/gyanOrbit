@@ -94,18 +94,18 @@
         <div class="grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
             {{-- MAIN ARTICLE COLUMN --}}
             <div class="min-w-0">
-                <div class="rounded border border-slate-200 bg-white p-4 shadow-sm sm:p-8 lg:p-10">
+                <div class="rounded-none border border-slate-200 bg-white p-4 shadow-sm sm:p-8 lg:p-10">
                     <header>
                         <div class="flex flex-wrap items-center gap-2">
                             @if ($post->category)
-                                <a href="{{ route('category.show', $post->category->slug) }}" class="rounded bg-brand px-3.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm transition hover:bg-navy">{{ $post->category->displayName($currentLocale) }}</a>
+                                <a href="{{ route('category.show', $post->category->slug) }}" class="rounded-none bg-brand px-3.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm transition hover:bg-navy">{{ $post->category->displayName($currentLocale) }}</a>
                             @endif
 
                             @if ($availableTranslations->count() > 1)
                                 <div class="ml-auto flex flex-wrap items-center gap-1.5 text-xs">
                                     @foreach ($availableTranslations as $alt)
                                         <a href="{{ route('article.show', ['locale' => strtolower($alt->locale), 'slug' => $alt->slug]) }}"
-                                           class="rounded px-2.5 py-0.5 font-semibold transition {{ $alt->locale === $currentLocale ? 'bg-navy text-white' : 'bg-paper text-navy hover:bg-brand hover:text-white' }}">
+                                           class="rounded-none px-2.5 py-0.5 font-semibold transition {{ $alt->locale === $currentLocale ? 'bg-navy text-white' : 'bg-paper text-navy hover:bg-brand hover:text-white' }}">
                                             {{ config("gyanorbit.locales.{$alt->locale}.native", $alt->locale) }}
                                         </a>
                                     @endforeach
@@ -123,7 +123,7 @@
                         <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-slate-200 py-3.5 text-xs">
                             <div class="flex flex-wrap items-center gap-4 text-ink/65">
                                 <a href="{{ route('author.show', $post->author_id) }}" class="inline-flex items-center gap-2">
-                                    <span class="grid h-8 w-8 place-items-center rounded-full bg-navy text-[11px] font-bold text-white">{{ strtoupper(substr($post->author?->name ?? 'G', 0, 1)) }}</span>
+                                    @include('partials.avatar', ['user' => $post->author, 'class' => 'h-8 w-8 text-[11px]'])
                                     <span>
                                         <span class="block font-semibold text-navy hover:text-brand">{{ $post->author?->name ?? 'GyanOrbit' }}</span>
                                         <span class="block text-[10px] text-ink/50">Author</span>
@@ -147,7 +147,7 @@
                                 </span>
                             </div>
 
-                            <div class="inline-flex items-center overflow-hidden rounded border border-slate-200 bg-paper text-xs font-bold" role="group" aria-label="Font size">
+                            <div class="inline-flex items-center overflow-hidden rounded-none border border-slate-200 bg-paper text-xs font-bold" role="group" aria-label="Font size">
                                 <button type="button" data-font-size="sm" class="px-2.5 py-1 text-navy transition hover:bg-white">A-</button>
                                 <button type="button" data-font-size="md" class="bg-navy px-2.5 py-1 text-white transition">A</button>
                                 <button type="button" data-font-size="lg" class="px-2.5 py-1 text-navy transition hover:bg-white">A+</button>
@@ -159,12 +159,12 @@
 
                     @if ($post->featuredMedia)
                         <figure class="mt-6">
-                            <img class="max-h-[32rem] w-full rounded object-cover shadow-sm" src="{{ $post->featuredMedia->url() }}" alt="{{ $translation->featured_image_alt ?: $post->featuredMedia->alt_text ?: $translation->title }}">
+                            <img class="max-h-[32rem] w-full rounded-none object-cover shadow-sm" src="{{ $post->featuredMedia->url() }}" alt="{{ $translation->featured_image_alt ?: $post->featuredMedia->alt_text ?: $translation->title }}">
                         </figure>
                     @endif
 
                     {{-- Auto-generated Table of Contents --}}
-                    <nav data-article-toc class="mt-6 hidden rounded border border-slate-200 bg-paper/80 p-5" aria-label="Table of Contents">
+                    <nav data-article-toc class="mt-6 hidden rounded-none border border-slate-200 bg-paper/80 p-5" aria-label="Table of Contents">
                         <div class="mb-3 flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
                             <h2 class="flex items-center gap-2 font-serif text-lg font-bold text-navy">
                                 <span class="h-4 w-1 rounded-full bg-brand"></span>
@@ -186,7 +186,7 @@
                         <div class="mt-8 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-5">
                             <span class="text-xs font-semibold uppercase tracking-wide text-ink/55">{{ __('site.tags') }}:</span>
                             @foreach ($activeTags as $tag)
-                                <a href="{{ route('tag.show', $tag->slug) }}" class="rounded bg-paper px-3 py-1 text-xs font-semibold text-navy transition hover:bg-brand hover:text-white">#{{ $tag->displayName($currentLocale) }}</a>
+                                <a href="{{ route('tag.show', $tag->slug) }}" class="rounded-none bg-paper px-3 py-1 text-xs font-semibold text-navy transition hover:bg-brand hover:text-white">#{{ $tag->displayName($currentLocale) }}</a>
                             @endforeach
                         </div>
                     @endif
@@ -195,17 +195,17 @@
                     @php $shareUrl = urlencode(url()->current()); $shareTitle = urlencode($translation->title); @endphp
                     <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-5 text-xs">
                         <span class="mr-1 font-bold text-navy">Share this article:</span>
-                        <a href="https://api.whatsapp.com/send?text={{ $shareTitle }}%20{{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="rounded bg-emerald-600 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">WhatsApp</a>
-                        <a href="https://twitter.com/intent/tweet?text={{ $shareTitle }}&url={{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="rounded bg-navy px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">X / Twitter</a>
-                        <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="rounded bg-sky-700 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">LinkedIn</a>
-                        <a href="https://t.me/share/url?url={{ $shareUrl }}&text={{ $shareTitle }}" target="_blank" rel="noopener noreferrer" class="rounded bg-sky-500 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">Telegram</a>
-                        <button type="button" onclick="navigator.clipboard?.writeText('{{ url()->current() }}'); this.textContent='Copied!'; setTimeout(() => this.textContent='Copy Link', 1500);" class="rounded border border-slate-300 bg-white px-3.5 py-1.5 font-semibold text-navy transition hover:border-brand hover:text-brand">Copy Link</button>
+                        <a href="https://api.whatsapp.com/send?text={{ $shareTitle }}%20{{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-emerald-600 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">WhatsApp</a>
+                        <a href="https://twitter.com/intent/tweet?text={{ $shareTitle }}&url={{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-navy px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">X / Twitter</a>
+                        <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-sky-700 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">LinkedIn</a>
+                        <a href="https://t.me/share/url?url={{ $shareUrl }}&text={{ $shareTitle }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-sky-500 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">Telegram</a>
+                        <button type="button" onclick="navigator.clipboard?.writeText('{{ url()->current() }}'); this.textContent='Copied!'; setTimeout(() => this.textContent='Copy Link', 1500);" class="rounded-none border border-slate-300 bg-white px-3.5 py-1.5 font-semibold text-navy transition hover:border-brand hover:text-brand">Copy Link</button>
                     </div>
                 </div>
 
                 @if ($post->author && $post->author->bio)
-                    <section class="mt-6 flex flex-col gap-4 rounded border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center">
-                        <span class="grid h-14 w-14 shrink-0 place-items-center rounded bg-gradient-to-br from-navy to-brand text-xl font-bold text-white">{{ strtoupper(substr($post->author->name, 0, 1)) }}</span>
+                    <section class="mt-6 flex flex-col gap-4 rounded-none border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center">
+                        @include('partials.avatar', ['user' => $post->author, 'class' => 'h-14 w-14 text-xl'])
                         <div>
                             <p class="text-[11px] font-bold uppercase tracking-wide text-brand">{{ __('site.by') }}</p>
                             <h2 class="font-serif text-2xl font-bold text-navy">{{ $post->author->name }}</h2>
@@ -232,7 +232,7 @@
                         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                             @foreach ($related as $item)
                                 @php $rtr = $item['translation']; $rpost = $item['post']; @endphp
-                                <a href="{{ route('article.show', ['locale' => strtolower($rtr->locale), 'slug' => $rtr->slug]) }}" class="card-lift flex flex-col overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
+                                <a href="{{ route('article.show', ['locale' => strtolower($rtr->locale), 'slug' => $rtr->slug]) }}" class="card-lift flex flex-col overflow-hidden rounded-none border border-slate-200 bg-white shadow-sm">
                                     <div class="aspect-video overflow-hidden bg-navy">
                                         @if ($rpost->featuredMedia)
                                             <img class="h-full w-full object-cover" src="{{ $rpost->featuredMedia->url() }}" alt="{{ $rtr->featured_image_alt ?: $rtr->title }}" loading="lazy">
@@ -255,13 +255,13 @@
                     @php
                         $approvedComments = $post->comments()->where('status', 'approved')->latest('id')->get();
                     @endphp
-                    <section class="mt-8 rounded border border-slate-200 bg-white p-6 shadow-sm">
+                    <section class="mt-8 rounded-none border border-slate-200 bg-white p-6 shadow-sm">
                         <div class="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
                             <span class="h-5 w-1.5 rounded-full bg-brand"></span>
                             <h2 class="font-serif text-2xl font-bold text-navy">Comments ({{ $approvedComments->count() }})</h2>
                         </div>
                         @if (session('comment_status'))
-                            <p class="mb-4 rounded border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">{{ session('comment_status') }}</p>
+                            <p class="mb-4 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">{{ session('comment_status') }}</p>
                         @endif
                         <form method="post" action="{{ route('comments.store', $post) }}" class="grid gap-3">
                             @csrf
@@ -272,14 +272,14 @@
                             </div>
                             <textarea class="field" name="body" rows="3" placeholder="Share your thoughts, ask questions or give feedback..." required></textarea>
                             <div class="flex justify-end">
-                                <button class="rounded bg-brand px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-navy" type="submit">Post Comment</button>
+                                <button class="rounded-none bg-brand px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-navy" type="submit">Post Comment</button>
                             </div>
                         </form>
 
                         @if ($approvedComments->isNotEmpty())
                             <div class="mt-6 grid gap-3 border-t border-slate-100 pt-5">
                                 @foreach ($approvedComments as $comment)
-                                    <div class="rounded bg-paper p-4 text-sm">
+                                    <div class="rounded-none bg-paper p-4 text-sm">
                                         <p class="font-semibold text-navy">{{ $comment->name }} <span class="text-xs font-normal text-ink/50">· {{ $comment->created_at?->format('d M Y') }}</span></p>
                                         <p class="mt-1.5 leading-relaxed text-ink/80">{{ $comment->body }}</p>
                                     </div>
@@ -293,20 +293,20 @@
             {{-- RIGHT STICKY SIDEBAR --}}
             <aside class="grid gap-6 lg:sticky lg:top-20">
                 {{-- Search Widget --}}
-                <section class="rounded border border-slate-200 bg-white p-5 shadow-sm">
+                <section class="rounded-none border border-slate-200 bg-white p-5 shadow-sm">
                     <h2 class="flex items-center gap-2 font-serif text-lg font-bold text-navy">
                         <i data-lucide="search" class="h-4 w-4 text-brand"></i>
                         Search Articles
                     </h2>
                     <form action="{{ route('search') }}" method="get" class="mt-3 flex gap-2">
-                        <input class="field min-w-0 flex-1 !rounded !py-2 !text-sm" type="search" name="q" placeholder="{{ __('site.search_placeholder') }}...">
-                        <button class="shrink-0 rounded bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-navy" type="submit">Search</button>
+                        <input class="field min-w-0 flex-1 !rounded-none !py-2 !text-sm" type="search" name="q" placeholder="{{ __('site.search_placeholder') }}...">
+                        <button class="shrink-0 rounded-none bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-navy" type="submit">Search</button>
                     </form>
                 </section>
 
                 {{-- Popular Articles --}}
                 @if ($popular->isNotEmpty())
-                    <section class="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
+                    <section class="overflow-hidden rounded-none border border-slate-200 bg-white shadow-sm">
                         <div class="flex items-center gap-2 bg-navy px-5 py-3 text-white">
                             <i data-lucide="star" class="h-4 w-4 text-brand"></i>
                             <h2 class="font-serif text-lg font-semibold">{{ __('site.popular_articles') }}</h2>
@@ -317,7 +317,7 @@
                                 <a href="{{ route('article.show', ['locale' => strtolower($ptr->locale), 'slug' => $ptr->slug]) }}" class="group flex items-center gap-3 p-3 transition hover:bg-paper">
                                     <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-[11px] font-bold text-white">{{ $index + 1 }}</span>
                                     @if ($ppost->featuredMedia)
-                                        <img class="h-11 w-14 shrink-0 rounded object-cover" src="{{ $ppost->featuredMedia->url() }}" alt="{{ $ptr->featured_image_alt ?: $ptr->title }}" loading="lazy">
+                                        <img class="h-11 w-14 shrink-0 rounded-none object-cover" src="{{ $ppost->featuredMedia->url() }}" alt="{{ $ptr->featured_image_alt ?: $ptr->title }}" loading="lazy">
                                     @endif
                                     <p class="line-clamp-2 text-xs font-semibold leading-snug text-navy group-hover:text-brand">{{ $ptr->title }}</p>
                                 </a>
@@ -327,20 +327,20 @@
                 @endif
 
                 {{-- Orange Newsletter Card --}}
-                <section class="rounded bg-gradient-to-br from-brand to-brand-dark p-5 text-white shadow-card">
+                <section class="rounded-none bg-gradient-to-br from-brand to-brand-dark p-5 text-white shadow-card">
                     <h2 class="font-serif text-xl font-bold">Subscribe to Our Newsletter</h2>
                     <p class="mt-1 text-xs text-white/85">Get the latest articles and updates directly in your inbox.</p>
                     <form action="{{ route('newsletter.subscribe') }}" method="post" class="mt-4 grid gap-2">
                         @csrf
                         <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
-                        <input class="field !rounded !border-0 !py-2.5 !text-sm !text-ink" type="email" name="email" placeholder="Enter your email address" required>
-                        <button class="w-full rounded bg-navy py-2.5 text-xs font-semibold text-white transition hover:bg-navy-deep" type="submit">Subscribe &rarr;</button>
+                        <input class="field !rounded-none !border-0 !py-2.5 !text-sm !text-ink" type="email" name="email" placeholder="Enter your email address" required>
+                        <button class="w-full rounded-none bg-navy py-2.5 text-xs font-semibold text-white transition hover:bg-navy-deep" type="submit">Subscribe &rarr;</button>
                     </form>
                 </section>
 
                 {{-- Categories Widget --}}
                 @if ($categories->isNotEmpty())
-                    <section class="rounded border border-slate-200 bg-white p-5 shadow-sm">
+                    <section class="rounded-none border border-slate-200 bg-white p-5 shadow-sm">
                         <h2 class="mb-3 flex items-center gap-2 font-serif text-lg font-bold text-navy">
                             <span class="h-4 w-1 rounded-full bg-brand"></span>
                             {{ __('site.categories') }}
@@ -348,8 +348,8 @@
                         <div class="grid gap-2">
                             @foreach ($categories as $cat)
                                 @php [$icon, $tone] = $categoryIcons[$cat->slug] ?? ['folder', 'text-brand bg-brand/10']; @endphp
-                                <a href="{{ route('category.show', $cat->slug) }}" class="flex items-center gap-2.5 rounded border border-slate-100 bg-paper/60 px-3 py-2 text-xs font-semibold text-navy transition hover:border-brand hover:bg-white hover:text-brand">
-                                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded {{ $tone }}">
+                                <a href="{{ route('category.show', $cat->slug) }}" class="flex items-center gap-2.5 rounded-none border border-slate-100 bg-paper/60 px-3 py-2 text-xs font-semibold text-navy transition hover:border-brand hover:bg-white hover:text-brand">
+                                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-none {{ $tone }}">
                                         <i data-lucide="{{ $icon }}" class="h-3.5 w-3.5"></i>
                                     </span>
                                     <span class="truncate">{{ $cat->displayName($currentLocale) }}</span>
@@ -365,7 +365,7 @@
     </article>
     {{-- Mobile Quick Back & Scroll-Top Bar --}}
     <div class="go-container mt-6 flex items-center justify-between lg:hidden">
-        <a href="{{ route('home') }}" class="inline-flex min-h-[44px] items-center gap-1.5 rounded bg-brand px-5 py-2.5 text-xs font-semibold text-white shadow-md">
+        <a href="{{ route('home') }}" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-none bg-brand px-5 py-2.5 text-xs font-semibold text-white shadow-md">
             <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
             Back to Blog
         </a>

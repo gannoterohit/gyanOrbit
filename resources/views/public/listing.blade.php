@@ -13,8 +13,8 @@
 
         <div class="grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
             <div class="min-w-0">
-                <header class="hero-grid overflow-hidden rounded bg-gradient-to-br from-navy-deep to-navy p-6 text-white shadow-sm sm:p-8">
-                    <span class="inline-block rounded bg-brand px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">{{ __('site.categories') }}</span>
+                <header class="hero-grid overflow-hidden rounded-none bg-gradient-to-br from-navy-deep to-navy p-6 text-white shadow-sm sm:p-8">
+                    <span class="inline-block rounded-none bg-brand px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">{{ __('site.categories') }}</span>
                     <h1 class="fluid-h1 mt-3 font-serif font-bold">{{ $heading }}</h1>
                     @if ($description)
                         <p class="mt-2 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">{{ $description }}</p>
@@ -22,7 +22,7 @@
                 </header>
 
                 @if ($items->isEmpty())
-                    <div class="mt-6 rounded border border-dashed border-navy/20 bg-white p-10 text-center">
+                    <div class="mt-6 rounded-none border border-dashed border-navy/20 bg-white p-10 text-center">
                         <i data-lucide="book-open" class="mx-auto h-10 w-10 text-navy/30"></i>
                         <p class="mt-3 text-sm font-medium text-ink/70">{{ __('site.no_articles') }}</p>
                     </div>
@@ -30,13 +30,13 @@
                     <div class="article-grid mt-6">
                         @foreach ($items as $item)
                             @php $tr = $item['translation']; $post = $item['post']; @endphp
-                            <article class="card-lift flex flex-col overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
+                            <article class="card-lift flex flex-col overflow-hidden rounded-none border border-slate-200 bg-white shadow-sm">
                                 <a href="{{ route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]) }}" class="relative block aspect-video overflow-hidden bg-navy">
                                     @if ($post->featuredMedia)
                                         <img class="h-full w-full object-cover transition duration-300 hover:scale-105" src="{{ $post->featuredMedia->url() }}" alt="{{ $tr->featured_image_alt ?: $tr->title }}" loading="lazy">
                                     @endif
                                     @if ($item['is_fallback'])
-                                        <span class="absolute left-3 top-3 rounded bg-white/95 px-2.5 py-0.5 text-[10px] font-semibold text-navy">{{ config("gyanorbit.locales.{$tr->locale}.native", $tr->locale) }}</span>
+                                        <span class="absolute left-3 top-3 rounded-none bg-white/95 px-2.5 py-0.5 text-[10px] font-semibold text-navy">{{ config("gyanorbit.locales.{$tr->locale}.native", $tr->locale) }}</span>
                                     @endif
                                 </a>
                                 <div class="flex flex-1 flex-col p-4">

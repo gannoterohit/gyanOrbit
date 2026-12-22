@@ -26,23 +26,38 @@
                 <label class="sr-only" for="site-search">{{ __('site.search_button') }}</label>
                 <div class="relative">
                     <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
-                    <input id="site-search" class="w-56 rounded border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-4 text-sm text-navy placeholder:text-slate-400 focus:border-brand focus:bg-white focus:outline-none" type="search" name="q" placeholder="{{ __('site.search_placeholder') }}..." value="{{ request('q') }}">
+                    <input id="site-search" class="w-56 rounded-none border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-4 text-sm text-navy placeholder:text-slate-400 focus:border-brand focus:bg-white focus:outline-none" type="search" name="q" placeholder="{{ __('site.search_placeholder') }}..." value="{{ request('q') }}">
                 </div>
             </form>
 
-            <form action="{{ route('locale.update') }}" method="post">
-                @csrf
-                <label class="sr-only" for="locale-header">Language</label>
-                <select id="locale-header" name="locale" onchange="this.form.submit()" class="cursor-pointer rounded border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-navy hover:border-brand focus:border-brand focus:outline-none">
+            <div class="relative" data-lang-menu>
+                <button type="button" data-lang-menu-toggle aria-expanded="false" aria-haspopup="menu" aria-label="Change language"
+                    class="touch-target inline-flex h-10 items-center gap-1.5 rounded-none border border-slate-200 bg-white px-2.5 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand sm:h-9 sm:px-3">
+                    <i data-lucide="languages" class="h-4 w-4 text-brand"></i>
+                    <span class="hidden sm:inline">{{ match ($current) { 'hi' => 'HI', 'hi-Latn' => 'HI-L', default => strtoupper($current) } }}</span>
+                    <i data-lucide="chevron-down" class="hidden h-3.5 w-3.5 text-slate-400 sm:inline"></i>
+                </button>
+
+                <div data-lang-menu-panel role="menu" class="absolute right-0 top-full z-50 mt-2 hidden w-44 rounded-none border border-slate-200 bg-white py-1 shadow-lg">
                     @foreach ($locales as $code => $locale)
-                        <option value="{{ $code }}" @selected($current === $code)>{{ $locale['native'] }}</option>
+                        <form action="{{ route('locale.update') }}" method="post">
+                            @csrf
+                            <input type="hidden" name="locale" value="{{ $code }}">
+                            <button type="submit" role="menuitem"
+                                class="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-semibold transition hover:bg-paper hover:text-brand {{ $current === $code ? 'bg-paper/80 text-brand' : 'text-navy' }}">
+                                <span>{{ $locale['native'] }}</span>
+                                @if ($current === $code)
+                                    <i data-lucide="check" class="h-3.5 w-3.5 text-brand"></i>
+                                @endif
+                            </button>
+                        </form>
                     @endforeach
-                </select>
-            </form>
+                </div>
+            </div>
 
-            <a class="hidden rounded bg-navy px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-brand lg:inline-flex" href="{{ route('admin.login') }}">{{ __('site.admin') }}</a>
+            <a class="hidden rounded-none bg-navy px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-brand lg:inline-flex" href="{{ route('admin.login') }}">{{ __('site.admin') }}</a>
 
-            <button class="touch-target inline-flex h-10 w-10 items-center justify-center rounded border border-slate-200 text-navy transition hover:border-brand hover:text-brand lg:hidden" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu">
+            <button class="touch-target inline-flex h-10 w-10 items-center justify-center rounded-none border border-slate-200 text-navy transition hover:border-brand hover:text-brand lg:hidden" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu">
                 <i data-lucide="menu" class="h-4 w-4"></i>
             </button>
         </div>
@@ -52,16 +67,16 @@
         <form class="mb-3" action="{{ route('search') }}" method="get" role="search">
             <div class="relative">
                 <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
-                <input class="w-full rounded border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-navy focus:border-brand focus:bg-white focus:outline-none" type="search" name="q" placeholder="{{ __('site.search_placeholder') }}..." value="{{ request('q') }}">
+                <input class="w-full rounded-none border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-navy focus:border-brand focus:bg-white focus:outline-none" type="search" name="q" placeholder="{{ __('site.search_placeholder') }}..." value="{{ request('q') }}">
             </div>
         </form>
         <nav class="grid gap-1 text-sm font-semibold text-navy" aria-label="Mobile">
-            <a class="rounded px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('home') }}">{{ __('site.home') }}</a>
-            <a class="rounded px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('search') }}">{{ __('site.latest') }}</a>
-            <a class="rounded px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('home') }}#categories">{{ __('site.categories') }}</a>
-            <a class="rounded px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('page.show', 'about-us') }}">About Us</a>
-            <a class="rounded px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('page.show', 'contact-us') }}">Contact Us</a>
-            <a class="mt-2 rounded bg-navy px-4 py-2.5 text-center text-white hover:bg-brand" href="{{ route('admin.login') }}">{{ __('site.admin') }}</a>
+            <a class="rounded-none px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('home') }}">{{ __('site.home') }}</a>
+            <a class="rounded-none px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('search') }}">{{ __('site.latest') }}</a>
+            <a class="rounded-none px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('home') }}#categories">{{ __('site.categories') }}</a>
+            <a class="rounded-none px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('page.show', 'about-us') }}">About Us</a>
+            <a class="rounded-none px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('page.show', 'contact-us') }}">Contact Us</a>
+            <a class="mt-2 rounded-none bg-navy px-4 py-2.5 text-center text-white hover:bg-brand" href="{{ route('admin.login') }}">{{ __('site.admin') }}</a>
         </nav>
     </div>
 </header>

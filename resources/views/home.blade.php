@@ -48,7 +48,7 @@
                 @if ($categories->isNotEmpty())
                     <div class="no-scrollbar flex w-full items-center gap-2 overflow-x-auto pb-1 md:w-auto md:justify-end">
                         @foreach ($categories as $cat)
-                            <a href="{{ route('category.show', $cat->slug) }}" class="inline-flex shrink-0 items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-navy transition hover:border-brand hover:bg-brand hover:text-white">
+                            <a href="{{ route('category.show', $cat->slug) }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-none border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-navy transition hover:border-brand hover:bg-brand hover:text-white">
                                 <i data-lucide="{{ $categoryIcons[$cat->slug] ?? 'folder' }}" class="h-3.5 w-3.5"></i>
                                 <span>{{ \Illuminate\Support\Str::before($cat->displayName($currentLocale), ' &') }}</span>
                             </a>
@@ -67,7 +67,7 @@
                 <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
                     {{-- Lead Article --}}
                     <article class="group min-w-0 lg:col-span-8">
-                        <a href="{{ route('article.show', ['locale' => strtolower($leadTr->locale), 'slug' => $leadTr->slug]) }}" class="block overflow-hidden rounded bg-slate-100">
+                        <a href="{{ route('article.show', ['locale' => strtolower($leadTr->locale), 'slug' => $leadTr->slug]) }}" class="block overflow-hidden rounded-none bg-slate-100">
                             <div class="h-[240px] w-full overflow-hidden sm:h-[360px] lg:h-[420px]">
                                 @if ($leadPost->featuredMedia)
                                     <img class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" src="{{ $leadPost->featuredMedia->url() }}" alt="{{ $leadTr->featured_image_alt ?: $leadTr->title }}" width="960" height="540" fetchpriority="high" decoding="async">
@@ -93,7 +93,7 @@
                                 <p class="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">{{ $leadTr->excerpt }}</p>
                             @endif
                             <div class="mt-5 flex items-center gap-3 text-sm">
-                                <span class="grid h-8 w-8 place-items-center rounded-full bg-navy text-xs font-bold text-white">{{ strtoupper(substr($leadPost->author?->name ?? 'G', 0, 1)) }}</span>
+                                @include('partials.avatar', ['user' => $leadPost->author, 'class' => 'h-8 w-8 text-xs'])
                                 <span class="font-semibold text-navy">{{ $leadPost->author?->name ?? 'GyanOrbit' }}</span>
                                 <a href="{{ route('article.show', ['locale' => strtolower($leadTr->locale), 'slug' => $leadTr->slug]) }}" class="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition hover:translate-x-0.5 hover:text-navy">
                                     {{ __('site.read_article') }}
@@ -131,7 +131,7 @@
                                             <p class="mt-1.5 text-xs text-slate-500">{{ $readMin }} min read @if($tr->published_at) · {{ $tr->published_at->format('M d') }} @endif</p>
                                         </div>
                                         @if ($post->featuredMedia)
-                                            <img class="h-16 w-20 shrink-0 rounded object-cover" src="{{ $post->featuredMedia->url() }}" alt="{{ $tr->featured_image_alt ?: $tr->title }}" loading="lazy">
+                                            <img class="h-16 w-20 shrink-0 rounded-none object-cover" src="{{ $post->featuredMedia->url() }}" alt="{{ $tr->featured_image_alt ?: $tr->title }}" loading="lazy">
                                         @endif
                                     </a>
                                 </article>
@@ -140,7 +140,7 @@
                     </div>
                 </div>
             @else
-                <p class="rounded border border-dashed border-slate-300 bg-paper p-12 text-center text-sm text-slate-600">{{ __('site.no_articles') }}</p>
+                <p class="rounded-none border border-dashed border-slate-300 bg-paper p-12 text-center text-sm text-slate-600">{{ __('site.no_articles') }}</p>
             @endif
         </div>
     </section>
@@ -158,7 +158,7 @@
                         <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand">Fresh from the desk</p>
                         <h2 class="fluid-h2 mt-1 font-serif font-bold tracking-tight text-navy">{{ __('site.latest_articles') }}</h2>
                     </div>
-                    <a href="{{ route('search') }}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand">
+                    <a href="{{ route('search') }}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-none border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand">
                         Explore all articles
                         <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
                     </a>
@@ -172,7 +172,7 @@
                             $readMin = max(1, (int) ceil(str_word_count(strip_tags($tr->content ?? '')) / 200));
                         @endphp
                         <article class="group flex flex-col">
-                            <a href="{{ route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]) }}" class="block overflow-hidden rounded bg-slate-200">
+                            <a href="{{ route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]) }}" class="block overflow-hidden rounded-none bg-slate-200">
                                 <div class="aspect-[16/10] overflow-hidden">
                                     @if ($post->featuredMedia)
                                         <img class="h-full w-full object-cover transition duration-500 group-hover:scale-105" src="{{ $post->featuredMedia->url() }}" alt="{{ $tr->featured_image_alt ?: $tr->title }}" loading="lazy">
@@ -185,7 +185,7 @@
                                         <a href="{{ route('category.show', $post->category->slug) }}" class="font-bold uppercase tracking-[0.12em] text-brand hover:text-navy">{{ $post->category->displayName($currentLocale) }}</a>
                                     @endif
                                     @if ($item['is_fallback'])
-                                        <span class="rounded bg-white px-2 py-0.5 text-[10px] font-semibold text-navy">{{ config("gyanorbit.locales.{$tr->locale}.native", $tr->locale) }}</span>
+                                        <span class="rounded-none bg-white px-2 py-0.5 text-[10px] font-semibold text-navy">{{ config("gyanorbit.locales.{$tr->locale}.native", $tr->locale) }}</span>
                                     @endif
                                     <span class="text-slate-400">· {{ $readMin }} min read</span>
                                 </div>
@@ -214,7 +214,7 @@
         <div class="go-container">
             <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
                 <div class="lg:col-span-5">
-                    <span class="inline-flex items-center gap-1.5 rounded bg-brand/20 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
+                    <span class="inline-flex items-center gap-1.5 rounded-none bg-brand/20 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
                         <i data-lucide="mail" class="h-3.5 w-3.5"></i>
                         Weekly Digest
                     </span>
@@ -223,8 +223,8 @@
                     <form action="{{ route('newsletter.subscribe') }}" method="post" class="mt-6 flex max-w-md flex-col gap-2.5 sm:flex-row">
                         @csrf
                         <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
-                        <input class="flex-1 rounded border-0 bg-white px-4 py-3 text-sm text-navy placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand" type="email" name="email" placeholder="you@example.com" required>
-                        <button class="shrink-0 rounded bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark" type="submit">Subscribe</button>
+                        <input class="flex-1 rounded-none border-0 bg-white px-4 py-3 text-sm text-navy placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand" type="email" name="email" placeholder="you@example.com" required>
+                        <button class="shrink-0 rounded-none bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark" type="submit">Subscribe</button>
                     </form>
                     @if (session('newsletter_status'))
                         <p class="mt-3 text-xs font-medium text-emerald-300">{{ session('newsletter_status') }}</p>
@@ -239,7 +239,7 @@
                                 @php $tr = $item['translation']; $post = $item['post']; @endphp
                                 <a href="{{ route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]) }}" class="group flex items-center gap-4 py-4 first:pt-0 last:pb-0">
                                     @if ($post->featuredMedia)
-                                        <img class="h-16 w-24 shrink-0 rounded object-cover" src="{{ $post->featuredMedia->url() }}" alt="{{ $tr->featured_image_alt ?: $tr->title }}" loading="lazy">
+                                        <img class="h-16 w-24 shrink-0 rounded-none object-cover" src="{{ $post->featuredMedia->url() }}" alt="{{ $tr->featured_image_alt ?: $tr->title }}" loading="lazy">
                                     @endif
                                     <div class="min-w-0 flex-1">
                                         @if ($post->category)
@@ -282,7 +282,7 @@
                                     </p>
                                     <h2 class="fluid-h2 mt-1 font-serif font-bold tracking-tight text-navy">{{ $spotCat->displayName($currentLocale) }}</h2>
                                 </div>
-                                <a href="{{ route('category.show', $spotCat->slug) }}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand">
+                                <a href="{{ route('category.show', $spotCat->slug) }}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-none border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand">
                                     View all {{ $spotCat->posts_count }}
                                     <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
                                 </a>
@@ -295,7 +295,7 @@
                                     $slRead = max(1, (int) ceil(str_word_count(strip_tags($slTr->content ?? '')) / 200));
                                 @endphp
                                 <article class="group min-w-0 lg:col-span-7 {{ $sIdx % 2 === 1 ? 'lg:order-2' : '' }}">
-                                    <a href="{{ route('article.show', ['locale' => strtolower($slTr->locale), 'slug' => $slTr->slug]) }}" class="block overflow-hidden rounded bg-slate-100">
+                                    <a href="{{ route('article.show', ['locale' => strtolower($slTr->locale), 'slug' => $slTr->slug]) }}" class="block overflow-hidden rounded-none bg-slate-100">
                                         <div class="article-image overflow-hidden">
                                             @if ($slPost->featuredMedia)
                                                 <img class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" src="{{ $slPost->featuredMedia->url() }}" alt="{{ $slTr->featured_image_alt ?: $slTr->title }}" loading="lazy">
@@ -336,7 +336,7 @@
                                             <article class="group py-5 first:pt-4 lg:first:pt-0">
                                                 <a href="{{ route('article.show', ['locale' => strtolower($srTr->locale), 'slug' => $srTr->slug]) }}" class="flex items-start gap-4">
                                                     @if ($srPost->featuredMedia)
-                                                        <img class="h-20 w-28 shrink-0 rounded object-cover" src="{{ $srPost->featuredMedia->url() }}" alt="{{ $srTr->featured_image_alt ?: $srTr->title }}" loading="lazy">
+                                                        <img class="h-20 w-28 shrink-0 rounded-none object-cover" src="{{ $srPost->featuredMedia->url() }}" alt="{{ $srTr->featured_image_alt ?: $srTr->title }}" loading="lazy">
                                                     @endif
                                                     <div class="min-w-0 flex-1">
                                                         <h3 class="font-serif text-lg font-bold leading-snug text-navy transition group-hover:text-brand">{{ $srTr->title }}</h3>
@@ -349,7 +349,7 @@
                                             </article>
                                         @endforeach
                                         <div class="pt-5">
-                                            <div class="rounded border border-slate-200 bg-[#F5F6F8] p-4">
+                                            <div class="rounded-none border border-slate-200 bg-[#F5F6F8] p-4">
                                                 <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-navy">About {{ $spotCat->displayName($currentLocale) }}</p>
                                                 <p class="mt-1 text-xs leading-relaxed text-slate-600">{{ $spotCat->translation($currentLocale)?->description ?: 'Curated, easy-to-follow articles and practical guides in this section.' }}</p>
                                                 <a href="{{ route('category.show', $spotCat->slug) }}" class="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:text-navy">Browse all guides &rarr;</a>
@@ -383,7 +383,7 @@
                             $pTr = $pItem['translation'];
                             $pPost = $pItem['post'];
                         @endphp
-                        <article class="group flex flex-col justify-between rounded border border-slate-200 bg-white p-5 transition hover:border-brand hover:shadow-md">
+                        <article class="group flex flex-col justify-between rounded-none border border-slate-200 bg-white p-5 transition hover:border-brand hover:shadow-md">
                             <div>
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="font-serif text-3xl font-bold leading-none text-brand/25 transition group-hover:text-brand">{{ str_pad((string) ($pIdx + 1), 2, '0', STR_PAD_LEFT) }}</span>
@@ -418,7 +418,7 @@
                     @if (isset($popularTags) && $popularTags->isNotEmpty())
                         <div class="flex flex-wrap gap-2">
                             @foreach ($popularTags->take(8) as $tag)
-                                <a href="{{ route('tag.show', $tag->slug) }}" class="rounded bg-slate-100 px-3 py-1 text-xs font-semibold text-navy transition hover:bg-brand hover:text-white">#{{ $tag->displayName($currentLocale) }}</a>
+                                <a href="{{ route('tag.show', $tag->slug) }}" class="rounded-none bg-slate-100 px-3 py-1 text-xs font-semibold text-navy transition hover:bg-brand hover:text-white">#{{ $tag->displayName($currentLocale) }}</a>
                             @endforeach
                         </div>
                     @endif
@@ -427,10 +427,10 @@
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                     @foreach ($categories as $category)
                         @php $catTr = $category->translation($currentLocale); @endphp
-                        <a href="{{ route('category.show', $category->slug) }}" class="group flex flex-col justify-between rounded border border-slate-200 bg-[#F9FAFB] p-5 transition hover:border-brand hover:bg-white hover:shadow-md">
+                        <a href="{{ route('category.show', $category->slug) }}" class="group flex flex-col justify-between rounded-none border border-slate-200 bg-[#F9FAFB] p-5 transition hover:border-brand hover:bg-white hover:shadow-md">
                             <div>
                                 <div class="flex items-center justify-between">
-                                    <span class="grid h-10 w-10 place-items-center rounded bg-white text-brand shadow-sm transition group-hover:bg-brand group-hover:text-white">
+                                    <span class="grid h-10 w-10 place-items-center rounded-none bg-white text-brand shadow-sm transition group-hover:bg-brand group-hover:text-white">
                                         <i data-lucide="{{ $categoryIcons[$category->slug] ?? 'folder' }}" class="h-5 w-5"></i>
                                     </span>
                                     <span class="text-xs font-bold text-slate-400">{{ $category->posts_count }}</span>
@@ -447,8 +447,8 @@
 
                 {{-- Editorial Trust Strip --}}
                 <div class="mt-12 grid gap-4 border-t border-slate-200 pt-10 sm:grid-cols-3">
-                    <div class="flex items-start gap-3.5 rounded border border-slate-200 bg-[#F9FAFB] p-5">
-                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded bg-brand/10 text-brand">
+                    <div class="flex items-start gap-3.5 rounded-none border border-slate-200 bg-[#F9FAFB] p-5">
+                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-none bg-brand/10 text-brand">
                             <i data-lucide="book-open" class="h-5 w-5"></i>
                         </span>
                         <div>
@@ -456,8 +456,8 @@
                             <p class="mt-1 text-xs leading-relaxed text-slate-600">Clear, step-by-step articles built for everyday learning — zero filler or fluff.</p>
                         </div>
                     </div>
-                    <div class="flex items-start gap-3.5 rounded border border-slate-200 bg-[#F9FAFB] p-5">
-                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded bg-navy/10 text-navy">
+                    <div class="flex items-start gap-3.5 rounded-none border border-slate-200 bg-[#F9FAFB] p-5">
+                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-none bg-navy/10 text-navy">
                             <i data-lucide="languages" class="h-5 w-5"></i>
                         </span>
                         <div>
@@ -465,8 +465,8 @@
                             <p class="mt-1 text-xs leading-relaxed text-slate-600">Switch reading language anytime from the top bar for India and global audiences.</p>
                         </div>
                     </div>
-                    <div class="flex items-start gap-3.5 rounded border border-slate-200 bg-[#F9FAFB] p-5">
-                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded bg-emerald-50 text-emerald-700">
+                    <div class="flex items-start gap-3.5 rounded-none border border-slate-200 bg-[#F9FAFB] p-5">
+                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-none bg-emerald-50 text-emerald-700">
                             <i data-lucide="shield-check" class="h-5 w-5"></i>
                         </span>
                         <div>

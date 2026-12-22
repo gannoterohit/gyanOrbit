@@ -37,7 +37,7 @@
 
                 <div class="flex items-center gap-3">
                     <div class="flex items-center gap-2">
-                        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-navy text-xs font-bold text-white">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+                        @include('partials.avatar', ['user' => auth()->user(), 'class' => 'h-8 w-8 text-xs'])
                         <span class="hidden max-w-[10rem] truncate text-sm font-medium text-navy sm:block">{{ auth()->user()->name }}</span>
                     </div>
                     <form action="{{ route('admin.logout') }}" method="post">

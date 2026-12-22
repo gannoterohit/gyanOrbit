@@ -12,10 +12,10 @@
 
         <div class="grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
             <div class="min-w-0">
-                <header class="flex flex-col gap-5 rounded border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
-                    <span class="grid h-20 w-20 shrink-0 place-items-center rounded bg-gradient-to-br from-navy to-brand text-3xl font-bold text-white shadow">{{ strtoupper(substr($author->name, 0, 1)) }}</span>
+                <header class="flex flex-col gap-5 rounded-none border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
+                    @include('partials.avatar', ['user' => $author, 'class' => 'h-20 w-20 text-3xl'])
                     <div>
-                        <span class="rounded bg-brand/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-brand">{{ __('site.by') }}</span>
+                        <span class="rounded-none bg-brand/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-brand">{{ __('site.by') }}</span>
                         <h1 class="fluid-h1 mt-2 font-serif font-bold text-navy">{{ $author->name }}</h1>
                         @if ($author->job_title)
                             <p class="mt-0.5 text-sm font-semibold text-ink/65">{{ $author->job_title }}</p>
@@ -27,23 +27,23 @@
                 </header>
 
                 <div class="mt-8 mb-5 flex items-center gap-2.5 border-b border-navy/10 pb-3">
-                    <span class="h-6 w-1.5 rounded bg-brand"></span>
+                    <span class="h-6 w-1.5 rounded-none bg-brand"></span>
                     <h2 class="font-serif text-2xl font-bold text-navy">{{ __('site.latest_articles') }}</h2>
                 </div>
 
                 @if ($items->isEmpty())
-                    <p class="rounded border border-dashed border-navy/20 bg-white p-8 text-center text-sm text-ink/65">{{ __('site.no_articles') }}</p>
+                    <p class="rounded-none border border-dashed border-navy/20 bg-white p-8 text-center text-sm text-ink/65">{{ __('site.no_articles') }}</p>
                 @else
                     <div class="article-grid">
                         @foreach ($items as $item)
                             @php $tr = $item['translation']; $post = $item['post']; @endphp
-                            <article class="card-lift flex flex-col overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
+                            <article class="card-lift flex flex-col overflow-hidden rounded-none border border-slate-200 bg-white shadow-sm">
                                 <a href="{{ route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]) }}" class="relative block aspect-video overflow-hidden bg-navy">
                                     @if ($post->featuredMedia)
                                         <img class="h-full w-full object-cover" src="{{ $post->featuredMedia->url() }}" alt="{{ $tr->featured_image_alt ?: $tr->title }}" loading="lazy">
                                     @endif
                                     @if ($post->category)
-                                        <span class="absolute left-3 top-3 rounded bg-brand px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">{{ $post->category->displayName($currentLocale) }}</span>
+                                        <span class="absolute left-3 top-3 rounded-none bg-brand px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">{{ $post->category->displayName($currentLocale) }}</span>
                                     @endif
                                 </a>
                                 <div class="flex flex-1 flex-col p-4">
