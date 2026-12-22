@@ -55,7 +55,7 @@
             {{-- Minimal Masthead Tagline & Topic Bar --}}
             <div class="mb-7 flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-end">
                 <div class="min-w-0">
-                    <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand">{{ __('site.knowledge_platform') }}</p>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B85100]">{{ __('site.knowledge_platform') }}</p>
                     <h1 class="fluid-h1 mt-2 font-serif font-bold tracking-tight text-navy">
                         {{ $tagline }}
                     </h1>
@@ -93,7 +93,7 @@
                         <div class="mt-5">
                             <div class="flex flex-wrap items-center gap-3 text-xs">
                                 @if ($leadPost->category)
-                                    <a href="{{ route('category.show', $leadPost->category->slug) }}" class="font-bold uppercase tracking-[0.12em] text-brand hover:text-navy">{{ $leadPost->category->displayName($currentLocale) }}</a>
+                                    <a href="{{ route('category.show', $leadPost->category->slug) }}" class="font-bold uppercase tracking-[0.12em] text-[#B85100] hover:text-navy">{{ $leadPost->category->displayName($currentLocale) }}</a>
                                 @endif
                                 <span class="text-slate-300">•</span>
                                 <span class="text-slate-500">{{ $leadRead }} min read</span>
@@ -111,7 +111,7 @@
                             <div class="mt-5 flex items-center gap-3 text-sm">
                                 @include('partials.avatar', ['user' => $leadPost->author, 'class' => 'h-8 w-8 text-xs'])
                                 <span class="font-semibold text-navy">{{ $leadPost->author?->name ?? 'GyanOrbit' }}</span>
-                                <a href="{{ route('article.show', ['locale' => strtolower($leadTr->locale), 'slug' => $leadTr->slug]) }}" class="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition hover:translate-x-0.5 hover:text-navy">
+                                <a href="{{ route('article.show', ['locale' => strtolower($leadTr->locale), 'slug' => $leadTr->slug]) }}" class="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[#B85100] transition hover:translate-x-0.5 hover:text-navy">
                                     {{ __('site.read_article') }}
                                     <i data-lucide="arrow-right" class="h-4 w-4"></i>
                                 </a>
@@ -138,10 +138,10 @@
                                 @endphp
                                 <article class="group py-5 first:pt-2">
                                     <a href="{{ route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]) }}" class="flex items-start gap-4">
-                                        <span class="font-serif text-3xl font-bold leading-none text-slate-200 transition group-hover:text-brand">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                                        <span class="font-serif text-3xl font-bold leading-none text-slate-400 transition group-hover:text-brand">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</span>
                                         <div class="min-w-0 flex-1">
                                             @if ($post->category)
-                                                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-brand">{{ $post->category->displayName($currentLocale) }}</p>
+                                                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#B85100]">{{ $post->category->displayName($currentLocale) }}</p>
                                             @endif
                                             <h3 class="mt-1 font-serif text-lg font-bold leading-snug text-navy transition group-hover:text-brand">{{ $tr->title }}</h3>
                                             <p class="mt-1.5 text-xs text-slate-500">{{ $readMin }} min read @if($tr->published_at) · {{ $tr->published_at->format('M d') }} @endif</p>
@@ -171,7 +171,7 @@
             <div class="go-container">
                 <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand">Fresh from the desk</p>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B85100]">Fresh from the desk</p>
                         <h2 class="fluid-h2 mt-1 font-serif font-bold tracking-tight text-navy">{{ __('site.latest_articles') }}</h2>
                     </div>
                     <a href="{{ route('search') }}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-none border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand">
@@ -198,12 +198,12 @@
                             <div class="mt-4 flex flex-1 flex-col">
                                 <div class="flex flex-wrap items-center gap-2 text-[11px]">
                                     @if ($post->category)
-                                        <a href="{{ route('category.show', $post->category->slug) }}" class="font-bold uppercase tracking-[0.12em] text-brand hover:text-navy">{{ $post->category->displayName($currentLocale) }}</a>
+                                        <a href="{{ route('category.show', $post->category->slug) }}" class="font-bold uppercase tracking-[0.12em] text-[#B85100] hover:text-navy">{{ $post->category->displayName($currentLocale) }}</a>
                                     @endif
                                     @if ($item['is_fallback'])
                                         <span class="rounded-none bg-white px-2 py-0.5 text-[10px] font-semibold text-navy">{{ config("gyanorbit.locales.{$tr->locale}.native", $tr->locale) }}</span>
                                     @endif
-                                    <span class="text-slate-400">· {{ $readMin }} min read</span>
+                                    <span class="text-slate-600">· {{ $readMin }} min read</span>
                                 </div>
                                 <h3 class="mt-2 font-serif text-xl font-bold leading-snug text-navy transition group-hover:text-brand sm:text-2xl">
                                     <a href="{{ route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]) }}">{{ $tr->title }}</a>
@@ -387,7 +387,7 @@
             <div class="go-container">
                 <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand">Reader Favorites</p>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B85100]">Reader Favorites</p>
                         <h2 class="fluid-h2 mt-1 font-serif font-bold tracking-tight text-navy">{{ __('site.popular_articles') }}</h2>
                     </div>
                     <a href="{{ route('search') }}" class="text-xs font-semibold text-slate-600 transition hover:text-brand">View full archive &rarr;</a>
@@ -428,7 +428,7 @@
             <div class="go-container">
                 <div class="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand">Curated Sections</p>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B85100]">Curated Sections</p>
                         <h2 class="fluid-h2 mt-1 font-serif font-bold tracking-tight text-navy">{{ __('site.browse_categories') }}</h2>
                     </div>
                     @if (isset($popularTags) && $popularTags->isNotEmpty())
@@ -449,14 +449,14 @@
                                     <span class="grid h-10 w-10 place-items-center rounded-none bg-white text-brand shadow-sm transition group-hover:bg-brand group-hover:text-white">
                                         <i data-lucide="{{ $categoryIcons[$category->slug] ?? 'folder' }}" class="h-5 w-5"></i>
                                     </span>
-                                    <span class="text-xs font-bold text-slate-400">{{ $category->posts_count }}</span>
+                                    <span class="text-xs font-bold text-slate-600">{{ $category->posts_count }}</span>
                                 </div>
                                 <h3 class="mt-4 font-serif text-xl font-bold leading-snug text-navy group-hover:text-brand">{{ $catTr?->name ?? $category->slug }}</h3>
                                 @if ($catTr?->description)
-                                    <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500">{{ $catTr->description }}</p>
+                                    <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">{{ $catTr->description }}</p>
                                 @endif
                             </div>
-                            <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand">Explore &rarr;</span>
+                            <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#B85100]">Explore &rarr;</span>
                         </a>
                     @endforeach
                 </div>

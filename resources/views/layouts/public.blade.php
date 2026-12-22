@@ -75,7 +75,7 @@
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $adsenseId }}" crossorigin="anonymous"></script>
     @endif
     @include('partials.assets')
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.min.css') }}?v={{ is_file(public_path('css/app.min.css')) ? filemtime(public_path('css/app.min.css')) : '1' }}">
 </head>
 <body class="min-h-screen bg-paper pb-16 font-sans text-ink antialiased lg:pb-0">
     @include('partials.public.header')

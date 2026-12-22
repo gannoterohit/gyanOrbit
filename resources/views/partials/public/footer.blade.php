@@ -31,8 +31,8 @@
                 <img src="{{ asset(($footerSettings['site_logo_icon'] ?? '') ?: 'images/brand/gyanorbit-icon-512.png') }}" alt="{{ $siteBrand }}" width="40" height="40" class="h-10 w-10 rounded-none bg-white object-contain p-0.5 shadow">
                 <span class="font-serif text-2xl font-bold">{{ $siteBrand }}</span>
             </a>
-            <p class="mt-3 text-sm leading-relaxed text-white/75">{{ ($footerSettings['site_tagline'] ?? '') ?: config('gyanorbit.tagline') }}</p>
-            <p class="mt-2 text-xs leading-relaxed text-white/55">{{ __('site.footer_note') }}</p>
+            <p class="mt-3 text-sm leading-relaxed text-white/85">{{ ($footerSettings['site_tagline'] ?? '') ?: config('gyanorbit.tagline') }}</p>
+            <p class="mt-2 text-xs leading-relaxed text-white/75">{{ __('site.footer_note') }}</p>
             @if ($socialLinks->isNotEmpty())
                 <div class="mt-4 flex flex-wrap gap-2">
                     @foreach ($socialLinks as $key => [$label, $icon])
@@ -81,7 +81,7 @@
     </div>
 
     <div class="border-t border-white/10">
-        <div class="go-container flex flex-col items-center justify-between gap-2 py-5 text-xs text-white/55 sm:flex-row">
+        <div class="go-container flex flex-col items-center justify-between gap-2 py-5 text-xs text-white/80 sm:flex-row">
             <p>&copy; {{ date('Y') }} {{ $siteBrand }}. {{ ($footerSettings['footer_copyright'] ?? '') ?: 'All rights reserved.' }}</p>
             <div class="flex flex-wrap items-center gap-3">
                 <a class="hover:text-white" href="{{ route('page.show', 'disclaimer') }}">Disclaimer</a>
