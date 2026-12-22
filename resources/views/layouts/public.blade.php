@@ -5,8 +5,12 @@
             'google_analytics_id', 'google_search_console_meta', 'adsense_publisher_id',
         ])->pluck('value', 'key')
         : collect();
-    $siteFavicon = asset(($seoSettings['site_favicon'] ?? '') ?: 'images/brand/favicon.ico');
-    $siteAppleIcon = asset(($seoSettings['site_apple_icon'] ?? '') ?: 'images/brand/favicon-180x180.png');
+    $rawFavicon = trim((string) ($seoSettings['site_favicon'] ?? '')) ?: 'images/brand/favicon.ico';
+    $faviconAbs = public_path($rawFavicon);
+    $faviconVer = is_file($faviconAbs) ? filemtime($faviconAbs) : time();
+    $siteFavicon = asset($rawFavicon).'?v='.$faviconVer;
+    $hasCustomFavicon = $rawFavicon !== 'images/brand/favicon.ico';
+    $siteAppleIcon = asset(($seoSettings['site_apple_icon'] ?? '') ?: 'images/brand/favicon-180x180.png').'?v='.$faviconVer;
     $gaId = trim((string) ($seoSettings['google_analytics_id'] ?? ''));
     $gscMeta = trim((string) ($seoSettings['google_search_console_meta'] ?? ''));
     $adsenseId = trim((string) ($seoSettings['adsense_publisher_id'] ?? ''));
@@ -24,8 +28,11 @@
         <meta name="robots" content="@yield('robots')">
     @endif
     <link rel="icon" href="{{ $siteFavicon }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/brand/favicon-32x32.png') }}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/brand/favicon-16x16.png') }}">
+    <link rel="shortcut icon" href="{{ $siteFavicon }}">
+    @if (! $hasCustomFavicon)
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/brand/favicon-32x32.png') }}?v={{ $faviconVer }}">
+        <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/brand/favicon-16x16.png') }}?v={{ $faviconVer }}">
+    @endif
     <link rel="apple-touch-icon" sizes="180x180" href="{{ $siteAppleIcon }}">
     <meta name="description" content="@yield('description', $defaultDesc)">
     @if (trim($__env->yieldContent('keywords')) !== '')

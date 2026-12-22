@@ -18,6 +18,17 @@
         'url' => url('/'),
         'description' => $description ?? '',
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'WebSite',
+        'name' => $siteName ?? 'GyanOrbit',
+        'url' => url('/'),
+        'potentialAction' => [
+            '@type' => 'SearchAction',
+            'target' => url('/search').'?q={search_term_string}',
+            'query-input' => 'required name=search_term_string',
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @endsection
 
 @section('content')
@@ -62,7 +73,7 @@
                 @php
                     $leadTr = $leadItem['translation'];
                     $leadPost = $leadItem['post'];
-                    $leadRead = max(1, (int) ceil(str_word_count(strip_tags($leadTr->content ?? '')) / 200));
+                    $leadRead = \App\Support\ReadingTime::minutes($leadTr->content ?? '');
                 @endphp
                 <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
                     {{-- Lead Article --}}
@@ -118,7 +129,7 @@
                                 @php
                                     $tr = $item['translation'];
                                     $post = $item['post'];
-                                    $readMin = max(1, (int) ceil(str_word_count(strip_tags($tr->content ?? '')) / 200));
+                                    $readMin = \App\Support\ReadingTime::minutes($tr->content ?? '');
                                 @endphp
                                 <article class="group py-5 first:pt-2">
                                     <a href="{{ route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]) }}" class="flex items-start gap-4">
@@ -169,7 +180,7 @@
                         @php
                             $tr = $item['translation'];
                             $post = $item['post'];
-                            $readMin = max(1, (int) ceil(str_word_count(strip_tags($tr->content ?? '')) / 200));
+                            $readMin = \App\Support\ReadingTime::minutes($tr->content ?? '');
                         @endphp
                         <article class="group flex flex-col">
                             <a href="{{ route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]) }}" class="block overflow-hidden rounded-none bg-slate-200">
@@ -292,7 +303,7 @@
                                 @php
                                     $slTr = $spotLead['translation'];
                                     $slPost = $spotLead['post'];
-                                    $slRead = max(1, (int) ceil(str_word_count(strip_tags($slTr->content ?? '')) / 200));
+                                    $slRead = \App\Support\ReadingTime::minutes($slTr->content ?? '');
                                 @endphp
                                 <article class="group min-w-0 lg:col-span-7 {{ $sIdx % 2 === 1 ? 'lg:order-2' : '' }}">
                                     <a href="{{ route('article.show', ['locale' => strtolower($slTr->locale), 'slug' => $slTr->slug]) }}" class="block overflow-hidden rounded-none bg-slate-100">
@@ -331,7 +342,7 @@
                                             @php
                                                 $srTr = $srItem['translation'];
                                                 $srPost = $srItem['post'];
-                                                $srRead = max(1, (int) ceil(str_word_count(strip_tags($srTr->content ?? '')) / 200));
+                                                $srRead = \App\Support\ReadingTime::minutes($srTr->content ?? '');
                                             @endphp
                                             <article class="group py-5 first:pt-4 lg:first:pt-0">
                                                 <a href="{{ route('article.show', ['locale' => strtolower($srTr->locale), 'slug' => $srTr->slug]) }}" class="flex items-start gap-4">

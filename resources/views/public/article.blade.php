@@ -3,6 +3,9 @@
 @section('title', $translation->seo_title ?: ($translation->title.' — GyanOrbit'))
 @section('description', $translation->seo_description ?: ($translation->excerpt ?? ''))
 @section('keywords', $translation->seo_keywords ?? '')
+@if ($translation->no_index)
+    @section('robots', 'noindex, follow')
+@endif
 
 @section('seo')
     @php
@@ -44,11 +47,15 @@
             'itemListElement' => $breadcrumbItems,
         ];
     @endphp
+    @php
+        $xDefaultTranslation = $availableTranslations->firstWhere('locale', 'en') ?? $translation;
+        $xDefaultUrl = route('article.show', ['locale' => strtolower($xDefaultTranslation->locale), 'slug' => $xDefaultTranslation->slug]);
+    @endphp
     <link rel="canonical" href="{{ $canonicalUrl }}">
     @foreach ($availableTranslations as $alt)
         <link rel="alternate" hreflang="{{ config("gyanorbit.locales.{$alt->locale}.hreflang", $alt->locale) }}" href="{{ route('article.show', ['locale' => strtolower($alt->locale), 'slug' => $alt->slug]) }}">
     @endforeach
-    <link rel="alternate" hreflang="x-default" href="{{ $canonicalUrl }}">
+    <link rel="alternate" hreflang="x-default" href="{{ $xDefaultUrl }}">
     <meta property="og:site_name" content="GyanOrbit">
     <meta property="og:type" content="article">
     <meta property="og:title" content="{{ $translation->seo_title ?: $translation->title }}">
@@ -175,9 +182,23 @@
                         <ol data-article-toc-list class="grid gap-1.5 sm:grid-cols-2"></ol>
                     </nav>
 
-                    {{-- Article Rich Content --}}
+                    {{-- Article Rich Content with clean midpoint ad slot --}}
+                    @php
+                        $cleanContent = \App\Support\HtmlSanitizer::clean($translation->content ?? '');
+                        $middleAdHtml = trim(view('partials.public.ad-slot', ['placement' => 'article_middle'])->render());
+                        if ($middleAdHtml !== '') {
+                            $parts = preg_split('/(<\/p>)/i', $cleanContent, -1, PREG_SPLIT_DELIM_CAPTURE);
+                            if (is_array($parts) && count($parts) >= 8) {
+                                $insertAfter = (int) floor((count($parts) / 2) / 2) * 2;
+                                array_splice($parts, $insertAfter, 0, [$middleAdHtml]);
+                                $cleanContent = implode('', $parts);
+                            } else {
+                                $cleanContent .= $middleAdHtml;
+                            }
+                        }
+                    @endphp
                     <div data-article-body class="prose-article mt-7">
-                        {!! \App\Support\HtmlSanitizer::clean($translation->content ?? '') !!}
+                        {!! $cleanContent !!}
                     </div>
 
                     {{-- Tags --}}
@@ -218,6 +239,33 @@
                 @endif
 
                 @include('partials.public.ad-slot', ['placement' => 'article_bottom'])
+
+                {{-- Previous / Next Article Navigation --}}
+                @if (! empty($prevArticle) || ! empty($nextArticle))
+                    <nav class="mt-8 grid gap-4 sm:grid-cols-2" aria-label="Article navigation">
+                        @if (! empty($prevArticle))
+                            <a href="{{ route('article.show', ['locale' => strtolower($prevArticle->locale), 'slug' => $prevArticle->slug]) }}" class="group flex flex-col justify-between rounded-none border border-slate-200 bg-white p-5 transition hover:border-brand">
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 group-hover:text-brand">
+                                    <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
+                                    Previous Article
+                                </span>
+                                <span class="mt-2 font-serif text-lg font-bold leading-snug text-navy group-hover:text-brand">{{ $prevArticle->title }}</span>
+                            </a>
+                        @else
+                            <div class="hidden sm:block"></div>
+                        @endif
+
+                        @if (! empty($nextArticle))
+                            <a href="{{ route('article.show', ['locale' => strtolower($nextArticle->locale), 'slug' => $nextArticle->slug]) }}" class="group flex flex-col justify-between rounded-none border border-slate-200 bg-white p-5 text-left transition hover:border-brand sm:text-right">
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 group-hover:text-brand sm:justify-end">
+                                    Next Article
+                                    <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+                                </span>
+                                <span class="mt-2 font-serif text-lg font-bold leading-snug text-navy group-hover:text-brand">{{ $nextArticle->title }}</span>
+                            </a>
+                        @endif
+                    </nav>
+                @endif
 
                 {{-- Related Articles Grid --}}
                 @if ($related->isNotEmpty())

@@ -14,8 +14,10 @@ use App\Services\Admin\PostManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Throwable;
 
 class ArticleController extends Controller
 {
@@ -120,6 +122,7 @@ class ArticleController extends Controller
                 'translations.*.seo_description' => ['nullable', 'string', 'max:320'],
                 'translations.*.seo_keywords' => ['nullable', 'string', 'max:320'],
                 'translations.*.canonical_url' => ['nullable', 'url', 'max:255'],
+                'translations.*.no_index' => ['nullable', 'boolean'],
             ]);
 
             if ($request->hasFile('featured_image_file')) {
@@ -219,6 +222,29 @@ class ArticleController extends Controller
         $this->authorize('submit', $article);
 
         $posts->submitForReview($request->user(), $translation);
+
+        $reviewerEmails = User::query()
+            ->where('status', 'active')
+            ->where('id', '!=', $request->user()->id)
+            ->get()
+            ->filter(fn (User $u) => $u->hasPermission('articles.review'))
+            ->pluck('email')
+            ->all();
+
+        if ($reviewerEmails !== []) {
+            try {
+                $editUrl = route('admin.articles.edit', ['article' => $article, 'locale' => $translation->locale]);
+                Mail::raw(
+                    "{$request->user()->name} submitted \"{$translation->title}\" ({$translation->locale}) for editorial review.\n\nReview here: {$editUrl}",
+                    function ($message) use ($reviewerEmails, $translation): void {
+                        $message->to($reviewerEmails)
+                            ->subject('[GyanOrbit Review] '.$translation->title);
+                    },
+                );
+            } catch (Throwable) {
+                // Keep editorial submission reliable even if SMTP fails temporarily.
+            }
+        }
 
         return redirect()
             ->route('admin.articles.edit', ['article' => $article, 'locale' => $translation->locale])
@@ -336,6 +362,7 @@ class ArticleController extends Controller
             'seo_description' => ['nullable', 'string', 'max:320'],
             'seo_keywords' => ['nullable', 'string', 'max:320'],
             'canonical_url' => ['nullable', 'url', 'max:255'],
+            'no_index' => ['nullable', 'boolean'],
             'status' => ['nullable', Rule::in(array_keys(PostTranslation::STATUSES))],
             'scheduled_at' => ['nullable', 'date'],
             'is_featured' => ['nullable', 'boolean'],

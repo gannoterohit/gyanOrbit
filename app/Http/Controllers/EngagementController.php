@@ -6,10 +6,13 @@ use App\Models\Comment;
 use App\Models\ContactMessage;
 use App\Models\NewsletterSubscriber;
 use App\Models\Post;
+use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 class EngagementController extends Controller
 {
@@ -78,7 +81,7 @@ class EngagementController extends Controller
             'message' => ['required', 'string', 'max:3000'],
         ]);
 
-        ContactMessage::query()->create([
+        $contact = ContactMessage::query()->create([
             'name' => trim($validated['name']),
             'email' => Str::lower(trim($validated['email'])),
             'inquiry_type' => $validated['inquiry_type'],
@@ -86,6 +89,22 @@ class EngagementController extends Controller
             'message' => trim($validated['message']),
             'ip_address' => $request->ip(),
         ]);
+
+        $notifyEmail = trim((string) Setting::value('contact_email', ''));
+        if ($notifyEmail !== '' && filter_var($notifyEmail, FILTER_VALIDATE_EMAIL)) {
+            try {
+                Mail::raw(
+                    "New contact inquiry on GyanOrbit:\n\nFrom: {$contact->name} ({$contact->email})\nType: {$contact->inquiry_type}\nSubject: {$contact->subject}\n\n{$contact->message}",
+                    function ($message) use ($notifyEmail, $contact): void {
+                        $message->to($notifyEmail)
+                            ->replyTo($contact->email, $contact->name)
+                            ->subject('[GyanOrbit Contact] '.$contact->subject);
+                    },
+                );
+            } catch (Throwable) {
+                // Keep contact form submission reliable even if SMTP fails temporarily.
+            }
+        }
 
         return back()->with('contact_status', 'Thank you! Your message has been sent to the GyanOrbit team.');
     }

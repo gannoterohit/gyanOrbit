@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Post;
 use App\Models\PostTranslation;
+use App\Support\ReadingTime;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PublicArticleController extends Controller
 {
-    public function show(string $locale, string $slug): View
+    public function show(Request $request, string $locale, string $slug): View
     {
         $canonicalLocale = $this->normalizeLocale($locale);
         abort_if($canonicalLocale === null, 404);
@@ -30,7 +32,7 @@ class PublicArticleController extends Controller
         app()->setLocale($canonicalLocale);
 
         $post = $translation->post;
-        $post->increment('views_count');
+        $this->recordUniqueView($request, $post);
 
         $related = Post::query()
             ->where('id', '!=', $post->id)
@@ -95,8 +97,24 @@ class PublicArticleController extends Controller
             ->orderBy('display_order')
             ->get();
 
-        $wordCount = str_word_count(strip_tags($translation->content ?? ''));
-        $readingMinutes = max(1, (int) ceil($wordCount / 200));
+        $readingMinutes = ReadingTime::minutes($translation->content ?? '');
+
+        $prevPost = Post::query()
+            ->where('id', '<', $post->id)
+            ->whereHas('translations', fn ($q) => $q->where('status', 'published'))
+            ->with(['translations' => fn ($q) => $q->where('status', 'published')])
+            ->orderByDesc('id')
+            ->first();
+
+        $nextPost = Post::query()
+            ->where('id', '>', $post->id)
+            ->whereHas('translations', fn ($q) => $q->where('status', 'published'))
+            ->with(['translations' => fn ($q) => $q->where('status', 'published')])
+            ->orderBy('id')
+            ->first();
+
+        $prevArticle = $prevPost ? ($prevPost->translations->firstWhere('locale', $canonicalLocale) ?? $prevPost->translations->first()) : null;
+        $nextArticle = $nextPost ? ($nextPost->translations->firstWhere('locale', $canonicalLocale) ?? $nextPost->translations->first()) : null;
 
         return view('public.article', [
             'post' => $post,
@@ -105,9 +123,32 @@ class PublicArticleController extends Controller
             'related' => $related,
             'popular' => $popular,
             'categories' => $categories,
+            'prevArticle' => $prevArticle,
+            'nextArticle' => $nextArticle,
             'readingMinutes' => $readingMinutes,
             'currentLocale' => $canonicalLocale,
         ]);
+    }
+
+    private function recordUniqueView(Request $request, Post $post): void
+    {
+        $userAgent = strtolower((string) $request->userAgent());
+        if ($userAgent !== '' && preg_match('/bot|crawl|spider|slurp|mediapartners|facebookexternalhit|whatsapp|bingpreview/i', $userAgent)) {
+            return;
+        }
+
+        $sessionKey = "viewed_posts.{$post->id}";
+        $lastViewedAt = (int) $request->session()->get($sessionKey, 0);
+        $now = time();
+
+        if ($now - $lastViewedAt < 1800) {
+            return;
+        }
+
+        $request->session()->put($sessionKey, $now);
+        $post->timestamps = false;
+        $post->increment('views_count');
+        $post->timestamps = true;
     }
 
     private function normalizeLocale(string $segment): ?string

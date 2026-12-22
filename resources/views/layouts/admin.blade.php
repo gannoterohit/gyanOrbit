@@ -5,13 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php
-        $adminFavicon = \Illuminate\Support\Facades\Schema::hasTable('settings')
+        $adminFavRaw = \Illuminate\Support\Facades\Schema::hasTable('settings')
             ? (\App\Models\Setting::value('site_favicon', 'images/brand/favicon.ico') ?: 'images/brand/favicon.ico')
             : 'images/brand/favicon.ico';
+        $adminFavAbs = public_path($adminFavRaw);
+        $adminFavVer = is_file($adminFavAbs) ? filemtime($adminFavAbs) : time();
+        $adminFavUrl = asset($adminFavRaw).'?v='.$adminFavVer;
     @endphp
     <title>@yield('title', 'Admin') — GyanOrbit</title>
-    <link rel="icon" href="{{ asset($adminFavicon) }}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/brand/favicon-180x180.png') }}">
+    <link rel="icon" href="{{ $adminFavUrl }}">
+    <link rel="shortcut icon" href="{{ $adminFavUrl }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/brand/favicon-180x180.png') }}?v={{ $adminFavVer }}">
     @include('partials.assets')
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     @stack('head')

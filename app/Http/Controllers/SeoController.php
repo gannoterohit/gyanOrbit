@@ -16,8 +16,8 @@ class SeoController extends Controller
     {
         $xml = Cache::remember(self::SITEMAP_CACHE_KEY, 3600, function (): string {
             $posts = Post::query()
-                ->whereHas('translations', fn ($q) => $q->where('status', 'published'))
-                ->with(['translations' => fn ($q) => $q->where('status', 'published')])
+                ->whereHas('translations', fn ($q) => $q->where('status', 'published')->where('no_index', false))
+                ->with(['translations' => fn ($q) => $q->where('status', 'published')->where('no_index', false)])
                 ->latest('updated_at')
                 ->get();
 

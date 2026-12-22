@@ -36,10 +36,26 @@ class MediaManager
 
         $extension = self::ALLOWED_MIME_EXTENSIONS[$mime];
         $folder = 'media/'.now()->format('Y/m');
-        $fileName = Str::uuid()->toString().'.'.$extension;
+        $uuid = Str::uuid()->toString();
+        $fileName = $uuid.'.'.$extension;
         $dimensions = @getimagesize($file->getRealPath());
+        $width = $dimensions[0] ?? null;
+        $height = $dimensions[1] ?? null;
+        $sizeBytes = $file->getSize() ?: 0;
 
-        Storage::disk('public')->putFileAs($folder, $file, $fileName);
+        // Auto-optimize JPEG/PNG to resized WebP when PHP GD WebP support is available.
+        $optimized = $this->tryConvertToWebp($file->getRealPath(), $mime);
+        if ($optimized !== null) {
+            $extension = 'webp';
+            $mime = 'image/webp';
+            $fileName = $uuid.'.webp';
+            $width = $optimized['width'];
+            $height = $optimized['height'];
+            $sizeBytes = strlen($optimized['binary']);
+            Storage::disk('public')->put($folder.'/'.$fileName, $optimized['binary']);
+        } else {
+            Storage::disk('public')->putFileAs($folder, $file, $fileName);
+        }
 
         $media = Media::query()->create([
             'uploaded_by' => $actor->id,
@@ -49,15 +65,72 @@ class MediaManager
             'original_name' => Str::limit($file->getClientOriginalName(), 255, ''),
             'mime_type' => $mime,
             'extension' => $extension,
-            'size_bytes' => $file->getSize() ?: 0,
-            'width' => $dimensions[0] ?? null,
-            'height' => $dimensions[1] ?? null,
+            'size_bytes' => $sizeBytes,
+            'width' => $width,
+            'height' => $height,
             'alt_text' => $altText !== null ? trim($altText) : null,
         ]);
 
         $this->logger->log('media.uploaded', "Uploaded media {$media->original_name}", $media, [], $actor);
 
         return $media;
+    }
+
+    /**
+     * @return array{binary: string, width: int, height: int}|null
+     */
+    private function tryConvertToWebp(string|false $realPath, string $mime, int $maxWidth = 1600, int $quality = 82): ?array
+    {
+        if (! $realPath || ! function_exists('imagewebp') || ! in_array($mime, ['image/jpeg', 'image/png'], true)) {
+            return null;
+        }
+
+        $source = match ($mime) {
+            'image/jpeg' => @imagecreatefromjpeg($realPath),
+            'image/png' => @imagecreatefrompng($realPath),
+            default => false,
+        };
+
+        if (! $source) {
+            return null;
+        }
+
+        $origW = imagesx($source);
+        $origH = imagesy($source);
+
+        if ($origW > $maxWidth && $origH > 0) {
+            $newW = $maxWidth;
+            $newH = (int) round(($origH * $maxWidth) / $origW);
+            $canvas = imagecreatetruecolor($newW, $newH);
+            if ($mime === 'image/png') {
+                imagealphablending($canvas, false);
+                imagesavealpha($canvas, true);
+            }
+            imagecopyresampled($canvas, $source, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+            imagedestroy($source);
+            $source = $canvas;
+            $origW = $newW;
+            $origH = $newH;
+        } elseif ($mime === 'image/png') {
+            imagepalettetotruecolor($source);
+            imagealphablending($source, true);
+            imagesavealpha($source, true);
+        }
+
+        ob_start();
+        $ok = imagewebp($source, null, $quality);
+        $binary = (string) ob_get_clean();
+        imagedestroy($source);
+
+        if (! $ok || $binary === '') {
+            return null;
+        }
+
+        return [
+            'binary' => $binary,
+            'width' => $origW,
+            'height' => $origH,
+        ];
     }
 
     public function updateAlt(User $actor, Media $media, ?string $altText): Media

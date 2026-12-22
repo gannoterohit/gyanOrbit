@@ -91,6 +91,7 @@ class HomeController extends Controller
 
         $query = trim((string) ($validated['q'] ?? ''));
         $categorySlug = trim((string) ($validated['category'] ?? ''));
+        $sort = $request->query('sort') === 'popular' ? 'popular' : 'latest';
         $locale = app()->getLocale();
         $like = '%'.addcslashes($query, '%_\\').'%';
 
@@ -112,13 +113,14 @@ class HomeController extends Controller
                 'featuredMedia',
                 'translations' => fn ($q) => $q->where('status', 'published'),
             ])
-            ->latest('id')
+            ->when($sort === 'popular', fn ($q) => $q->orderByDesc('views_count')->latest('id'), fn ($q) => $q->latest('id'))
             ->paginate(12)
             ->withQueryString();
 
         return view('search', [
             'query' => $query,
             'categorySlug' => $categorySlug,
+            'sort' => $sort,
             'results' => $this->resolveCards($posts->getCollection(), $locale),
             'paginator' => $posts,
             'categories' => Category::query()->where('status', 'active')->with('translations')->orderBy('display_order')->get(),

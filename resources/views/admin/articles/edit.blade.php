@@ -163,6 +163,11 @@
                             <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="canonical_url">Canonical URL <span class="font-normal lowercase text-ink/45">(optional)</span></label>
                             <input class="field" id="canonical_url" name="canonical_url" type="url" value="{{ old('canonical_url', $translation?->canonical_url) }}" placeholder="https://...">
                         </div>
+                        <label class="flex items-center gap-2 pt-1 text-sm font-medium text-navy">
+                            <input type="hidden" name="no_index" value="0">
+                            <input type="checkbox" name="no_index" value="1" @checked(old('no_index', $translation?->no_index))>
+                            Noindex — hide this language version from Google Search &amp; sitemap
+                        </label>
                     </div>
 
                     <div>

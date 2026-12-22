@@ -72,7 +72,8 @@ class CmsTest extends TestCase
             'alt_text' => 'Sample cover image',
         ])->assertRedirect(route('admin.media.index'));
 
-        $this->assertDatabaseHas('media', ['alt_text' => 'Sample cover image', 'mime_type' => 'image/png']);
+        $expectedMime = function_exists('imagewebp') ? 'image/webp' : 'image/png';
+        $this->assertDatabaseHas('media', ['alt_text' => 'Sample cover image', 'mime_type' => $expectedMime]);
     }
 
     public function test_author_and_editor_workflow_permissions_are_enforced(): void

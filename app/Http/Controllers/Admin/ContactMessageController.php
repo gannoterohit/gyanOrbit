@@ -28,6 +28,18 @@ class ContactMessageController extends Controller
         return back()->with('status', 'Message status updated.');
     }
 
+    public function toggleReplied(Request $request, ContactMessage $contact): RedirectResponse
+    {
+        abort_unless($request->user()->hasPermission('contacts.manage'), 403);
+        $nextReplied = $contact->replied_at === null ? now() : null;
+        $contact->update([
+            'replied_at' => $nextReplied,
+            'is_read' => $nextReplied !== null ? true : $contact->is_read,
+        ]);
+
+        return back()->with('status', $nextReplied ? 'Message marked as replied.' : 'Message marked as pending reply.');
+    }
+
     public function destroy(Request $request, ContactMessage $contact): RedirectResponse
     {
         abort_unless($request->user()->hasPermission('contacts.manage'), 403);

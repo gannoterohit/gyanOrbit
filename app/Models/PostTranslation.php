@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ClearsSitemapCache;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'seo_description',
     'seo_keywords',
     'canonical_url',
+    'no_index',
     'status',
     'rejection_reason',
     'reviewed_by',
@@ -28,6 +30,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class PostTranslation extends Model
 {
+    use ClearsSitemapCache;
+
     public const STATUSES = [
         'draft' => 'Draft',
         'in_review' => 'In Review',
@@ -39,6 +43,7 @@ class PostTranslation extends Model
     protected function casts(): array
     {
         return [
+            'no_index' => 'boolean',
             'reviewed_at' => 'datetime',
             'published_at' => 'datetime',
             'scheduled_at' => 'datetime',

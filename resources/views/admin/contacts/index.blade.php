@@ -16,10 +16,22 @@
                         <p class="font-semibold text-navy">{{ $msg->subject }}</p>
                         <p class="text-xs text-ink/60">{{ $msg->name }} ({{ $msg->email }}) · {{ \App\Models\ContactMessage::INQUIRY_TYPES[$msg->inquiry_type] ?? $msg->inquiry_type }} · {{ $msg->created_at?->format('d M Y, H:i') }}</p>
                     </div>
-                    <span class="rounded-full bg-paper px-2.5 py-0.5 text-xs font-semibold text-navy">{{ $msg->is_read ? 'Read' : 'Unread' }}</span>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        @if ($msg->replied_at)
+                            <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">Replied</span>
+                        @endif
+                        <span class="rounded-full bg-paper px-2.5 py-0.5 text-xs font-semibold text-navy">{{ $msg->is_read ? 'Read' : 'Unread' }}</span>
+                    </div>
                 </div>
                 <p class="mt-3 whitespace-pre-line text-sm text-ink/85">{{ $msg->message }}</p>
                 <div class="mt-4 flex flex-wrap gap-2">
+                    <a class="rounded-full bg-brand px-3.5 py-1 text-xs font-semibold text-white hover:bg-navy" href="mailto:{{ $msg->email }}?subject={{ rawurlencode('Re: '.$msg->subject) }}">Reply via Email</a>
+                    <form method="post" action="{{ route('admin.contacts.replied', $msg) }}">
+                        @csrf
+                        <button class="rounded-full border border-emerald-200 bg-white px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50" type="submit">
+                            {{ $msg->replied_at ? 'Unmark replied' : 'Mark as replied' }}
+                        </button>
+                    </form>
                     <form method="post" action="{{ route('admin.contacts.toggle', $msg) }}">
                         @csrf
                         <button class="rounded-full border border-navy/15 bg-white px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5" type="submit">

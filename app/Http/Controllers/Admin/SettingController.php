@@ -7,9 +7,12 @@ use App\Models\Setting;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Throwable;
 
 class SettingController extends Controller
 {
@@ -21,6 +24,7 @@ class SettingController extends Controller
 
         return view('admin.settings.index', [
             'values' => $values,
+            'hasMailPassword' => ! empty($values['mail_password']),
             'adminUser' => $request->user(),
         ]);
     }
@@ -40,7 +44,8 @@ class SettingController extends Controller
             'admin_bio' => ['nullable', 'string', 'max:1000'],
             'admin_avatar_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_admin_avatar' => ['nullable', 'boolean'],
-            'active_tab' => ['nullable', 'in:general,seo,social,contact,profile'],
+            'mail_password_input' => ['nullable', 'string', 'max:255'],
+            'active_tab' => ['nullable', 'in:general,seo,social,contact,profile,mail'],
         ]);
 
         $groupMap = [
@@ -69,6 +74,13 @@ class SettingController extends Controller
             'social_linkedin' => 'social',
             'social_telegram' => 'social',
             'social_whatsapp' => 'social',
+            'mail_mailer' => 'mail',
+            'mail_host' => 'mail',
+            'mail_port' => 'mail',
+            'mail_encryption' => 'mail',
+            'mail_username' => 'mail',
+            'mail_from_address' => 'mail',
+            'mail_from_name' => 'mail',
         ];
 
         foreach ($validated['settings'] ?? [] as $key => $value) {
@@ -107,6 +119,18 @@ class SettingController extends Controller
                 [
                     'value' => 'storage/brand/'.$fileName,
                     'group' => 'general',
+                ],
+            );
+        }
+
+        // Store SMTP password encrypted at rest (never overwrite if left blank)
+        $mailPass = (string) ($validated['mail_password_input'] ?? '');
+        if ($mailPass !== '') {
+            Setting::query()->updateOrCreate(
+                ['key' => 'mail_password'],
+                [
+                    'value' => Crypt::encryptString($mailPass),
+                    'group' => 'mail',
                 ],
             );
         }
@@ -160,5 +184,35 @@ class SettingController extends Controller
         return back()
             ->with('status', 'Business settings saved.')
             ->with('active_tab', $activeTab);
+    }
+
+    public function sendTestEmail(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->hasPermission('settings.manage'), 403);
+
+        $validated = $request->validate([
+            'test_email_to' => ['required', 'email', 'max:160'],
+        ]);
+
+        try {
+            Mail::raw(
+                'This is a test email from GyanOrbit Business Settings. If you received this, your email configuration is working properly.',
+                function ($message) use ($validated): void {
+                    $message->to($validated['test_email_to'])
+                        ->subject('GyanOrbit — Test Email');
+                },
+            );
+
+            $mailer = config('mail.default');
+            $msg = $mailer === 'log'
+                ? 'Test email logged to storage/logs/laravel.log (mailer is set to Log).'
+                : 'Test email sent to '.$validated['test_email_to'].' via SMTP.';
+
+            return back()->with('status', $msg)->with('active_tab', 'mail');
+        } catch (Throwable $e) {
+            return back()
+                ->withErrors(['test_email_to' => 'Email send failed: '.$e->getMessage()])
+                ->with('active_tab', 'mail');
+        }
     }
 }

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AdSlotController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\Auth\LoginController;
+use App\Http\Controllers\Admin\Auth\PasswordResetController;
 use App\Http\Controllers\Admin\AuthorController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CommentController;
@@ -54,6 +55,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('login', [LoginController::class, 'create'])->name('login');
         Route::post('login', [LoginController::class, 'store'])->name('login.store');
+        Route::get('forgot-password', [PasswordResetController::class, 'showLinkRequestForm'])->name('password.request');
+        Route::post('forgot-password', [PasswordResetController::class, 'sendResetLinkEmail'])
+            ->middleware('throttle:5,1')
+            ->name('password.email');
+        Route::get('reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+        Route::post('reset-password', [PasswordResetController::class, 'reset'])
+            ->middleware('throttle:5,1')
+            ->name('password.update');
     });
 
     Route::middleware(['auth', 'active'])->group(function () {
@@ -82,12 +91,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
         Route::middleware('permission:newsletter.manage')->group(function () {
             Route::get('newsletter', [NewsletterController::class, 'index'])->name('newsletter.index');
+            Route::get('newsletter/export', [NewsletterController::class, 'export'])->name('newsletter.export');
             Route::post('newsletter/{subscriber}/toggle', [NewsletterController::class, 'toggle'])->name('newsletter.toggle');
             Route::delete('newsletter/{subscriber}', [NewsletterController::class, 'destroy'])->name('newsletter.destroy');
         });
         Route::middleware('permission:contacts.manage')->group(function () {
             Route::get('contacts', [ContactMessageController::class, 'index'])->name('contacts.index');
             Route::post('contacts/{contact}/toggle', [ContactMessageController::class, 'toggleRead'])->name('contacts.toggle');
+            Route::post('contacts/{contact}/replied', [ContactMessageController::class, 'toggleReplied'])->name('contacts.replied');
             Route::delete('contacts/{contact}', [ContactMessageController::class, 'destroy'])->name('contacts.destroy');
         });
         Route::middleware('permission:ads.manage')->group(function () {
@@ -99,6 +110,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('permission:settings.manage')->group(function () {
             Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
             Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+            Route::post('settings/test-email', [SettingController::class, 'sendTestEmail'])->name('settings.test-email');
         });
 
         Route::middleware('permission:users.view')->group(function () {

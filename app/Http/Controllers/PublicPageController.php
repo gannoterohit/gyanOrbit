@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
@@ -32,9 +33,10 @@ class PublicPageController extends Controller
         ]);
     }
 
-    public function category(string $slug): View
+    public function category(Request $request, string $slug): View
     {
         $locale = app()->getLocale();
+        $sort = $request->query('sort') === 'popular' ? 'popular' : 'latest';
 
         $category = Category::query()
             ->where('status', 'active')
@@ -45,6 +47,8 @@ class PublicPageController extends Controller
             ->with('translations')
             ->firstOrFail();
 
+        $catTr = $category->translation($locale);
+
         $posts = Post::query()
             ->where('category_id', $category->id)
             ->whereHas('translations', fn ($q) => $q->where('status', 'published'))
@@ -54,21 +58,27 @@ class PublicPageController extends Controller
                 'featuredMedia',
                 'translations' => fn ($q) => $q->where('status', 'published'),
             ])
-            ->latest('id')
-            ->paginate(12);
+            ->when($sort === 'popular', fn ($q) => $q->orderByDesc('views_count')->latest('id'), fn ($q) => $q->latest('id'))
+            ->paginate(12)
+            ->withQueryString();
 
         return view('public.listing', [
             'heading' => $category->displayName($locale),
-            'description' => $category->translation($locale)?->description,
+            'description' => $catTr?->description,
+            'seoTitle' => $catTr?->seo_title ?: ($category->displayName($locale).' — GyanOrbit'),
+            'seoDescription' => $catTr?->seo_description ?: ($catTr?->description ?? ''),
+            'badgeLabel' => __('site.categories'),
+            'sort' => $sort,
             'items' => $this->resolveCards($posts->getCollection(), $locale),
             'paginator' => $posts,
             'currentLocale' => $locale,
         ]);
     }
 
-    public function tag(string $slug): View
+    public function tag(Request $request, string $slug): View
     {
         $locale = app()->getLocale();
+        $sort = $request->query('sort') === 'popular' ? 'popular' : 'latest';
 
         $tag = Tag::query()
             ->where('slug', $slug)
@@ -84,12 +94,17 @@ class PublicPageController extends Controller
                 'featuredMedia',
                 'translations' => fn ($q) => $q->where('status', 'published'),
             ])
-            ->latest('id')
-            ->paginate(12);
+            ->when($sort === 'popular', fn ($q) => $q->orderByDesc('views_count')->latest('id'), fn ($q) => $q->latest('id'))
+            ->paginate(12)
+            ->withQueryString();
 
         return view('public.listing', [
             'heading' => '#'.$tag->displayName($locale),
             'description' => null,
+            'seoTitle' => $tag->displayName($locale).' Articles — GyanOrbit',
+            'seoDescription' => 'Browse articles tagged '.$tag->displayName($locale).' on GyanOrbit.',
+            'badgeLabel' => __('site.tags'),
+            'sort' => $sort,
             'items' => $this->resolveCards($posts->getCollection(), $locale),
             'paginator' => $posts,
             'currentLocale' => $locale,

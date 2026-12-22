@@ -166,6 +166,11 @@
                                 <label class="mb-1 block text-[11px] font-semibold text-ink/60">Canonical URL</label>
                                 <input class="field !py-1.5 text-xs" name="translations[{{ $code }}][canonical_url]" type="url" value="{{ old("translations.{$code}.canonical_url") }}" placeholder="Optional">
                             </div>
+                            <label class="flex items-center gap-2 pt-1 text-xs font-medium text-navy">
+                                <input type="hidden" name="translations[{{ $code }}][no_index]" value="0">
+                                <input type="checkbox" name="translations[{{ $code }}][no_index]" value="1" @checked(old("translations.{$code}.no_index"))>
+                                Noindex (hide from Google Search &amp; sitemap)
+                            </label>
                         </div>
                     @endforeach
                 </div>

@@ -1,7 +1,17 @@
 @extends('layouts.public')
 
-@section('title', $heading.' — GyanOrbit')
-@section('description', $description ?? '')
+@section('title', $seoTitle ?? ($heading.' — GyanOrbit'))
+@section('description', $seoDescription ?? ($description ?? ''))
+
+@section('seo')
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:site_name" content="GyanOrbit">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ $seoTitle ?? ($heading.' — GyanOrbit') }}">
+    <meta property="og:description" content="{{ $seoDescription ?? ($description ?? '') }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta name="twitter:card" content="summary">
+@endsection
 
 @section('content')
     <section class="go-container py-8">
@@ -14,12 +24,25 @@
         <div class="grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
             <div class="min-w-0">
                 <header class="hero-grid overflow-hidden rounded-none bg-gradient-to-br from-navy-deep to-navy p-6 text-white shadow-sm sm:p-8">
-                    <span class="inline-block rounded-none bg-brand px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">{{ __('site.categories') }}</span>
+                    <span class="inline-block rounded-none bg-brand px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">{{ $badgeLabel ?? __('site.categories') }}</span>
                     <h1 class="fluid-h1 mt-3 font-serif font-bold">{{ $heading }}</h1>
                     @if ($description)
                         <p class="mt-2 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">{{ $description }}</p>
                     @endif
                 </header>
+
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                    <p class="text-xs font-semibold text-slate-600">{{ $paginator->total() }} article(s)</p>
+                    <form method="get" class="flex items-center gap-2">
+                        <label for="listing-sort" class="text-xs font-semibold text-slate-500">Sort:</label>
+                        <select id="listing-sort" name="sort" onchange="this.form.submit()" class="rounded-none border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-navy focus:border-brand focus:outline-none">
+                            <option value="latest" @selected(($sort ?? 'latest') === 'latest')>Newest first</option>
+                            <option value="popular" @selected(($sort ?? 'latest') === 'popular')>Most viewed</option>
+                        </select>
+                    </form>
+                </div>
+
+                @include('partials.public.ad-slot', ['placement' => 'homepage_between'])
 
                 @if ($items->isEmpty())
                     <div class="mt-6 rounded-none border border-dashed border-navy/20 bg-white p-10 text-center">

@@ -19,6 +19,12 @@
             <h1 class="font-serif text-3xl font-semibold text-navy">Admin sign in</h1>
             <p class="mt-1.5 text-sm text-ink/65">Sign in with your staff account to manage articles, translations, SEO, and settings.</p>
 
+            @if (session('status'))
+                <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                    {{ session('status') }}
+                </div>
+            @endif
+
             <form class="mt-6 grid gap-4" method="post" action="{{ route('admin.login.store') }}">
                 @csrf
                 <div>
@@ -29,7 +35,10 @@
                     @enderror
                 </div>
                 <div>
-                    <label class="mb-1.5 block text-sm font-semibold text-navy" for="password">Password</label>
+                    <div class="mb-1.5 flex items-center justify-between">
+                        <label class="block text-sm font-semibold text-navy" for="password">Password</label>
+                        <a href="{{ route('admin.password.request') }}" class="text-xs font-semibold text-brand hover:text-navy">Forgot password?</a>
+                    </div>
                     <input class="field" id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
                 </div>
                 <label class="flex items-center gap-2 text-sm text-ink/75">

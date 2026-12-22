@@ -28,6 +28,7 @@
                 <button type="button" role="tab" aria-selected="false" data-lang-tab="social" class="rounded-t-xl border-x border-t border-transparent px-4 py-2.5 text-xs font-semibold text-ink/60 transition hover:bg-white/60 hover:text-navy sm:text-sm">Social Links</button>
                 <button type="button" role="tab" aria-selected="false" data-lang-tab="contact" class="rounded-t-xl border-x border-t border-transparent px-4 py-2.5 text-xs font-semibold text-ink/60 transition hover:bg-white/60 hover:text-navy sm:text-sm">Contact &amp; Footer</button>
                 <button type="button" role="tab" aria-selected="false" data-lang-tab="profile" class="rounded-t-xl border-x border-t border-transparent px-4 py-2.5 text-xs font-semibold text-ink/60 transition hover:bg-white/60 hover:text-navy sm:text-sm">Admin Profile &amp; Avatar</button>
+                <button type="button" role="tab" aria-selected="false" data-lang-tab="mail" class="rounded-t-xl border-x border-t border-transparent px-4 py-2.5 text-xs font-semibold text-ink/60 transition hover:bg-white/60 hover:text-navy sm:text-sm">Email / SMTP</button>
             </div>
 
             {{-- TAB 1: General & Branding --}}
@@ -195,6 +196,69 @@
                 </div>
             </div>
 
+            {{-- TAB 6: Email / SMTP Configuration --}}
+            <div data-lang-panel="mail" class="hidden grid gap-5 p-5 sm:p-7">
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="mail_mailer">Mail driver</label>
+                        <select class="field" id="mail_mailer" name="settings[mail_mailer]">
+                            <option value="log" @selected(($values['mail_mailer'] ?? 'log') === 'log')>Log (Local testing)</option>
+                            <option value="smtp" @selected(($values['mail_mailer'] ?? 'log') === 'smtp')>SMTP (Live email)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="mail_encryption">Encryption</label>
+                        <select class="field" id="mail_encryption" name="settings[mail_encryption]">
+                            <option value="ssl" @selected(($values['mail_encryption'] ?? 'ssl') === 'ssl')>SSL (Port 465)</option>
+                            <option value="tls" @selected(($values['mail_encryption'] ?? 'ssl') === 'tls')>TLS (Port 587)</option>
+                            <option value="none" @selected(($values['mail_encryption'] ?? 'ssl') === 'none')>None</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="mail_port">SMTP port</label>
+                        <input class="field font-mono text-sm" id="mail_port" name="settings[mail_port]" type="number" value="{{ old('settings.mail_port', $values['mail_port'] ?? '465') }}" placeholder="465">
+                    </div>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="mail_host">SMTP host</label>
+                        <input class="field font-mono text-sm" id="mail_host" name="settings[mail_host]" type="text" value="{{ old('settings.mail_host', $values['mail_host'] ?? '') }}" placeholder="smtp.hostinger.com">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="mail_username">SMTP username (email)</label>
+                        <input class="field text-sm" id="mail_username" name="settings[mail_username]" type="text" value="{{ old('settings.mail_username', $values['mail_username'] ?? '') }}" placeholder="noreply@yourdomain.com" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="mail_password_input">SMTP password</label>
+                        <input class="field text-sm" id="mail_password_input" name="mail_password_input" type="password" value="" placeholder="{{ ! empty($hasMailPassword) ? '•••••••• (saved — leave blank to keep)' : 'Enter SMTP password' }}" autocomplete="new-password">
+                        <p class="mt-1 text-[11px] text-ink/55">Encrypted securely in database.</p>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="mail_from_address">From email</label>
+                        <input class="field text-sm" id="mail_from_address" name="settings[mail_from_address]" type="email" value="{{ old('settings.mail_from_address', $values['mail_from_address'] ?? '') }}" placeholder="noreply@yourdomain.com">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="mail_from_name">From name</label>
+                        <input class="field text-sm" id="mail_from_name" name="settings[mail_from_name]" type="text" value="{{ old('settings.mail_from_name', $values['mail_from_name'] ?? 'GyanOrbit') }}" placeholder="GyanOrbit">
+                    </div>
+                </div>
+
+                <div class="rounded-xl border border-navy/10 bg-paper/70 p-4">
+                    <p class="text-xs font-bold uppercase tracking-wide text-navy">Send Test Email</p>
+                    <p class="mt-0.5 text-xs text-ink/60">Pehle upar SMTP details save karein, phir test email bhejkar verify karein.</p>
+                    <div class="mt-3 flex flex-col gap-2.5 sm:flex-row">
+                        <input class="field flex-1 bg-white text-sm" type="email" name="test_email_to" value="{{ old('test_email_to', $adminUser->email) }}" placeholder="your-email@gmail.com">
+                        <button class="shrink-0 rounded-full bg-navy px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-brand" type="submit" formaction="{{ route('admin.settings.test-email') }}" formmethod="post" onclick="this.form.querySelector('input[name=_method]').disabled=true;">
+                            Send Test Email
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <div class="flex items-center justify-end border-t border-navy/10 bg-paper/50 px-5 py-3.5">
                 <button class="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy" type="submit">
                     <i data-lucide="check" class="h-4 w-4"></i>
@@ -213,7 +277,7 @@
         if (!input || !tabs.length) return;
 
         const hashTab = window.location.hash.replace('#', '');
-        const initial = ['general', 'seo', 'social', 'contact', 'profile'].includes(hashTab)
+        const initial = ['general', 'seo', 'social', 'contact', 'profile', 'mail'].includes(hashTab)
             ? hashTab
             : (input.value || 'general');
 

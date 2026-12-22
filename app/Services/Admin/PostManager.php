@@ -65,6 +65,7 @@ class PostManager
                     'seo_description' => $data['seo_description'] ?? null,
                     'seo_keywords' => $data['seo_keywords'] ?? null,
                     'canonical_url' => $data['canonical_url'] ?? null,
+                    'no_index' => (bool) ($data['no_index'] ?? false),
                     'status' => $status,
                     'published_at' => $status === 'published' ? now() : null,
                     'scheduled_at' => $status === 'scheduled' && ! empty($shared['scheduled_at'])
@@ -124,6 +125,7 @@ class PostManager
                 'seo_description' => $data['seo_description'] ?? null,
                 'seo_keywords' => $data['seo_keywords'] ?? null,
                 'canonical_url' => $data['canonical_url'] ?? null,
+                'no_index' => (bool) ($data['no_index'] ?? false),
                 'status' => $status,
                 'published_at' => $status === 'published' ? now() : null,
                 'scheduled_at' => $status === 'scheduled' && ! empty($data['scheduled_at'])
@@ -193,6 +195,7 @@ class PostManager
                     'seo_description' => $data['seo_description'] ?? null,
                     'seo_keywords' => $data['seo_keywords'] ?? null,
                     'canonical_url' => $data['canonical_url'] ?? null,
+                    'no_index' => (bool) ($data['no_index'] ?? false),
                     'status' => $status,
                     'published_at' => $publishedAt,
                     'scheduled_at' => $scheduledAt,

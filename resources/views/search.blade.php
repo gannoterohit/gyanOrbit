@@ -21,8 +21,12 @@
                             <p class="mt-1 text-sm text-ink/65">Results for "<strong class="text-navy">{{ $query }}</strong>"</p>
                         @endif
                     </div>
-                    <form action="{{ route('search') }}" method="get" class="flex w-full gap-2 sm:w-auto">
-                        <input class="field min-w-0 flex-1 !rounded-none sm:w-72" type="search" name="q" value="{{ $query }}" placeholder="{{ __('site.search_placeholder') }}...">
+                    <form action="{{ route('search') }}" method="get" class="flex w-full flex-wrap gap-2 sm:w-auto sm:flex-nowrap">
+                        <input class="field min-w-0 flex-1 !rounded-none sm:w-64" type="search" name="q" value="{{ $query }}" placeholder="{{ __('site.search_placeholder') }}...">
+                        <select name="sort" onchange="this.form.submit()" aria-label="Sort results" class="rounded-none border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-navy focus:border-brand focus:outline-none">
+                            <option value="latest" @selected(($sort ?? 'latest') === 'latest')>Newest</option>
+                            <option value="popular" @selected(($sort ?? 'latest') === 'popular')>Most viewed</option>
+                        </select>
                         <button class="shrink-0 rounded-none bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy" type="submit">{{ __('site.search_button') }}</button>
                     </form>
                 </div>

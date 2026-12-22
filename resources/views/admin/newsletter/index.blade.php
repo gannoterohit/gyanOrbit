@@ -3,9 +3,15 @@
 @section('title', 'Newsletter')
 
 @section('content')
-    <div>
-        <h1 class="font-serif text-4xl text-navy">Newsletter subscribers</h1>
-        <p class="mt-1 text-sm text-ink/70">{{ number_format($activeCount) }} active subscriber(s).</p>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="font-serif text-4xl text-navy">Newsletter subscribers</h1>
+            <p class="mt-1 text-sm text-ink/70">{{ number_format($activeCount) }} active subscriber(s).</p>
+        </div>
+        <a href="{{ route('admin.newsletter.export') }}" class="inline-flex items-center gap-2 rounded-full border border-navy/15 bg-white px-4 py-2 text-xs font-semibold text-navy shadow-sm transition hover:border-brand hover:text-brand">
+            <i data-lucide="download" class="h-4 w-4"></i>
+            Export CSV
+        </a>
     </div>
 
     <section class="mt-6 overflow-hidden rounded-2xl border border-navy/10 bg-white">
