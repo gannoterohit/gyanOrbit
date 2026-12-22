@@ -221,6 +221,16 @@ class ArticleController extends Controller
         abort_unless($translation->post_id === $article->id, 404);
         $this->authorize('submit', $article);
 
+        $requireApproval = \App\Models\Setting::value('require_admin_approval', '1') === '1';
+
+        if (! $requireApproval) {
+            $posts->publish($request->user(), $translation);
+
+            return redirect()
+                ->route('admin.articles.edit', ['article' => $article, 'locale' => $translation->locale])
+                ->with('status', 'Article published directly (admin approval toggle is OFF).');
+        }
+
         $posts->submitForReview($request->user(), $translation);
 
         $reviewerEmails = User::query()

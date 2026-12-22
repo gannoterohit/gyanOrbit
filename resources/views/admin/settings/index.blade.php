@@ -56,6 +56,25 @@
                     <textarea class="field" id="site_description" name="settings[site_description]" rows="3">{{ old('settings.site_description', $values['site_description'] ?? '') }}</textarea>
                 </div>
 
+                {{-- Author Editorial Approval Toggle --}}
+                @php
+                    $requireApproval = ($values['require_admin_approval'] ?? '1') === '1';
+                @endphp
+                <div class="flex flex-wrap items-center justify-between gap-4 border border-slate-200 bg-slate-50 p-4">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-bold text-navy">Require Admin Approval for Author Articles</p>
+                        <p class="mt-0.5 text-xs text-slate-600">
+                            <strong>ON:</strong> Author jo bhi article dalega wo pehle <em>In Review (Pending)</em> mein jayega — Admin/Editor approve karne ke baad hi live hoga.
+                            <strong>OFF:</strong> Author ka article bina approval ke <em>direct Live (Published)</em> ho jayega.
+                        </p>
+                    </div>
+                    <label class="inline-flex cursor-pointer items-center gap-2.5 text-xs font-bold uppercase tracking-wide text-navy">
+                        <input type="hidden" name="settings[require_admin_approval]" value="0">
+                        <input type="checkbox" name="settings[require_admin_approval]" value="1" class="h-5 w-5 accent-brand" @checked($requireApproval)>
+                        <span>{{ $requireApproval ? 'ON (Approval Required)' : 'OFF (Direct Live)' }}</span>
+                    </label>
+                </div>
+
                 {{-- Dynamic Brand Logos & Favicon --}}
                 <div class="grid gap-4 rounded-lg border border-slate-200 bg-paper/70 p-4 sm:grid-cols-3">
                     <div class="grid gap-2">

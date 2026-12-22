@@ -287,7 +287,13 @@ class PostManager
             return $requested;
         }
 
-        if ($actor->hasPermission('articles.submit') && $requested === 'in_review') {
+        $requireApproval = \App\Models\Setting::value('require_admin_approval', '1') === '1';
+
+        if (! $requireApproval && in_array($requested, ['published', 'in_review'], true)) {
+            return 'published';
+        }
+
+        if ($requireApproval && in_array($requested, ['published', 'in_review'], true)) {
             return 'in_review';
         }
 

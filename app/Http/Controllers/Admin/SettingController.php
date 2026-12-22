@@ -57,6 +57,7 @@ class SettingController extends Controller
             'site_favicon' => 'general',
             'site_apple_icon' => 'general',
             'default_locale' => 'general',
+            'require_admin_approval' => 'general',
             'contact_email' => 'contact',
             'contact_phone' => 'contact',
             'office_address' => 'contact',

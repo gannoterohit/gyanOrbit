@@ -97,7 +97,7 @@ class CmsTest extends TestCase
 
         $post = Post::query()->firstOrFail();
         $en = $post->translation('en');
-        $this->assertSame('draft', $en->status);
+        $this->assertSame('in_review', $en->status);
 
         // Author B cannot edit Author A's private draft
         $this->actingAs($authorB)->get(route('admin.articles.edit', $post))->assertForbidden();
