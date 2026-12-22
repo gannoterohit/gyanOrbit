@@ -25,7 +25,7 @@
         <div class="flex min-h-screen min-w-0 flex-col">
             <header class="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-navy/10 bg-white/95 px-4 py-3 backdrop-blur sm:px-6 lg:px-8">
                 <div class="flex min-w-0 items-center gap-3">
-                    <button class="inline-flex items-center gap-1.5 rounded-full border border-navy/15 bg-white px-3 py-1.5 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand lg:hidden" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="admin-sidebar">
+                    <button class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-navy/15 bg-white px-3.5 py-2 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand lg:hidden" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="admin-sidebar">
                         <i data-lucide="menu" class="h-4 w-4"></i>
                         <span>Menu</span>
                     </button>

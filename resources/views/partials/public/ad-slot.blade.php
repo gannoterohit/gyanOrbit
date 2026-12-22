@@ -10,7 +10,7 @@
         : collect();
 @endphp
 @if ($adSlots->isNotEmpty())
-    <div class="my-6 overflow-hidden rounded-xl text-center" aria-label="Advertisement">
+    <div class="my-6 overflow-hidden rounded text-center" aria-label="Advertisement">
         @foreach ($adSlots as $adSlot)
             <div>{!! $adSlot->ad_code !!}</div>
         @endforeach

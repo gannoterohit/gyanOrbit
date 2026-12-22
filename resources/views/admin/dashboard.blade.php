@@ -141,7 +141,7 @@
             {{-- Compact Secondary Stats (6-tile 2x3 grid) --}}
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h2 class="mb-3 font-serif text-xl font-semibold text-navy">Quick Totals</h2>
-                <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-2">
+                <div class="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-2">
                     @foreach ($miniStats as $ms)
                         <div class="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-paper/70 px-3 py-2.5">
                             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg {{ $ms['tone'] }}">

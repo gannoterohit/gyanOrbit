@@ -69,6 +69,6 @@
     </main>
     @include('partials.public.footer')
     @include('partials.public.mobile-bottom-nav')
-    <script src="{{ asset('js/app.js') }}"></script>
+    <script src="{{ asset('js/app.js') }}" defer></script>
 </body>
 </html>

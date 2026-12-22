@@ -26,4 +26,4 @@
         },
     };
 </script>
-<script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js"></script>
+<script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js" defer></script>

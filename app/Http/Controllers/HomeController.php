@@ -33,10 +33,28 @@ class HomeController extends Controller
 
         $categories = Category::query()
             ->where('status', 'active')
-            ->with('translations')
+            ->with([
+                'translations',
+                'posts' => fn ($q) => $q
+                    ->whereHas('translations', fn ($tq) => $tq->where('status', 'published'))
+                    ->with([
+                        'author',
+                        'featuredMedia',
+                        'translations' => fn ($tq) => $tq->where('status', 'published'),
+                    ])
+                    ->latest('id')
+                    ->limit(3),
+            ])
             ->withCount(['posts' => fn ($q) => $q->whereHas('translations', fn ($tq) => $tq->where('status', 'published'))])
             ->orderBy('display_order')
             ->get();
+
+        $categorySpotlights = $categories->filter(fn (Category $c) => $c->posts->isNotEmpty())->take(3)->map(function (Category $cat) use ($locale) {
+            return [
+                'category' => $cat,
+                'items' => $this->resolveCards($cat->posts, $locale),
+            ];
+        })->values();
 
         $popularTags = Tag::query()
             ->where('status', 'active')
@@ -58,6 +76,7 @@ class HomeController extends Controller
             'popular' => $popular,
             'editorsPicks' => $editorsPicks,
             'categories' => $categories,
+            'categorySpotlights' => $categorySpotlights,
             'popularTags' => $popularTags,
             'currentLocale' => $locale,
         ]);

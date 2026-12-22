@@ -41,7 +41,7 @@ class Media extends Model
 
     public function url(): string
     {
-        return Storage::disk($this->disk)->url($this->relativePath());
+        return asset('storage/'.$this->relativePath());
     }
 
     public function humanSize(): string
