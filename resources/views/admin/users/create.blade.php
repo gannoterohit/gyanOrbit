@@ -8,10 +8,10 @@
             <h1 class="font-serif text-4xl text-navy">Add user</h1>
             <p class="mt-1 text-sm text-ink/70">Create a new staff account and assign at least one role.</p>
         </div>
-        <a href="{{ route('admin.users.index') }}" class="rounded-full border border-navy/15 bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-navy/5">Back to users</a>
+        <a href="{{ route('admin.users.index') }}" class="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-navy/5">Back to users</a>
     </div>
 
-    <form method="post" action="{{ route('admin.users.store') }}" class="mt-5 w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <form method="post" action="{{ route('admin.users.store') }}" class="mt-5 w-full rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
         @csrf
         <div class="grid gap-5">
             <div>
@@ -59,7 +59,7 @@
                 <legend class="mb-2 text-sm font-semibold">Roles</legend>
                 <div class="grid gap-2 sm:grid-cols-2">
                     @foreach ($roles as $role)
-                        <label class="flex items-start gap-2.5 rounded-xl border border-navy/10 bg-paper px-3 py-2.5 text-sm">
+                        <label class="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-paper px-3 py-2.5 text-sm">
                             <input class="mt-0.5" type="checkbox" name="roles[]" value="{{ $role->id }}" @checked(in_array($role->id, old('roles', [])))>
                             <span>
                                 <span class="block font-semibold text-navy">{{ $role->name }}</span>
@@ -77,7 +77,7 @@
 
             <div class="flex flex-wrap items-center gap-3 pt-2">
                 <button class="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy" type="submit">Create user</button>
-                <a href="{{ route('admin.users.index') }}" class="rounded-full border border-navy/15 px-5 py-2.5 text-sm font-semibold text-navy hover:bg-navy/5">Cancel</a>
+                <a href="{{ route('admin.users.index') }}" class="rounded-full border border-slate-300 px-5 py-2.5 text-sm font-semibold text-navy hover:bg-navy/5">Cancel</a>
             </div>
         </div>
     </form>

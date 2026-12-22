@@ -8,10 +8,10 @@
         <p class="mt-1 text-sm text-ink/70">Manage About Us, Contact Us, Privacy Policy, Terms, Disclaimer, and Cookie Policy.</p>
     </div>
 
-    <section class="mt-6 overflow-hidden rounded-2xl border border-navy/10 bg-white">
+    <section class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white">
         <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
-                <thead class="bg-paper text-ink/60">
+                <thead class="bg-slate-50 text-slate-600">
                     <tr>
                         <th class="px-5 py-3 font-semibold">Title</th>
                         <th class="px-5 py-3 font-semibold">Slug</th>
@@ -21,7 +21,7 @@
                 </thead>
                 <tbody>
                     @foreach ($pages as $page)
-                        <tr class="border-t border-navy/10">
+                        <tr class="border-t border-slate-200">
                             <td class="px-5 py-3 font-semibold text-navy">{{ $page->translation('en')?->title ?? $page->slug }}</td>
                             <td class="px-5 py-3 font-mono text-xs text-ink/60">/{{ $page->slug }}</td>
                             <td class="px-5 py-3">
@@ -34,8 +34,8 @@
                             </td>
                             <td class="px-5 py-3 text-right">
                                 <div class="inline-flex items-center gap-2">
-                                    <a href="{{ route('page.show', $page->slug) }}" target="_blank" class="rounded-full border border-navy/15 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5">View</a>
-                                    <a href="{{ route('admin.pages.edit', $page) }}" class="rounded-full border border-navy/15 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5">Edit</a>
+                                    <a href="{{ route('page.show', $page->slug) }}" target="_blank" class="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5">View</a>
+                                    <a href="{{ route('admin.pages.edit', $page) }}" class="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5">Edit</a>
                                 </div>
                             </td>
                         </tr>

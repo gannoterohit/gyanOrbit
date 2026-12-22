@@ -3,50 +3,53 @@
 @section('title', 'Comments')
 
 @section('content')
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
-            <h1 class="font-serif text-4xl text-navy">Comments</h1>
-            <p class="mt-1 text-sm text-ink/70">Moderate reader comments before they appear on public articles.</p>
-        </div>
-        <div class="flex flex-wrap gap-2 text-sm">
-            @foreach (['' => 'All', 'pending' => 'Pending', 'approved' => 'Approved', 'spam' => 'Spam'] as $key => $label)
-                <a href="{{ route('admin.comments.index', array_filter(['status' => $key])) }}"
-                   class="rounded-full px-3.5 py-1.5 font-semibold {{ $status === $key ? 'bg-navy text-white' : 'border border-navy/15 bg-white text-navy' }}">{{ $label }}</a>
-            @endforeach
-        </div>
-    </div>
+    @component('partials.admin.page-header', [
+        'title' => 'Comments',
+        'description' => 'Moderate reader comments before they appear on public articles.',
+    ])
+        @slot('actions')
+            <div class="flex flex-wrap gap-1.5">
+                @foreach (['' => 'All', 'pending' => 'Pending', 'approved' => 'Approved', 'spam' => 'Spam'] as $key => $label)
+                    <a href="{{ route('admin.comments.index', array_filter(['status' => $key])) }}"
+                       class="admin-btn admin-btn-sm {{ $status === $key ? 'admin-btn-navy' : 'admin-btn-outline' }}">{{ $label }}</a>
+                @endforeach
+            </div>
+        @endslot
+    @endcomponent
 
-    <section class="mt-6 grid gap-4">
+    <section class="grid gap-3">
         @forelse ($comments as $comment)
-            <article class="rounded-2xl border border-navy/10 bg-white p-5">
+            <article class="admin-card p-5">
                 <div class="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                        <p class="font-semibold text-navy">{{ $comment->name }} <span class="text-xs font-normal text-ink/55">({{ $comment->email }})</span></p>
-                        <p class="text-xs text-ink/55">On: {{ $comment->post?->primaryTranslation()?->title ?? 'Deleted article' }} · {{ $comment->created_at?->format('d M Y, H:i') }}</p>
+                    <div class="min-w-0">
+                        <p class="font-semibold text-navy">{{ $comment->name }} <span class="text-xs font-normal text-slate-500">({{ $comment->email }})</span></p>
+                        <p class="mt-0.5 text-xs text-slate-500">On: <strong class="font-medium text-navy">{{ $comment->post?->primaryTranslation()?->title ?? 'Deleted article' }}</strong> · {{ $comment->created_at?->format('d M Y, H:i') }}</p>
                     </div>
-                    <span class="rounded-full bg-paper px-2.5 py-0.5 text-xs font-semibold uppercase text-navy">{{ $comment->status }}</span>
+                    @include('partials.admin.status-badge', ['status' => $comment->status])
                 </div>
-                <p class="mt-3 text-sm text-ink/85">{{ $comment->body }}</p>
-                <div class="mt-4 flex flex-wrap gap-2">
+                <p class="mt-3 text-sm leading-relaxed text-ink">{{ $comment->body }}</p>
+                <div class="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
                     @foreach (['approved' => 'Approve', 'spam' => 'Mark spam', 'pending' => 'Pending'] as $next => $label)
                         @if ($comment->status !== $next)
                             <form method="post" action="{{ route('admin.comments.update', $comment) }}">
                                 @csrf
                                 @method('PUT')
                                 <input type="hidden" name="status" value="{{ $next }}">
-                                <button class="rounded-full border border-navy/15 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5" type="submit">{{ $label }}</button>
+                                <button class="admin-btn admin-btn-sm {{ $next === 'approved' ? 'admin-btn-success' : 'admin-btn-outline' }}" type="submit">{{ $label }}</button>
                             </form>
                         @endif
                     @endforeach
-                    <form method="post" action="{{ route('admin.comments.destroy', $comment) }}" onsubmit="return confirm('Delete this comment?');">
+                    <form method="post" action="{{ route('admin.comments.destroy', $comment) }}" data-confirm="Delete this comment permanently?">
                         @csrf
                         @method('DELETE')
-                        <button class="rounded-full border border-red-200 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50" type="submit">Delete</button>
+                        <button class="admin-btn admin-btn-sm admin-btn-danger" type="submit">Delete</button>
                     </form>
                 </div>
             </article>
         @empty
-            <p class="rounded-2xl border border-navy/10 bg-white p-6 text-sm text-ink/70">No comments found.</p>
+            <div class="admin-card">
+                @include('partials.admin.empty-state', ['icon' => 'message-square', 'title' => 'No comments found', 'message' => 'Reader comments matching this filter will appear here.'])
+            </div>
         @endforelse
     </section>
 

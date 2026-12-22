@@ -9,7 +9,7 @@
     @endphp
 
     {{-- Welcome Header Banner --}}
-    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-deep via-navy to-[#1E3A63] p-6 text-white shadow-sm sm:p-7">
+    <section class="relative overflow-hidden rounded-lg bg-gradient-to-br from-navy-deep via-navy to-[#1E3A63] p-6 text-white shadow-sm sm:p-7">
         <div class="flex flex-wrap items-center justify-between gap-5">
             <div>
                 <p class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand">
@@ -43,13 +43,13 @@
     {{-- 4 Primary KPI Cards (Balanced 4-Column Row) --}}
     <section class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ($primaryStats as $stat)
-            <a href="{{ $stat['route'] }}" class="group flex items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-md">
+            <a href="{{ $stat['route'] }}" class="group flex items-start justify-between gap-3 rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-md">
                 <div class="min-w-0">
                     <p class="text-xs font-bold uppercase tracking-wide text-ink/55">{{ $stat['label'] }}</p>
                     <p class="mt-2 font-serif text-4xl font-semibold text-navy">{{ number_format($stat['value']) }}</p>
                     <p class="mt-1.5 truncate text-xs text-ink/55">{{ $stat['meta'] }}</p>
                 </div>
-                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl {{ $stat['tone'] }} transition group-hover:scale-105">
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg {{ $stat['tone'] }} transition group-hover:scale-105">
                     <i data-lucide="{{ $stat['icon'] }}" class="h-5 w-5"></i>
                 </span>
             </a>
@@ -59,7 +59,7 @@
     {{-- Main 2-Column Content Row --}}
     <div class="mt-6 grid gap-6 xl:grid-cols-12 xl:items-start">
         {{-- Left: Recent Articles Table --}}
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm xl:col-span-8">
+        <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm xl:col-span-8">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-4">
                 <div class="flex items-center gap-2">
                     <span class="h-5 w-1 rounded-full bg-brand"></span>
@@ -139,11 +139,11 @@
         {{-- Right: Quick Totals & Pending Actions --}}
         <div class="grid gap-6 xl:col-span-4">
             {{-- Compact Secondary Stats (6-tile 2x3 grid) --}}
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <section class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
                 <h2 class="mb-3 font-serif text-xl font-semibold text-navy">Quick Totals</h2>
                 <div class="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-2">
                     @foreach ($miniStats as $ms)
-                        <div class="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-paper/70 px-3 py-2.5">
+                        <div class="flex items-center gap-2.5 rounded-lg border border-slate-100 bg-paper/70 px-3 py-2.5">
                             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg {{ $ms['tone'] }}">
                                 <i data-lucide="{{ $ms['icon'] }}" class="h-4 w-4"></i>
                             </span>
@@ -158,7 +158,7 @@
 
             {{-- Pending Queue Alert --}}
             @if ($totalPending > 0)
-                <section class="rounded-2xl border border-amber-200 bg-amber-50/80 p-5">
+                <section class="rounded-lg border border-amber-200 bg-amber-50/80 p-5">
                     <h2 class="flex items-center gap-2 text-sm font-bold text-amber-900">
                         <i data-lucide="alert-circle" class="h-4 w-4 text-amber-600"></i>
                         Pending Actions ({{ $totalPending }})
@@ -191,7 +191,7 @@
     {{-- Bottom 2-Column Row: Top Articles & Activity Feed --}}
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
         {{-- Top Viewed Articles --}}
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
             <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
                 <div class="flex items-center gap-2">
                     <i data-lucide="trending-up" class="h-4 w-4 text-brand"></i>
@@ -217,7 +217,7 @@
         </section>
 
         {{-- Recent Activity Feed --}}
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
             <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
                 <div class="flex items-center gap-2">
                     <i data-lucide="activity" class="h-4 w-4 text-brand"></i>

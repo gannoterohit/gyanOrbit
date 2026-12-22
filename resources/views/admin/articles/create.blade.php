@@ -35,23 +35,23 @@
 
         {{-- Step Progress Bar --}}
         <div class="mt-5 grid grid-cols-3 gap-2 sm:gap-3" role="navigation" aria-label="Article creation steps">
-            <button type="button" data-step-btn="1" aria-current="step" class="flex items-center justify-center gap-2 rounded-xl border border-navy bg-navy px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition sm:text-sm">
+            <button type="button" data-step-btn="1" aria-current="step" class="flex items-center justify-center gap-2 rounded-lg border border-navy bg-navy px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition sm:text-sm">
                 <span data-step-badge class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand text-[11px] font-bold text-white">1</span>
                 <span>Content</span>
             </button>
-            <button type="button" data-step-btn="2" class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-ink/70 transition hover:border-navy/30 sm:text-sm">
+            <button type="button" data-step-btn="2" class="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-ink/70 transition hover:border-navy/30 sm:text-sm">
                 <span data-step-badge class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-700">2</span>
                 <span>SEO &amp; Cover</span>
             </button>
-            <button type="button" data-step-btn="3" class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-ink/70 transition hover:border-navy/30 sm:text-sm">
+            <button type="button" data-step-btn="3" class="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-ink/70 transition hover:border-navy/30 sm:text-sm">
                 <span data-step-badge class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-700">3</span>
                 <span>Publish</span>
             </button>
         </div>
 
         {{-- STEP 1: Content & Languages --}}
-        <div data-step-panel="1" class="mt-5 overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-navy/10 bg-paper/70 px-3 pt-2.5 sm:px-5">
+        <div data-step-panel="1" class="mt-5 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-paper/70 px-3 pt-2.5 sm:px-5">
                 <div class="flex flex-wrap items-center gap-1" role="tablist" aria-label="Article languages">
                     @foreach ($locales as $code => $meta)
                         @php $isActive = $activeLocale === $code; @endphp
@@ -60,7 +60,7 @@
                             role="tab"
                             aria-selected="{{ $isActive ? 'true' : 'false' }}"
                             data-lang-tab="{{ $code }}"
-                            class="inline-flex items-center gap-1.5 rounded-t-xl border-x border-t px-3.5 py-2 text-xs font-semibold transition sm:text-sm {{ $isActive ? 'border-navy/10 bg-white text-navy shadow-[0_2px_0_#fff]' : 'border-transparent text-ink/60 hover:bg-white/60 hover:text-navy' }}">
+                            class="inline-flex items-center gap-1.5 rounded-t-xl border-x border-t px-3.5 py-2 text-xs font-semibold transition sm:text-sm {{ $isActive ? 'border-slate-200 bg-white text-navy shadow-[0_2px_0_#fff]' : 'border-transparent text-ink/60 hover:bg-white/60 hover:text-navy' }}">
                             <span>{{ $meta['native'] }}</span>
                             <span class="font-mono text-[10px] uppercase opacity-60">{{ $code }}</span>
                         </button>
@@ -113,7 +113,7 @@
                 </div>
             @endforeach
 
-            <div class="flex items-center justify-between border-t border-navy/10 bg-paper/50 px-5 py-3.5">
+            <div class="flex items-center justify-between border-t border-slate-200 bg-paper/50 px-5 py-3.5">
                 <span class="text-xs text-ink/50">Step 1 of 3</span>
                 <button type="button" data-step-next class="inline-flex items-center gap-1.5 rounded-full bg-navy px-5 py-2 text-sm font-semibold text-white transition hover:bg-brand">
                     Next: SEO &amp; Cover
@@ -123,9 +123,9 @@
         </div>
 
         {{-- STEP 2: SEO & Cover Image --}}
-        <div data-step-panel="2" class="mt-5 hidden overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-sm">
+        <div data-step-panel="2" class="mt-5 hidden overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
             <div class="grid gap-5 p-5 sm:p-6">
-                <div class="grid gap-4 rounded-xl border border-slate-200 bg-paper/70 p-4 sm:grid-cols-2">
+                <div class="grid gap-4 rounded-lg border border-slate-200 bg-paper/70 p-4 sm:grid-cols-2">
                     <div>
                         <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="featured_image_file">Upload new cover image (JPG, PNG, WebP)</label>
                         <input class="field bg-white text-sm" id="featured_image_file" name="featured_image_file" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
@@ -144,7 +144,7 @@
 
                 <div class="grid gap-4 sm:grid-cols-3">
                     @foreach ($locales as $code => $meta)
-                        <div class="grid gap-3 rounded-xl border border-navy/10 bg-paper/40 p-4">
+                        <div class="grid gap-3 rounded-lg border border-slate-200 bg-paper/40 p-4">
                             <p class="text-xs font-bold uppercase tracking-wide text-navy">{{ $meta['native'] }} ({{ $code }}) SEO</p>
                             <div>
                                 <label class="mb-1 block text-[11px] font-semibold text-ink/60">Image alt text</label>
@@ -176,8 +176,8 @@
                 </div>
             </div>
 
-            <div class="flex items-center justify-between border-t border-navy/10 bg-paper/50 px-5 py-3.5">
-                <button type="button" data-step-prev class="inline-flex items-center gap-1.5 rounded-full border border-navy/15 bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-paper">
+            <div class="flex items-center justify-between border-t border-slate-200 bg-paper/50 px-5 py-3.5">
+                <button type="button" data-step-prev class="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-paper">
                     <i data-lucide="arrow-left" class="h-4 w-4"></i>
                     Back
                 </button>
@@ -190,7 +190,7 @@
         </div>
 
         {{-- STEP 3: Publish Settings --}}
-        <div data-step-panel="3" class="mt-5 hidden overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-sm">
+        <div data-step-panel="3" class="mt-5 hidden overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
             <div class="grid gap-5 p-5 sm:p-6">
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
@@ -233,18 +233,18 @@
                     @endif
                 </div>
 
-                <div class="flex flex-wrap gap-3 border-t border-navy/10 pt-4 text-sm text-navy">
+                <div class="flex flex-wrap gap-3 border-t border-slate-200 pt-4 text-sm text-navy">
                     @if (auth()->user()->hasPermission('articles.publish'))
-                        <label class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-navy/15 bg-paper px-4 py-2 font-medium">
+                        <label class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-paper px-4 py-2 font-medium">
                             <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured'))>
                             Featured article
                         </label>
-                        <label class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-navy/15 bg-paper px-4 py-2 font-medium">
+                        <label class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-paper px-4 py-2 font-medium">
                             <input type="checkbox" name="is_editors_pick" value="1" @checked(old('is_editors_pick'))>
                             Editor's pick
                         </label>
                     @endif
-                    <label class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-navy/15 bg-paper px-4 py-2 font-medium">
+                    <label class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-paper px-4 py-2 font-medium">
                         <input type="hidden" name="allow_comments" value="0">
                         <input type="checkbox" name="allow_comments" value="1" @checked(old('allow_comments', true))>
                         Allow comments
@@ -252,11 +252,11 @@
                 </div>
 
                 @if ($tags->isNotEmpty())
-                    <div class="border-t border-navy/10 pt-4">
+                    <div class="border-t border-slate-200 pt-4">
                         <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/60">Tags</p>
                         <div class="flex flex-wrap gap-2 text-xs">
                             @foreach ($tags as $tag)
-                                <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-navy/15 bg-paper px-3 py-1 font-medium text-navy hover:border-brand">
+                                <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-300 bg-paper px-3 py-1 font-medium text-navy hover:border-brand">
                                     <input type="checkbox" name="tags[]" value="{{ $tag->id }}" @checked(in_array($tag->id, old('tags', [])))>
                                     {{ $tag->displayName('en') }}
                                 </label>
@@ -266,8 +266,8 @@
                 @endif
             </div>
 
-            <div class="flex items-center justify-between border-t border-navy/10 bg-paper/50 px-5 py-3.5">
-                <button type="button" data-step-prev class="inline-flex items-center gap-1.5 rounded-full border border-navy/15 bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-paper">
+            <div class="flex items-center justify-between border-t border-slate-200 bg-paper/50 px-5 py-3.5">
+                <button type="button" data-step-prev class="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-paper">
                     <i data-lucide="arrow-left" class="h-4 w-4"></i>
                     Back
                 </button>

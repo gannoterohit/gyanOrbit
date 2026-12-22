@@ -9,7 +9,7 @@
     </div>
 
     @can('create', \App\Models\Permission::class)
-        <form method="post" action="{{ route('admin.permissions.store') }}" class="mt-6 rounded-2xl border border-navy/10 bg-white p-5">
+        <form method="post" action="{{ route('admin.permissions.store') }}" class="mt-6 rounded-lg border border-slate-200 bg-white p-5">
             @csrf
             <h2 class="font-serif text-2xl text-navy">Add custom permission</h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -36,13 +36,13 @@
         </form>
     @endcan
 
-    <section class="mt-6 overflow-hidden rounded-2xl border border-navy/10 bg-white">
+    <section class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white">
         @if ($permissions->isEmpty())
             <p class="px-5 py-8 text-sm text-ink/70">No permissions found.</p>
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full text-left text-sm">
-                    <thead class="bg-paper text-ink/60">
+                    <thead class="bg-slate-50 text-slate-600">
                         <tr>
                             <th class="px-5 py-3 font-semibold">Name</th>
                             <th class="px-5 py-3 font-semibold">Slug</th>
@@ -54,7 +54,7 @@
                     <tbody>
                         @foreach ($permissions as $permission)
                             @php $isBuiltIn = $builtIn->contains($permission->slug); @endphp
-                            <tr class="border-t border-navy/10">
+                            <tr class="border-t border-slate-200">
                                 <td class="px-5 py-3">
                                     <span class="font-semibold text-navy">{{ $permission->name }}</span>
                                     @if ($permission->description)

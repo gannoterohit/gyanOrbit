@@ -1,3 +1,38 @@
+/* ==========================================================================
+   GyanOrbit Admin Design System — Central Tokens & Reusable Components
+   Brand: Primary #E9781C | Navy #172B4D | Bg #F7F8FA | Text #242B36
+   ========================================================================== */
+:root {
+    --admin-brand: #E9781C;
+    --admin-brand-dark: #CF630D;
+    --admin-navy: #172B4D;
+    --admin-navy-deep: #0F1E38;
+    --admin-bg: #F7F8FA;
+    --admin-surface: #FFFFFF;
+    --admin-text: #242B36;
+    --admin-muted: #64748B;
+    --admin-border: #E2E8F0;
+    /* Change ONCE here: 0px = Full Square | 4px = Sharp Editorial | 8px = Soft */
+    --admin-radius: 0px;
+}
+
+/* Central one-place corner control for entire Admin Panel */
+.rounded-none,
+.rounded-sm,
+.rounded,
+.rounded-md,
+.rounded-lg,
+.rounded-xl,
+.rounded-2xl,
+.rounded-3xl,
+.rounded-t-lg,
+.rounded-t-xl,
+button.rounded-full:not([role="switch"]),
+a.rounded-full:not([aria-label="Avatar"]),
+span.rounded-full:not([data-step-badge]):not(.h-6.w-6):not(.h-7.w-7):not(.h-8.w-8):not(.h-14.w-14):not(.h-20.w-20):not(.h-4.w-4):not(.h-2.w-2):not(.h-1\.5.w-1\.5) {
+    border-radius: var(--admin-radius) !important;
+}
+
 html,
 body {
     overflow-x: clip;
@@ -5,6 +40,8 @@ body {
 
 body {
     text-rendering: optimizeLegibility;
+    background-color: var(--admin-bg);
+    color: var(--admin-text);
 }
 
 img {
@@ -18,21 +55,148 @@ h1, h2, h3, h4, p {
 }
 
 .admin-card {
-    border: 1px solid #e2e8f0;
-    border-radius: 0.875rem;
-    background: #fff;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+    background: var(--admin-surface);
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.admin-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgba(23, 43, 77, 0.72);
+}
+
+.admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.35rem;
+    padding: 0.45rem 1rem;
+    border-radius: var(--admin-radius);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.admin-btn:focus-visible {
+    outline: 2px solid var(--admin-brand);
+    outline-offset: 2px;
+}
+
+.admin-btn-primary {
+    background: var(--admin-brand);
+    color: #FFFFFF;
+    border: 1px solid var(--admin-brand);
+}
+
+.admin-btn-primary:hover {
+    background: var(--admin-navy);
+    border-color: var(--admin-navy);
+}
+
+.admin-btn-navy {
+    background: var(--admin-navy);
+    color: #FFFFFF;
+    border: 1px solid var(--admin-navy);
+}
+
+.admin-btn-navy:hover {
+    background: var(--admin-brand);
+    border-color: var(--admin-brand);
+}
+
+.admin-btn-outline {
+    background: #FFFFFF;
+    color: var(--admin-navy);
+    border: 1px solid #CBD5E1;
+}
+
+.admin-btn-outline:hover {
+    border-color: var(--admin-brand);
+    color: var(--admin-brand);
+}
+
+.admin-btn-danger {
+    background: #FFFFFF;
+    color: #B91C1C;
+    border: 1px solid #FECACA;
+}
+
+.admin-btn-danger:hover {
+    background: #FEF2F2;
+    border-color: #F87171;
+}
+
+.admin-btn-success {
+    background: #059669;
+    color: #FFFFFF;
+    border: 1px solid #059669;
+}
+
+.admin-btn-success:hover {
+    background: #047857;
+}
+
+.admin-btn-sm {
+    min-height: 1.9rem;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.75rem;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.875rem;
+}
+
+.admin-table thead {
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--admin-border);
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #64748B;
+}
+
+.admin-table th {
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid #F1F5F9;
+    vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.admin-table tbody tr:hover {
+    background: #F8FAFC;
 }
 
 .field {
     width: 100%;
-    min-height: 2.75rem;
+    min-height: 2.65rem;
     border: 1.5px solid #9aa7b8;
-    border-radius: 0.625rem;
+    border-radius: var(--admin-radius);
     background: #fff;
     color: #172b4d;
-    padding: 0.625rem 0.85rem;
-    font-size: 0.9375rem;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.9rem;
     box-shadow: inset 0 1px 2px rgba(23, 43, 77, 0.04);
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
@@ -117,7 +281,7 @@ tbody tr:hover {
 .rich-editor-wrap .ql-toolbar.ql-snow {
     border: 1.5px solid #9aa7b8;
     border-bottom: 1px solid #cbd5e1;
-    border-radius: 0.625rem 0.625rem 0 0;
+    border-radius: var(--admin-radius);
     background: #f8fafc;
     font-family: "Source Sans 3", system-ui, sans-serif;
 }
@@ -125,7 +289,7 @@ tbody tr:hover {
 .rich-editor-wrap .ql-container.ql-snow {
     border: 1.5px solid #9aa7b8;
     border-top: 0;
-    border-radius: 0 0 0.625rem 0.625rem;
+    border-radius: var(--admin-radius);
     background: #fff;
     font-family: "Source Sans 3", system-ui, sans-serif;
     font-size: 1rem;

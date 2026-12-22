@@ -3,6 +3,32 @@
 @section('title', $translation->seo_title ?: ($translation->title.' — GyanOrbit'))
 @section('description', $translation->seo_description ?? '')
 
+@section('seo')
+    @php
+        $pageUrl = route('page.show', $page->slug);
+        $pageTitle = $translation->seo_title ?: ($translation->title.' — GyanOrbit');
+        $pageDesc = $translation->seo_description ?? '';
+        $breadcrumbSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => url('/')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $translation->title, 'item' => $pageUrl],
+            ],
+        ];
+    @endphp
+    <link rel="canonical" href="{{ $pageUrl }}">
+    <meta property="og:site_name" content="GyanOrbit">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDesc }}">
+    <meta property="og:url" content="{{ $pageUrl }}">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDesc }}">
+    <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endsection
+
 @section('content')
     <article class="go-container py-8">
         <nav class="mb-5 flex items-center gap-2 text-xs font-medium text-ink/60" aria-label="Breadcrumb">

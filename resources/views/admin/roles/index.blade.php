@@ -16,13 +16,13 @@
         @endcan
     </div>
 
-    <section class="mt-6 overflow-hidden rounded-2xl border border-navy/10 bg-white">
+    <section class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white">
         @if ($roles->isEmpty())
             <p class="px-5 py-8 text-sm text-ink/70">No roles have been created yet.</p>
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full text-left text-sm">
-                    <thead class="bg-paper text-ink/60">
+                    <thead class="bg-slate-50 text-slate-600">
                         <tr>
                             <th class="px-5 py-3 font-semibold">Role</th>
                             <th class="px-5 py-3 font-semibold">Slug</th>
@@ -33,7 +33,7 @@
                     </thead>
                     <tbody>
                         @foreach ($roles as $role)
-                            <tr class="border-t border-navy/10">
+                            <tr class="border-t border-slate-200">
                                 <td class="px-5 py-3">
                                     <div class="flex items-center gap-2">
                                         <span class="font-semibold text-navy">{{ $role->name }}</span>
@@ -51,7 +51,7 @@
                                 <td class="whitespace-nowrap px-5 py-3 text-right">
                                     <div class="inline-flex items-center gap-2">
                                         @can('update', $role)
-                                            <a href="{{ route('admin.roles.edit', $role) }}" class="rounded-full border border-navy/15 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5">Edit</a>
+                                            <a href="{{ route('admin.roles.edit', $role) }}" class="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5">Edit</a>
                                         @endcan
                                         @can('delete', $role)
                                             <form method="post" action="{{ route('admin.roles.destroy', $role) }}" onsubmit="return confirm('Delete this role?');">

@@ -1,60 +1,63 @@
 @extends('layouts.admin')
 
-@section('title', 'Redirects')
+@section('title', 'SEO Redirects')
 
 @section('content')
-    <div>
-        <h1 class="font-serif text-4xl text-navy">SEO Redirects</h1>
-        <p class="mt-1 text-sm text-ink/70">Redirect old or changed URLs with 301 (permanent) or 302 (temporary) status codes.</p>
-    </div>
+    @include('partials.admin.page-header', [
+        'title' => 'SEO Redirects',
+        'description' => 'Redirect old or changed URLs with 301 (permanent) or 302 (temporary) status codes.',
+    ])
 
-    <form method="post" action="{{ route('admin.redirects.store') }}" class="mt-6 grid gap-4 rounded-2xl border border-navy/10 bg-white p-5 sm:grid-cols-4 sm:items-end">
+    <form method="post" action="{{ route('admin.redirects.store') }}" class="admin-card mb-6 grid gap-4 p-5 sm:grid-cols-4 sm:items-end">
         @csrf
         <div>
-            <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/60" for="source_path">Source path</label>
+            <label class="admin-label" for="source_path">Source path</label>
             <input class="field font-mono text-sm" id="source_path" name="source_path" type="text" placeholder="/old-article" required>
         </div>
         <div>
-            <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/60" for="target_url">Target URL or path</label>
+            <label class="admin-label" for="target_url">Target URL or path</label>
             <input class="field font-mono text-sm" id="target_url" name="target_url" type="text" placeholder="/en/new-article" required>
         </div>
         <div>
-            <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/60" for="status_code">Type</label>
+            <label class="admin-label" for="status_code">Type</label>
             <select class="field" id="status_code" name="status_code">
                 <option value="301">301 Permanent</option>
                 <option value="302">302 Temporary</option>
             </select>
         </div>
-        <button class="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy" type="submit">Add redirect</button>
+        <button class="admin-btn admin-btn-primary h-[2.65rem]" type="submit">
+            <i data-lucide="plus" class="h-4 w-4"></i>
+            Add redirect
+        </button>
     </form>
 
-    <section class="mt-6 overflow-hidden rounded-2xl border border-navy/10 bg-white">
+    <section class="admin-card overflow-hidden">
         @if ($redirects->isEmpty())
-            <p class="px-5 py-8 text-sm text-ink/70">No redirects configured yet.</p>
+            @include('partials.admin.empty-state', ['icon' => 'corner-up-right', 'title' => 'No redirects configured', 'message' => 'Add a 301/302 redirect above whenever you rename or remove a published URL.'])
         @else
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
-                    <thead class="bg-paper text-ink/60">
+            <div class="table-scroll">
+                <table class="admin-table">
+                    <thead>
                         <tr>
-                            <th class="px-5 py-3 font-semibold">From</th>
-                            <th class="px-5 py-3 font-semibold">To</th>
-                            <th class="px-5 py-3 font-semibold">Code</th>
-                            <th class="px-5 py-3 font-semibold">Hits</th>
-                            <th class="px-5 py-3 text-right font-semibold">Action</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Code</th>
+                            <th>Hits</th>
+                            <th class="text-right">Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($redirects as $redirect)
-                            <tr class="border-t border-navy/10">
-                                <td class="px-5 py-3 font-mono text-xs text-navy">{{ $redirect->source_path }}</td>
-                                <td class="px-5 py-3 font-mono text-xs text-ink/75">{{ $redirect->target_url }}</td>
-                                <td class="px-5 py-3"><span class="rounded-full bg-paper px-2.5 py-0.5 text-xs font-semibold text-navy">{{ $redirect->status_code }}</span></td>
-                                <td class="px-5 py-3">{{ number_format($redirect->hits) }}</td>
-                                <td class="px-5 py-3 text-right">
-                                    <form method="post" action="{{ route('admin.redirects.destroy', $redirect) }}" onsubmit="return confirm('Delete this redirect?');">
+                            <tr>
+                                <td class="font-mono text-xs text-navy">{{ $redirect->source_path }}</td>
+                                <td class="font-mono text-xs text-slate-600">{{ $redirect->target_url }}</td>
+                                <td>@include('partials.admin.status-badge', ['status' => 'active', 'label' => (string) $redirect->status_code])</td>
+                                <td class="font-medium text-navy">{{ number_format($redirect->hits) }}</td>
+                                <td class="text-right">
+                                    <form method="post" action="{{ route('admin.redirects.destroy', $redirect) }}" data-confirm="Delete this redirect rule?">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="rounded-full border border-red-200 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50" type="submit">Delete</button>
+                                        <button class="admin-btn admin-btn-sm admin-btn-danger" type="submit">Delete</button>
                                     </form>
                                 </td>
                             </tr>

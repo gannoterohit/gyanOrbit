@@ -33,10 +33,12 @@
                         <i data-lucide="menu" class="h-4 w-4"></i>
                         <span>Menu</span>
                     </button>
-                    <a href="{{ route('home') }}" target="_blank" class="hidden items-center gap-1.5 rounded-full border border-navy/10 bg-paper px-3 py-1.5 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand sm:inline-flex">
+                    <a href="{{ route('home') }}" target="_blank" class="hidden items-center gap-1.5 rounded border border-slate-200 bg-paper px-3 py-1.5 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand sm:inline-flex">
                         <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
                         View site
                     </a>
+                    <span class="hidden h-4 w-px bg-slate-200 md:inline-block"></span>
+                    <span class="hidden text-xs font-semibold text-slate-500 md:inline-block">@yield('title', 'Admin')</span>
                 </div>
 
                 <div class="flex items-center gap-3">
@@ -79,6 +81,7 @@
         </div>
     </div>
 
+    @include('partials.admin.confirm-modal')
     <script src="{{ asset('js/admin.js') }}"></script>
     @stack('scripts')
 </body>

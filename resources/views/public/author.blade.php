@@ -1,6 +1,50 @@
 @extends('layouts.public')
 
 @section('title', $author->name.' — GyanOrbit')
+@section('description', $author->bio ? \Illuminate\Support\Str::limit(strip_tags($author->bio), 155) : 'Read articles written by '.$author->name.' on GyanOrbit.')
+
+@section('seo')
+    @php
+        $authorUrl = route('author.show', $author);
+        $authorDesc = $author->bio ? \Illuminate\Support\Str::limit(strip_tags($author->bio), 155) : 'Read articles written by '.$author->name.' on GyanOrbit.';
+        $authorAvatar = $author->avatarUrl();
+        $personSchema = array_filter([
+            '@type' => 'Person',
+            'name' => $author->name,
+            'jobTitle' => $author->job_title ?: null,
+            'description' => $author->bio ?: null,
+            'image' => $authorAvatar,
+            'url' => $authorUrl,
+        ]);
+        $profileSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'ProfilePage',
+            'mainEntity' => $personSchema,
+        ];
+        $breadcrumbSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => url('/')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $author->name, 'item' => $authorUrl],
+            ],
+        ];
+    @endphp
+    <link rel="canonical" href="{{ $authorUrl }}">
+    <meta property="og:site_name" content="GyanOrbit">
+    <meta property="og:type" content="profile">
+    <meta property="og:title" content="{{ $author->name }} — GyanOrbit">
+    <meta property="og:description" content="{{ $authorDesc }}">
+    <meta property="og:url" content="{{ $authorUrl }}">
+    @if ($authorAvatar)
+        <meta property="og:image" content="{{ $authorAvatar }}">
+    @endif
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ $author->name }} — GyanOrbit">
+    <meta name="twitter:description" content="{{ $authorDesc }}">
+    <script type="application/ld+json">{!! json_encode($profileSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endsection
 
 @section('content')
     <section class="go-container py-8">

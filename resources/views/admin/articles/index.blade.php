@@ -17,13 +17,13 @@
     </div>
 
     <div class="mt-6 flex flex-wrap items-center gap-2 text-sm">
-        <a href="{{ route('admin.articles.index') }}" class="rounded-full px-4 py-2 font-semibold {{ ! $filters['trashed'] ? 'bg-navy text-white' : 'border border-navy/15 bg-white text-navy hover:bg-navy/5' }}">Active</a>
+        <a href="{{ route('admin.articles.index') }}" class="rounded-full px-4 py-2 font-semibold {{ ! $filters['trashed'] ? 'bg-navy text-white' : 'border border-slate-300 bg-white text-navy hover:bg-navy/5' }}">Active</a>
         @if (auth()->user()->hasPermission('articles.delete'))
-            <a href="{{ route('admin.articles.index', ['trashed' => 1]) }}" class="rounded-full px-4 py-2 font-semibold {{ $filters['trashed'] ? 'bg-navy text-white' : 'border border-navy/15 bg-white text-navy hover:bg-navy/5' }}">Trash ({{ $deletedCount }})</a>
+            <a href="{{ route('admin.articles.index', ['trashed' => 1]) }}" class="rounded-full px-4 py-2 font-semibold {{ $filters['trashed'] ? 'bg-navy text-white' : 'border border-slate-300 bg-white text-navy hover:bg-navy/5' }}">Trash ({{ $deletedCount }})</a>
         @endif
     </div>
 
-    <form method="get" action="{{ route('admin.articles.index') }}" class="mt-4 grid gap-3 rounded-2xl border border-navy/10 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+    <form method="get" action="{{ route('admin.articles.index') }}" class="mt-4 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
         @if ($filters['trashed'])
             <input type="hidden" name="trashed" value="1">
         @endif
@@ -49,13 +49,13 @@
         <button class="rounded-full bg-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand" type="submit">Filter</button>
     </form>
 
-    <section class="mt-6 overflow-hidden rounded-2xl border border-navy/10 bg-white">
+    <section class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white">
         @if ($posts->isEmpty())
             <p class="px-5 py-8 text-sm text-ink/70">No articles found matching these filters.</p>
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full text-left text-sm">
-                    <thead class="bg-paper text-ink/60">
+                    <thead class="bg-slate-50 text-slate-600">
                         <tr>
                             <th class="px-5 py-3 font-semibold">Title</th>
                             <th class="px-5 py-3 font-semibold">Category</th>
@@ -67,7 +67,7 @@
                     <tbody>
                         @foreach ($posts as $post)
                             @php $primary = $post->primaryTranslation(); @endphp
-                            <tr class="border-t border-navy/10">
+                            <tr class="border-t border-slate-200">
                                 <td class="px-5 py-3">
                                     <p class="font-semibold text-navy">{{ $primary?->title ?? 'Untitled article' }}</p>
                                     @if ($primary)
@@ -112,9 +112,9 @@
                                                 </form>
                                             @endcan
                                         @else
-                                            <a href="{{ route('admin.articles.preview', $post) }}" class="rounded-full border border-navy/15 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5">Preview</a>
+                                            <a href="{{ route('admin.articles.preview', $post) }}" class="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5">Preview</a>
                                             @can('update', $post)
-                                                <a href="{{ route('admin.articles.edit', $post) }}" class="rounded-full border border-navy/15 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5">Edit</a>
+                                                <a href="{{ route('admin.articles.edit', $post) }}" class="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5">Edit</a>
                                             @endcan
                                             @can('delete', $post)
                                                 <form method="post" action="{{ route('admin.articles.destroy', $post) }}" onsubmit="return confirm('Move this article to trash?');">

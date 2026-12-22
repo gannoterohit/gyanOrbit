@@ -30,6 +30,17 @@
         </url>
     @endforeach
 
+    @foreach ($authors ?? [] as $author)
+        <url>
+            <loc>{{ route('author.show', $author) }}</loc>
+            @if ($author->updated_at)
+                <lastmod>{{ $author->updated_at->toAtomString() }}</lastmod>
+            @endif
+            <changefreq>monthly</changefreq>
+            <priority>0.4</priority>
+        </url>
+    @endforeach
+
     @foreach ($posts as $post)
         @foreach ($post->translations as $tr)
             <url>

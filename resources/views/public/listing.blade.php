@@ -4,13 +4,37 @@
 @section('description', $seoDescription ?? ($description ?? ''))
 
 @section('seo')
-    <link rel="canonical" href="{{ url()->current() }}">
+    @php
+        $listingUrl = url()->current();
+        $listingTitle = $seoTitle ?? ($heading.' — GyanOrbit');
+        $listingDesc = $seoDescription ?? ($description ?? '');
+        $collectionSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'CollectionPage',
+            'name' => $heading,
+            'description' => $listingDesc,
+            'url' => $listingUrl,
+        ];
+        $breadcrumbSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => url('/')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $heading, 'item' => $listingUrl],
+            ],
+        ];
+    @endphp
+    <link rel="canonical" href="{{ $listingUrl }}">
     <meta property="og:site_name" content="GyanOrbit">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="{{ $seoTitle ?? ($heading.' — GyanOrbit') }}">
-    <meta property="og:description" content="{{ $seoDescription ?? ($description ?? '') }}">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="{{ $listingTitle }}">
+    <meta property="og:description" content="{{ $listingDesc }}">
+    <meta property="og:url" content="{{ $listingUrl }}">
     <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ $listingTitle }}">
+    <meta name="twitter:description" content="{{ $listingDesc }}">
+    <script type="application/ld+json">{!! json_encode($collectionSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @endsection
 
 @section('content')

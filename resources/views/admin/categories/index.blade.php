@@ -14,13 +14,13 @@
         </a>
     </div>
 
-    <section class="mt-6 overflow-hidden rounded-2xl border border-navy/10 bg-white">
+    <section class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white">
         @if ($categories->isEmpty())
             <p class="px-5 py-8 text-sm text-ink/70">No categories created yet.</p>
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full text-left text-sm">
-                    <thead class="bg-paper text-ink/60">
+                    <thead class="bg-slate-50 text-slate-600">
                         <tr>
                             <th class="px-5 py-3 font-semibold">Order</th>
                             <th class="px-5 py-3 font-semibold">Name (EN)</th>
@@ -32,7 +32,7 @@
                     </thead>
                     <tbody>
                         @foreach ($categories as $category)
-                            <tr class="border-t border-navy/10">
+                            <tr class="border-t border-slate-200">
                                 <td class="whitespace-nowrap px-5 py-3 text-ink/70">{{ $category->display_order }}</td>
                                 <td class="whitespace-nowrap px-5 py-3 font-semibold text-navy">{{ $category->displayName('en') }}</td>
                                 <td class="whitespace-nowrap px-5 py-3 font-mono text-xs text-ink/60">{{ $category->slug }}</td>
@@ -47,7 +47,7 @@
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-3 text-right">
                                     <div class="inline-flex items-center gap-2">
-                                        <a href="{{ route('admin.categories.edit', $category) }}" class="rounded-full border border-navy/15 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5">Edit</a>
+                                        <a href="{{ route('admin.categories.edit', $category) }}" class="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5">Edit</a>
                                         <form method="post" action="{{ route('admin.categories.destroy', $category) }}" onsubmit="return confirm('Delete this category?');">
                                             @csrf
                                             @method('DELETE')

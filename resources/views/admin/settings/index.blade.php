@@ -20,10 +20,10 @@
             </button>
         </div>
 
-        <div class="mt-6 overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-sm">
+        <div class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
             {{-- Attached Tabs --}}
-            <div class="flex flex-wrap gap-1 border-b border-navy/10 bg-paper/70 px-3 pt-2.5 sm:px-5" role="tablist" aria-label="Settings sections">
-                <button type="button" role="tab" aria-selected="true" data-lang-tab="general" class="rounded-t-xl border-x border-t border-navy/10 bg-white px-4 py-2.5 text-xs font-semibold text-navy shadow-[0_2px_0_#fff] transition sm:text-sm">General &amp; Branding</button>
+            <div class="flex flex-wrap gap-1 border-b border-slate-200 bg-paper/70 px-3 pt-2.5 sm:px-5" role="tablist" aria-label="Settings sections">
+                <button type="button" role="tab" aria-selected="true" data-lang-tab="general" class="rounded-t-xl border-x border-t border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-navy shadow-[0_2px_0_#fff] transition sm:text-sm">General &amp; Branding</button>
                 <button type="button" role="tab" aria-selected="false" data-lang-tab="seo" class="rounded-t-xl border-x border-t border-transparent px-4 py-2.5 text-xs font-semibold text-ink/60 transition hover:bg-white/60 hover:text-navy sm:text-sm">SEO &amp; Google</button>
                 <button type="button" role="tab" aria-selected="false" data-lang-tab="social" class="rounded-t-xl border-x border-t border-transparent px-4 py-2.5 text-xs font-semibold text-ink/60 transition hover:bg-white/60 hover:text-navy sm:text-sm">Social Links</button>
                 <button type="button" role="tab" aria-selected="false" data-lang-tab="contact" class="rounded-t-xl border-x border-t border-transparent px-4 py-2.5 text-xs font-semibold text-ink/60 transition hover:bg-white/60 hover:text-navy sm:text-sm">Contact &amp; Footer</button>
@@ -57,7 +57,7 @@
                 </div>
 
                 {{-- Dynamic Brand Logos & Favicon --}}
-                <div class="grid gap-4 rounded-xl border border-slate-200 bg-paper/70 p-4 sm:grid-cols-3">
+                <div class="grid gap-4 rounded-lg border border-slate-200 bg-paper/70 p-4 sm:grid-cols-3">
                     <div class="grid gap-2">
                         <label class="text-xs font-semibold uppercase tracking-wide text-navy/70" for="site_logo_file">Main Logo (Header)</label>
                         <div class="flex h-16 items-center justify-center rounded-lg border border-slate-200 bg-white p-2">
@@ -104,7 +104,7 @@
                     <textarea class="field" id="default_seo_description" name="settings[default_seo_description]" rows="2">{{ old('settings.default_seo_description', $values['default_seo_description'] ?? '') }}</textarea>
                 </div>
 
-                <div class="grid gap-4 rounded-xl border border-navy/10 bg-paper/70 p-4 sm:grid-cols-3">
+                <div class="grid gap-4 rounded-lg border border-slate-200 bg-paper/70 p-4 sm:grid-cols-3">
                     <div>
                         <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="google_analytics_id">Google Analytics (GA4) ID</label>
                         <input class="field font-mono text-xs" id="google_analytics_id" name="settings[google_analytics_id]" type="text" value="{{ old('settings.google_analytics_id', $values['google_analytics_id'] ?? '') }}" placeholder="G-XXXXXXXXXX">
@@ -165,7 +165,7 @@
 
             {{-- TAB 5: Admin Profile & Avatar --}}
             <div data-lang-panel="profile" class="hidden grid gap-5 p-5 sm:p-7">
-                <div class="flex flex-col gap-5 rounded-xl border border-slate-200 bg-paper/70 p-5 sm:flex-row sm:items-center">
+                <div class="flex flex-col gap-5 rounded-lg border border-slate-200 bg-paper/70 p-5 sm:flex-row sm:items-center">
                     @include('partials.avatar', ['user' => $adminUser, 'class' => 'h-20 w-20 text-2xl'])
                     <div class="min-w-0 flex-1 space-y-2">
                         <label class="block text-xs font-semibold uppercase tracking-wide text-navy/70" for="admin_avatar_file">Author Avatar Photo</label>
@@ -247,7 +247,7 @@
                     </div>
                 </div>
 
-                <div class="rounded-xl border border-navy/10 bg-paper/70 p-4">
+                <div class="rounded-lg border border-slate-200 bg-paper/70 p-4">
                     <p class="text-xs font-bold uppercase tracking-wide text-navy">Send Test Email</p>
                     <p class="mt-0.5 text-xs text-ink/60">Pehle upar SMTP details save karein, phir test email bhejkar verify karein.</p>
                     <div class="mt-3 flex flex-col gap-2.5 sm:flex-row">
@@ -259,7 +259,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center justify-end border-t border-navy/10 bg-paper/50 px-5 py-3.5">
+            <div class="flex items-center justify-end border-t border-slate-200 bg-paper/50 px-5 py-3.5">
                 <button class="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy" type="submit">
                     <i data-lucide="check" class="h-4 w-4"></i>
                     Save business settings

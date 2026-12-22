@@ -8,7 +8,7 @@
         <p class="mt-1 text-sm text-ink/65">Tags are short topic keywords (like <em>ChatGPT</em>, <em>UPI</em>, <em>Exams</em>). Only <strong>Active</strong> tags appear on the website.</p>
     </div>
 
-    <form method="post" action="{{ route('admin.tags.store') }}" class="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+    <form method="post" action="{{ route('admin.tags.store') }}" class="mt-6 grid gap-3 rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
         @csrf
         <div>
             <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="name">Name (English) *</label>
@@ -31,7 +31,7 @@
 
     <section class="mt-6 grid gap-3">
         @forelse ($tags as $tag)
-            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="rounded-lg border border-slate-200 bg-white shadow-sm">
                 <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
                     <div class="flex flex-wrap items-center gap-2.5">
                         <span class="font-semibold text-navy">{{ $tag->displayName('en') }}</span>
@@ -75,7 +75,7 @@
                 </details>
             </div>
         @empty
-            <p class="rounded-2xl border border-dashed border-navy/20 bg-white p-8 text-center text-sm text-ink/65">No tags created yet.</p>
+            <p class="rounded-lg border border-dashed border-navy/20 bg-white p-8 text-center text-sm text-ink/65">No tags created yet.</p>
         @endforelse
     </section>
 

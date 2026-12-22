@@ -19,11 +19,11 @@
     <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2 text-sm">
             <a href="{{ route('admin.users.index', array_filter(['q' => $search])) }}"
-               class="rounded-full px-4 py-2 font-semibold {{ ! $trashed ? 'bg-navy text-white' : 'border border-navy/15 bg-white text-navy hover:bg-navy/5' }}">
+               class="rounded-full px-4 py-2 font-semibold {{ ! $trashed ? 'bg-navy text-white' : 'border border-slate-300 bg-white text-navy hover:bg-navy/5' }}">
                 Active
             </a>
             <a href="{{ route('admin.users.index', array_filter(['trashed' => 1, 'q' => $search])) }}"
-               class="rounded-full px-4 py-2 font-semibold {{ $trashed ? 'bg-navy text-white' : 'border border-navy/15 bg-white text-navy hover:bg-navy/5' }}">
+               class="rounded-full px-4 py-2 font-semibold {{ $trashed ? 'bg-navy text-white' : 'border border-slate-300 bg-white text-navy hover:bg-navy/5' }}">
                 Deleted ({{ $deletedCount }})
             </a>
         </div>
@@ -37,7 +37,7 @@
         </form>
     </div>
 
-    <section class="mt-6 overflow-hidden rounded-2xl border border-navy/10 bg-white">
+    <section class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white">
         @if ($users->isEmpty())
             <p class="px-5 py-8 text-sm text-ink/70">
                 {{ $trashed ? 'No deleted accounts found.' : 'No staff accounts match your filter.' }}
@@ -45,7 +45,7 @@
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full text-left text-sm">
-                    <thead class="bg-paper text-ink/60">
+                    <thead class="bg-slate-50 text-slate-600">
                         <tr>
                             <th class="px-5 py-3 font-semibold">Name</th>
                             <th class="px-5 py-3 font-semibold">Email</th>
@@ -56,7 +56,7 @@
                     </thead>
                     <tbody>
                         @foreach ($users as $account)
-                            <tr class="border-t border-navy/10">
+                            <tr class="border-t border-slate-200">
                                 <td class="whitespace-nowrap px-5 py-3 font-semibold text-navy">{{ $account->name }}</td>
                                 <td class="whitespace-nowrap px-5 py-3">{{ $account->email }}</td>
                                 <td class="px-5 py-3">
@@ -88,7 +88,7 @@
                                             @endcan
                                         @else
                                             @can('update', $account)
-                                                <a href="{{ route('admin.users.edit', $account) }}" class="rounded-full border border-navy/15 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5">Edit</a>
+                                                <a href="{{ route('admin.users.edit', $account) }}" class="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5">Edit</a>
                                             @endcan
                                             @can('delete', $account)
                                                 <form method="post" action="{{ route('admin.users.destroy', $account) }}" onsubmit="return confirm('Delete this staff account?');">

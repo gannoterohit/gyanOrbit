@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\User;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 
@@ -31,10 +32,17 @@ class SeoController extends Controller
                 ->orderBy('display_order')
                 ->get();
 
+            $authors = User::query()
+                ->where('status', 'active')
+                ->whereHas('posts.translations', fn ($q) => $q->where('status', 'published')->where('no_index', false))
+                ->orderBy('id')
+                ->get();
+
             return view('seo.sitemap', [
                 'posts' => $posts,
                 'categories' => $categories,
                 'pages' => $pages,
+                'authors' => $authors,
             ])->render();
         });
 

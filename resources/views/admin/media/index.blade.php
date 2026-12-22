@@ -14,7 +14,7 @@
         </form>
     </div>
 
-    <form method="post" action="{{ route('admin.media.store') }}" enctype="multipart/form-data" class="mt-6 grid gap-4 rounded-2xl border border-navy/10 bg-white p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+    <form method="post" action="{{ route('admin.media.store') }}" enctype="multipart/form-data" class="mt-6 grid gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         @csrf
         <div>
             <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/60" for="file">Image file</label>
@@ -29,13 +29,13 @@
 
     <section class="mt-6">
         @if ($media->isEmpty())
-            <div class="rounded-2xl border border-navy/10 bg-white px-5 py-10 text-center text-sm text-ink/70">
+            <div class="rounded-lg border border-slate-200 bg-white px-5 py-10 text-center text-sm text-ink/70">
                 No images uploaded yet.
             </div>
         @else
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($media as $item)
-                    <article class="flex flex-col overflow-hidden rounded-2xl border border-navy/10 bg-white">
+                    <article class="flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white">
                         <div class="aspect-video bg-paper">
                             <img class="h-full w-full object-cover" src="{{ $item->url() }}" alt="{{ $item->alt_text ?: $item->original_name }}" loading="lazy">
                         </div>
@@ -47,7 +47,7 @@
                                 @method('PUT')
                                 <input class="field py-1.5 text-xs" type="text" name="alt_text" value="{{ $item->alt_text }}" placeholder="Alt text">
                                 <div class="flex items-center justify-between gap-2">
-                                    <button class="rounded-full border border-navy/15 px-3 py-1 text-[11px] font-semibold text-navy hover:bg-navy/5" type="submit">Save alt</button>
+                                    <button class="rounded-full border border-slate-300 px-3 py-1 text-[11px] font-semibold text-navy hover:bg-navy/5" type="submit">Save alt</button>
                                     <button class="rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-[11px] font-semibold text-brand hover:bg-brand hover:text-white" type="button" onclick="navigator.clipboard?.writeText('{{ $item->url() }}'); this.textContent='Copied!'; setTimeout(() => this.textContent='Copy URL', 1500);">Copy URL</button>
                                 </div>
                             </form>

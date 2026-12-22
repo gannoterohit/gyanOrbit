@@ -11,11 +11,11 @@
 <body class="min-h-screen bg-gradient-to-br from-navy-deep via-navy to-[#1E3A63] font-sans text-ink antialiased">
     <main class="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-12">
         <a href="{{ route('home') }}" class="mb-7 inline-flex items-center justify-center gap-3 text-white">
-            <img src="{{ asset('images/brand/gyanorbit-icon-512.png') }}" alt="GyanOrbit" class="h-11 w-11 rounded-2xl bg-white object-contain p-1 shadow-lg">
+            <img src="{{ asset('images/brand/gyanorbit-icon-512.png') }}" alt="GyanOrbit" class="h-11 w-11 rounded-lg bg-white object-contain p-1 shadow-lg">
             <span class="font-serif text-3xl font-semibold tracking-tight">GyanOrbit</span>
         </a>
 
-        <section class="rounded-3xl border border-white/10 bg-white p-7 shadow-2xl sm:p-9">
+        <section class="rounded-lg border border-white/10 bg-white p-7 shadow-2xl sm:p-9">
             <h1 class="font-serif text-3xl font-semibold text-navy">Reset password</h1>
             <p class="mt-1.5 text-sm text-ink/65">Enter your staff email address and we will send you a password reset link.</p>
 
@@ -34,7 +34,7 @@
                         <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
                     @enderror
                 </div>
-                <button class="mt-1 rounded-full bg-brand px-4 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-navy" type="submit">Send reset link</button>
+                <button class="admin-btn admin-btn-primary mt-1 h-11 w-full text-sm" type="submit">Send reset link</button>
             </form>
         </section>
 

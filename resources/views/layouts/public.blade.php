@@ -17,6 +17,10 @@
     $defaultTitle = ($seoSettings['default_seo_title'] ?? '') ?: ($seoSettings['site_name'] ?? 'GyanOrbit');
     $defaultDesc = ($seoSettings['default_seo_description'] ?? '') ?: 'Explore Knowledge. Discover More.';
     $defaultKeywords = trim((string) ($seoSettings['default_seo_keywords'] ?? ''));
+    $ogLocale = match (app()->getLocale()) {
+        'hi', 'hi-Latn' => 'hi_IN',
+        default => 'en_IN',
+    };
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -43,6 +47,7 @@
     @if ($gscMeta !== '')
         <meta name="google-site-verification" content="{{ $gscMeta }}">
     @endif
+    <meta property="og:locale" content="{{ $ogLocale }}">
     @hasSection('seo')
         @yield('seo')
     @else

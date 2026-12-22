@@ -24,7 +24,6 @@
         [
             'heading' => 'Content',
             'items' => [
-                ['route' => 'admin.articles.create', 'match' => 'admin.articles.create', 'label' => 'Write New Article', 'permission' => 'articles.create', 'icon' => 'plus-circle', 'highlight' => true],
                 ['route' => 'admin.articles.index', 'match' => ['admin.articles.index', 'admin.articles.edit', 'admin.articles.preview'], 'label' => 'All Articles', 'permission' => 'articles.view', 'icon' => 'file-text', 'badge' => $pendingReviewCount],
                 ['route' => 'admin.categories.index', 'match' => 'admin.categories.*', 'label' => 'Categories', 'permission' => 'categories.manage', 'icon' => 'folder'],
                 ['route' => 'admin.tags.index', 'match' => 'admin.tags.*', 'label' => 'Tags', 'permission' => 'tags.manage', 'icon' => 'tag'],
@@ -59,45 +58,57 @@
             ],
         ],
     ];
+    $primaryRole = $user->roles->first()?->name ?? 'Staff';
 @endphp
-<aside id="admin-sidebar" data-sidebar class="admin-sidebar fixed inset-y-0 left-0 z-40 hidden w-[16.5rem] overflow-y-auto bg-gradient-to-b from-navy-deep to-navy text-white shadow-2xl lg:block lg:shadow-none">
-    <div class="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-navy-deep/95 px-5 py-4 backdrop-blur">
-        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
-            <img src="{{ asset($sidebarIcon) }}" alt="GyanOrbit" class="h-9 w-9 shrink-0 rounded-xl bg-white object-contain p-0.5 shadow">
-            <span class="leading-none">
-                <span class="block font-serif text-xl font-semibold">GyanOrbit</span>
-                <span class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">Admin Studio</span>
+<aside id="admin-sidebar" data-sidebar class="admin-sidebar fixed inset-y-0 left-0 z-40 hidden w-[16.5rem] flex-col overflow-y-auto border-t-[3px] border-t-brand bg-[#0F1E38] text-white shadow-2xl lg:flex lg:shadow-none">
+    {{-- Brand Header --}}
+    <div class="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#0F1E38] px-4 py-4">
+        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
+            <img src="{{ asset($sidebarIcon) }}" alt="GyanOrbit" class="h-9 w-9 shrink-0 rounded-none bg-white object-contain p-0.5">
+            <span class="leading-tight">
+                <span class="block font-serif text-lg font-bold tracking-tight text-white">GyanOrbit</span>
+                <span class="block text-[10px] font-bold uppercase tracking-[0.18em] text-brand">Editorial Studio</span>
             </span>
         </a>
-        <button class="rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white lg:hidden" type="button" data-sidebar-close aria-label="Close sidebar">
+        <button class="rounded-none p-1.5 text-white/70 hover:bg-white/10 hover:text-white lg:hidden" type="button" data-sidebar-close aria-label="Close sidebar">
             <i data-lucide="x" class="h-4 w-4"></i>
         </button>
     </div>
 
-    <nav class="grid gap-4 px-3 py-4 pb-8 text-sm" aria-label="Admin">
+    {{-- Primary Quick Action CTA --}}
+    @if ($user->hasPermission('articles.create'))
+        <div class="border-b border-white/10 p-3">
+            <a href="{{ route('admin.articles.create') }}" class="flex w-full items-center justify-center gap-2 rounded-none bg-brand px-4 py-2.5 text-xs font-bold uppercase tracking-[0.08em] text-white transition hover:bg-[#CF630D]">
+                <i data-lucide="plus" class="h-4 w-4"></i>
+                <span>Write New Article</span>
+            </a>
+        </div>
+    @endif
+
+    {{-- Navigation Sections --}}
+    <nav class="flex-1 space-y-5 px-3 py-4 text-[13px]" aria-label="Admin">
         @foreach ($sections as $section)
             @php
                 $visible = collect($section['items'])->filter(fn ($i) => $user->hasPermission($i['permission']));
             @endphp
             @continue($visible->isEmpty())
             <div>
-                <p class="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-white/40">{{ $section['heading'] }}</p>
+                <p class="mb-2 border-b border-white/10 px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white/55">{{ $section['heading'] }}</p>
                 <div class="grid gap-0.5">
                     @foreach ($visible as $item)
                         @php
                             $patterns = is_array($item['match']) ? $item['match'] : [$item['match']];
                             $active = request()->routeIs(...$patterns);
-                            $highlight = ! empty($item['highlight']) && ! $active;
                             $badge = (int) ($item['badge'] ?? 0);
                         @endphp
-                        <a class="group relative flex items-center gap-2.5 rounded-xl px-3 py-2 transition {{ $active ? 'bg-white/15 font-semibold text-white' : ($highlight ? 'bg-brand/20 font-semibold text-white hover:bg-brand' : 'text-white/75 hover:bg-white/10 hover:text-white') }}" href="{{ route($item['route']) }}">
+                        <a class="group relative flex items-center gap-2.5 rounded-none px-3 py-2 transition {{ $active ? 'bg-[#1D355D] font-semibold text-white' : 'text-slate-300 hover:bg-white/[0.07] hover:text-white' }}" href="{{ route($item['route']) }}">
                             @if ($active)
-                                <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-brand"></span>
+                                <span class="absolute inset-y-0 left-0 w-[3px] bg-brand"></span>
                             @endif
-                            <i data-lucide="{{ $item['icon'] }}" class="h-4 w-4 shrink-0 {{ $active ? 'text-brand' : ($highlight ? 'text-brand group-hover:text-white' : 'text-white/50 group-hover:text-white') }}"></i>
+                            <i data-lucide="{{ $item['icon'] }}" class="h-4 w-4 shrink-0 transition {{ $active ? 'text-brand' : 'text-slate-400 group-hover:text-brand' }}"></i>
                             <span class="min-w-0 flex-1 truncate">{{ $item['label'] }}</span>
                             @if ($badge > 0)
-                                <span class="rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">{{ $badge }}</span>
+                                <span class="rounded-none bg-brand px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">{{ $badge }}</span>
                             @endif
                         </a>
                     @endforeach
@@ -105,4 +116,18 @@
             </div>
         @endforeach
     </nav>
+
+    {{-- Bottom Staff Profile Card --}}
+    <div class="mt-auto border-t border-white/10 bg-[#0B172B] p-3">
+        <div class="flex items-center gap-2.5">
+            @include('partials.avatar', ['user' => $user, 'class' => 'h-8 w-8 text-xs'])
+            <div class="min-w-0 flex-1">
+                <p class="truncate text-xs font-semibold text-white">{{ $user->name }}</p>
+                <p class="truncate text-[10px] font-medium uppercase tracking-wide text-brand">{{ $primaryRole }}</p>
+            </div>
+            <a href="{{ route('home') }}" target="_blank" title="View live site" aria-label="View live site" class="grid h-8 w-8 shrink-0 place-items-center border border-white/15 text-slate-300 transition hover:border-brand hover:bg-brand hover:text-white">
+                <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
+            </a>
+        </div>
+    </div>
 </aside>

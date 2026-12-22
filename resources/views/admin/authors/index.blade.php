@@ -10,7 +10,7 @@
 
     <section class="mt-6 grid gap-3">
         @foreach ($authors as $author)
-            <details class="rounded-2xl border border-navy/10 bg-white shadow-sm">
+            <details class="rounded-lg border border-slate-200 bg-white shadow-sm">
                 <summary class="flex cursor-pointer flex-wrap items-center justify-between gap-3 px-5 py-4">
                     <div class="flex items-center gap-3">
                         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-navy text-xs font-bold text-white">{{ strtoupper(substr($author->name, 0, 1)) }}</span>
@@ -30,7 +30,7 @@
                 </summary>
 
                 @can('update', $author)
-                    <form method="post" action="{{ route('admin.authors.update', $author) }}" class="grid gap-3 border-t border-navy/10 p-5 sm:grid-cols-2">
+                    <form method="post" action="{{ route('admin.authors.update', $author) }}" class="grid gap-3 border-t border-slate-200 p-5 sm:grid-cols-2">
                         @csrf
                         @method('PUT')
                         <div>

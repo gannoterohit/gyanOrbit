@@ -40,13 +40,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const activate = (code) => {
             tabButtons.forEach((btn) => {
                 const active = btn.getAttribute('data-lang-tab') === code;
-                const isAttachedTab = btn.classList.contains('rounded-t-xl');
+                const isAttachedTab = btn.classList.contains('rounded-t-xl') || btn.classList.contains('rounded-t-lg');
                 btn.setAttribute('aria-selected', active ? 'true' : 'false');
 
                 if (isAttachedTab) {
                     btn.classList.toggle('bg-white', active);
                     btn.classList.toggle('text-navy', active);
-                    btn.classList.toggle('border-navy/10', active);
+                    btn.classList.toggle('border-slate-200', active);
+                    btn.classList.toggle('border-navy/10', false);
                     btn.classList.toggle('shadow-[0_2px_0_#fff]', active);
                     btn.classList.toggle('border-transparent', !active);
                     btn.classList.toggle('text-ink/60', !active);
@@ -241,5 +242,68 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         });
+    });
+});
+
+// Unified SaaS Confirmation Modal (replaces browser confirm())
+document.addEventListener('DOMContentLoaded', () => {
+    const modal = document.querySelector('[data-confirm-modal]');
+    const msgEl = document.querySelector('[data-confirm-message]');
+    const okBtn = document.querySelector('[data-confirm-ok]');
+    const cancelBtns = document.querySelectorAll('[data-confirm-cancel]');
+
+    if (!modal || !msgEl || !okBtn) {
+        return;
+    }
+
+    let pendingForm = null;
+
+    const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
+        pendingForm = null;
+    };
+
+    const openModal = (form, message) => {
+        pendingForm = form;
+        msgEl.textContent = message || 'Are you sure you want to continue? This action cannot be undone easily.';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+        okBtn.focus();
+    };
+
+    document.querySelectorAll('form[onsubmit*="confirm("], form[data-confirm]').forEach((form) => {
+        const raw = form.getAttribute('data-confirm') || form.getAttribute('onsubmit') || '';
+        const match = raw.match(/confirm\(['"](.+?)['"]\)/);
+        const message = form.getAttribute('data-confirm') || (match ? match[1] : 'Are you sure you want to delete this item?');
+
+        form.removeAttribute('onsubmit');
+        form.addEventListener('submit', (e) => {
+            if (form.dataset.confirmed === 'true') {
+                return;
+            }
+            e.preventDefault();
+            openModal(form, message);
+        });
+    });
+
+    okBtn.addEventListener('click', () => {
+        if (!pendingForm) {
+            return;
+        }
+        const form = pendingForm;
+        form.dataset.confirmed = 'true';
+        closeModal();
+        form.submit();
+    });
+
+    cancelBtns.forEach((btn) => btn.addEventListener('click', closeModal));
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+            closeModal();
+        }
     });
 });

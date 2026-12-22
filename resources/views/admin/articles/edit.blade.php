@@ -27,7 +27,7 @@
                 <h1 class="mt-1 font-serif text-3xl font-semibold text-navy">Edit article</h1>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('admin.articles.preview', ['article' => $post, 'locale' => $locale]) }}" class="inline-flex items-center gap-1.5 rounded-full border border-navy/15 bg-white px-4 py-2 text-sm font-semibold text-navy transition hover:border-brand hover:text-brand">
+                <a href="{{ route('admin.articles.preview', ['article' => $post, 'locale' => $locale]) }}" class="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy transition hover:border-brand hover:text-brand">
                     <i data-lucide="eye" class="h-4 w-4"></i>
                     Preview
                 </a>
@@ -39,7 +39,7 @@
         </div>
 
         @if ($translation?->status === 'rejected' && $translation->rejection_reason)
-            <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+            <div class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
                 <p class="font-semibold">Rejection feedback:</p>
                 <p class="mt-1">{{ $translation->rejection_reason }}</p>
             </div>
@@ -47,15 +47,15 @@
 
         {{-- Step Progress Bar --}}
         <div class="mt-5 grid grid-cols-3 gap-2 sm:gap-3" role="navigation" aria-label="Edit steps">
-            <button type="button" data-step-btn="1" aria-current="step" class="flex items-center justify-center gap-2 rounded-xl border border-navy bg-navy px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition sm:text-sm">
+            <button type="button" data-step-btn="1" aria-current="step" class="flex items-center justify-center gap-2 rounded-lg border border-navy bg-navy px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition sm:text-sm">
                 <span data-step-badge class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand text-[11px] font-bold text-white">1</span>
                 <span>Content</span>
             </button>
-            <button type="button" data-step-btn="2" class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-ink/70 transition hover:border-navy/30 sm:text-sm">
+            <button type="button" data-step-btn="2" class="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-ink/70 transition hover:border-navy/30 sm:text-sm">
                 <span data-step-badge class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-700">2</span>
                 <span>SEO &amp; Cover</span>
             </button>
-            <button type="button" data-step-btn="3" class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-ink/70 transition hover:border-navy/30 sm:text-sm">
+            <button type="button" data-step-btn="3" class="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-ink/70 transition hover:border-navy/30 sm:text-sm">
                 <span data-step-badge class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-700">3</span>
                 <span>Publish &amp; Workflow</span>
             </button>
@@ -67,13 +67,13 @@
             <input type="hidden" name="locale" value="{{ $locale }}">
 
             {{-- STEP 1: Content & Language Tabs --}}
-            <div data-step-panel="1" class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-navy/10 bg-paper/70 px-3 pt-2.5 sm:px-5">
+            <div data-step-panel="1" class="mt-5 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-paper/70 px-3 pt-2.5 sm:px-5">
                     <div class="flex flex-wrap items-center gap-1" role="tablist" aria-label="Language versions">
                         @foreach ($locales as $code => $meta)
                             @php $tr = $post->translation($code); $isActive = $locale === $code; @endphp
                             <a href="{{ route('admin.articles.edit', ['article' => $post, 'locale' => $code]) }}"
-                               class="inline-flex items-center gap-1.5 rounded-t-xl border-x border-t px-3.5 py-2 text-xs font-semibold transition sm:text-sm {{ $isActive ? 'border-navy/10 bg-white text-navy shadow-[0_2px_0_#fff]' : 'border-transparent text-ink/60 hover:bg-white/60 hover:text-navy' }}">
+                               class="inline-flex items-center gap-1.5 rounded-t-xl border-x border-t px-3.5 py-2 text-xs font-semibold transition sm:text-sm {{ $isActive ? 'border-slate-200 bg-white text-navy shadow-[0_2px_0_#fff]' : 'border-transparent text-ink/60 hover:bg-white/60 hover:text-navy' }}">
                                 <span>{{ $meta['native'] }}</span>
                                 <span class="rounded-full px-2 py-0.5 text-[10px] {{ $tr ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
                                     {{ $tr ? ($statusLabels[$tr->status] ?? $tr->status) : 'Missing' }}
@@ -110,7 +110,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between border-t border-navy/10 bg-paper/50 px-5 py-3.5">
+                <div class="flex items-center justify-between border-t border-slate-200 bg-paper/50 px-5 py-3.5">
                     <span class="text-xs text-ink/50">Step 1 of 3</span>
                     <button type="button" data-step-next class="inline-flex items-center gap-1.5 rounded-full bg-navy px-5 py-2 text-sm font-semibold text-white transition hover:bg-brand">
                         Next: SEO &amp; Cover
@@ -120,10 +120,10 @@
             </div>
 
             {{-- STEP 2: SEO & Cover Image --}}
-            <div data-step-panel="2" class="mt-5 hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div data-step-panel="2" class="mt-5 hidden overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
                 <div class="grid gap-5 p-5 sm:p-6">
-                    <div class="grid gap-5 rounded-xl border border-slate-200 bg-paper/70 p-4 lg:grid-cols-[14rem_1fr_1fr] lg:items-center">
-                        <div class="aspect-video overflow-hidden rounded-xl border border-slate-200 bg-white">
+                    <div class="grid gap-5 rounded-lg border border-slate-200 bg-paper/70 p-4 lg:grid-cols-[14rem_1fr_1fr] lg:items-center">
+                        <div class="aspect-video overflow-hidden rounded-lg border border-slate-200 bg-white">
                             @if ($post->featuredMedia)
                                 <img class="h-full w-full object-cover" src="{{ $post->featuredMedia->url() }}" alt="{{ $translation?->featured_image_alt ?: $translation?->title }}">
                             @else
@@ -176,8 +176,8 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between border-t border-navy/10 bg-paper/50 px-5 py-3.5">
-                    <button type="button" data-step-prev class="inline-flex items-center gap-1.5 rounded-full border border-navy/15 bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-paper">
+                <div class="flex items-center justify-between border-t border-slate-200 bg-paper/50 px-5 py-3.5">
+                    <button type="button" data-step-prev class="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-paper">
                         <i data-lucide="arrow-left" class="h-4 w-4"></i>
                         Back
                     </button>
@@ -190,7 +190,7 @@
             </div>
 
             {{-- STEP 3: Category, Tags, Settings --}}
-            <div data-step-panel="3" class="mt-5 hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div data-step-panel="3" class="mt-5 hidden overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
                 <div class="grid gap-5 p-5 sm:p-6">
                     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         <div>
@@ -222,7 +222,7 @@
                     </div>
 
                     @if ($tags->isNotEmpty())
-                        <div class="border-t border-navy/10 pt-4">
+                        <div class="border-t border-slate-200 pt-4">
                             <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-navy/70">Tags</p>
                             <div class="flex flex-wrap gap-2 text-xs">
                                 @foreach ($tags as $tag)
@@ -236,8 +236,8 @@
                     @endif
                 </div>
 
-                <div class="flex items-center justify-between border-t border-navy/10 bg-paper/50 px-5 py-3.5">
-                    <button type="button" data-step-prev class="inline-flex items-center gap-1.5 rounded-full border border-navy/15 bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-paper">
+                <div class="flex items-center justify-between border-t border-slate-200 bg-paper/50 px-5 py-3.5">
+                    <button type="button" data-step-prev class="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-paper">
                         <i data-lucide="arrow-left" class="h-4 w-4"></i>
                         Back
                     </button>
@@ -252,8 +252,8 @@
         {{-- Compact Workflow & Revisions Bar (Only visible on Step 3) --}}
         @if ($translation)
             <div data-step-panel="3" class="mt-5 hidden grid gap-4 lg:grid-cols-2">
-                <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-navy/10 pb-3">
+                <section class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                         <h2 class="text-sm font-bold uppercase tracking-wide text-navy">Editorial workflow</h2>
                         <span class="rounded-full bg-paper px-3 py-0.5 text-xs font-semibold text-navy">Status: {{ $statusLabels[$translation->status] ?? $translation->status }}</span>
                     </div>
@@ -277,7 +277,7 @@
                     </div>
 
                     @can('publish', $post)
-                        <form method="post" action="{{ route('admin.articles.schedule', [$post, $translation]) }}" class="mt-4 flex flex-wrap items-end gap-2 border-t border-navy/10 pt-3">
+                        <form method="post" action="{{ route('admin.articles.schedule', [$post, $translation]) }}" class="mt-4 flex flex-wrap items-end gap-2 border-t border-slate-200 pt-3">
                             @csrf
                             <div class="min-w-[13rem] flex-1">
                                 <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-ink/60" for="schedule_at">Schedule publish</label>
@@ -288,7 +288,7 @@
                     @endcan
 
                     @can('review', $post)
-                        <form method="post" action="{{ route('admin.articles.reject', [$post, $translation]) }}" class="mt-3 flex flex-wrap items-end gap-2 border-t border-navy/10 pt-3">
+                        <form method="post" action="{{ route('admin.articles.reject', [$post, $translation]) }}" class="mt-3 flex flex-wrap items-end gap-2 border-t border-slate-200 pt-3">
                             @csrf
                             <div class="min-w-[13rem] flex-1">
                                 <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-ink/60" for="rejection_reason">Reject with feedback</label>
@@ -299,12 +299,12 @@
                     @endcan
                 </section>
 
-                <details class="rounded-2xl border border-slate-200 bg-white shadow-sm" open>
+                <details class="rounded-lg border border-slate-200 bg-white shadow-sm" open>
                     <summary class="flex cursor-pointer items-center justify-between px-5 py-4 text-sm font-bold uppercase tracking-wide text-navy">
                         <span>Revision history ({{ $translation->revisions->count() }})</span>
                         <i data-lucide="chevron-down" class="h-4 w-4 text-ink/45"></i>
                     </summary>
-                    <div class="border-t border-navy/10 p-4">
+                    <div class="border-t border-slate-200 p-4">
                         @if ($translation->revisions->isEmpty())
                             <p class="text-xs text-ink/60">No revisions saved yet.</p>
                         @else

@@ -8,10 +8,10 @@
             <h1 class="font-serif text-4xl text-navy">Add role</h1>
             <p class="mt-1 text-sm text-ink/70">Create a custom role and choose the permissions it grants.</p>
         </div>
-        <a href="{{ route('admin.roles.index') }}" class="rounded-full border border-navy/15 bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-navy/5">Back to roles</a>
+        <a href="{{ route('admin.roles.index') }}" class="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-navy/5">Back to roles</a>
     </div>
 
-    <form method="post" action="{{ route('admin.roles.store') }}" class="mt-5 w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <form method="post" action="{{ route('admin.roles.store') }}" class="mt-5 w-full rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
         @csrf
         <div class="grid gap-5">
             <div class="grid gap-5 sm:grid-cols-2">
@@ -43,7 +43,7 @@
                 <legend class="mb-2 text-sm font-semibold">Permissions</legend>
                 <div class="grid gap-4">
                     @foreach ($permissionGroups as $group => $items)
-                        <div class="rounded-xl border border-navy/10 bg-paper p-4">
+                        <div class="rounded-lg border border-slate-200 bg-paper p-4">
                             <p class="mb-2 text-xs font-bold uppercase tracking-wide text-navy/70">{{ str_replace('-', ' ', $group) }}</p>
                             <div class="grid gap-2 sm:grid-cols-2">
                                 @foreach ($items as $permission)
@@ -66,7 +66,7 @@
 
             <div class="flex flex-wrap items-center gap-3 pt-2">
                 <button class="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy" type="submit">Create role</button>
-                <a href="{{ route('admin.roles.index') }}" class="rounded-full border border-navy/15 px-5 py-2.5 text-sm font-semibold text-navy hover:bg-navy/5">Cancel</a>
+                <a href="{{ route('admin.roles.index') }}" class="rounded-full border border-slate-300 px-5 py-2.5 text-sm font-semibold text-navy hover:bg-navy/5">Cancel</a>
             </div>
         </div>
     </form>
