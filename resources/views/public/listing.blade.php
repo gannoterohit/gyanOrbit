@@ -30,7 +30,9 @@
     <meta property="og:title" content="{{ $listingTitle }}">
     <meta property="og:description" content="{{ $listingDesc }}">
     <meta property="og:url" content="{{ $listingUrl }}">
+    <meta property="og:image" content="{{ asset(\App\Models\Setting::value('site_logo_icon', 'images/brand/gyanorbit-icon-512.png') ?: 'images/brand/gyanorbit-icon-512.png') }}">
     <meta name="twitter:card" content="summary">
+    <meta name="twitter:image" content="{{ asset(\App\Models\Setting::value('site_logo_icon', 'images/brand/gyanorbit-icon-512.png') ?: 'images/brand/gyanorbit-icon-512.png') }}">
     <meta name="twitter:title" content="{{ $listingTitle }}">
     <meta name="twitter:description" content="{{ $listingDesc }}">
     <script type="application/ld+json">{!! json_encode($collectionSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>

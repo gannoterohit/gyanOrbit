@@ -1,7 +1,7 @@
 @php
     $seoSettings = \Illuminate\Support\Facades\Schema::hasTable('settings')
         ? \App\Models\Setting::query()->whereIn('key', [
-            'site_name', 'site_favicon', 'site_apple_icon', 'default_seo_title', 'default_seo_description', 'default_seo_keywords',
+            'site_name', 'site_logo_icon', 'site_favicon', 'site_apple_icon', 'default_seo_title', 'default_seo_description', 'default_seo_keywords',
             'google_analytics_id', 'google_search_console_meta', 'adsense_publisher_id',
         ])->pluck('value', 'key')
         : collect();
@@ -17,6 +17,7 @@
     $defaultTitle = ($seoSettings['default_seo_title'] ?? '') ?: ($seoSettings['site_name'] ?? 'GyanOrbit');
     $defaultDesc = ($seoSettings['default_seo_description'] ?? '') ?: 'Explore Knowledge. Discover More.';
     $defaultKeywords = trim((string) ($seoSettings['default_seo_keywords'] ?? ''));
+    $defaultOgImage = asset(($seoSettings['site_logo_icon'] ?? '') ?: 'images/brand/gyanorbit-icon-512.png');
     $ogLocale = match (app()->getLocale()) {
         'hi', 'hi-Latn' => 'hi_IN',
         default => 'en_IN',
@@ -57,7 +58,9 @@
         <meta property="og:title" content="@yield('title', $defaultTitle)">
         <meta property="og:description" content="@yield('description', $defaultDesc)">
         <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:image" content="{{ $defaultOgImage }}">
         <meta name="twitter:card" content="summary">
+        <meta name="twitter:image" content="{{ $defaultOgImage }}">
     @endif
     @if ($gaId !== '' && preg_match('/^G-[A-Z0-9]+$/i', $gaId))
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>

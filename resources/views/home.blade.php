@@ -4,13 +4,18 @@
 @section('description', $description ?? '')
 
 @section('seo')
+    @php
+        $homeOgImage = asset(\App\Models\Setting::value('site_logo_icon', 'images/brand/gyanorbit-icon-512.png') ?: 'images/brand/gyanorbit-icon-512.png');
+    @endphp
     <link rel="canonical" href="{{ url('/') }}">
     <meta property="og:site_name" content="{{ $siteName ?? 'GyanOrbit' }}">
     <meta property="og:type" content="website">
     <meta property="og:title" content="{{ $siteName ?? 'GyanOrbit' }} — {{ $tagline ?? '' }}">
     <meta property="og:description" content="{{ $description ?? '' }}">
     <meta property="og:url" content="{{ url('/') }}">
+    <meta property="og:image" content="{{ $homeOgImage }}">
     <meta name="twitter:card" content="summary">
+    <meta name="twitter:image" content="{{ $homeOgImage }}">
     <script type="application/ld+json">{!! json_encode([
         '@context' => 'https://schema.org',
         '@type' => 'Organization',

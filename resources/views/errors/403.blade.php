@@ -1,6 +1,11 @@
 @extends('layouts.public')
 
 @section('title', 'Access Denied — GyanOrbit')
+@section('robots', 'noindex, nofollow')
+@section('seo')
+    <meta property="og:site_name" content="GyanOrbit">
+    <meta property="og:title" content="Access Denied — GyanOrbit">
+@endsection
 
 @section('content')
     <section class="mx-auto max-w-2xl px-4 py-20 text-center">
