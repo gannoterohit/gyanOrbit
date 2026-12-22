@@ -138,6 +138,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('roles', [RoleController::class, 'store'])->name('roles.store');
             Route::get('roles/{role}/edit', [RoleController::class, 'edit'])->name('roles.edit');
             Route::put('roles/{role}', [RoleController::class, 'update'])->name('roles.update');
+            Route::post('roles/{role}/toggle', [RoleController::class, 'toggle'])->name('roles.toggle');
             Route::delete('roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
             Route::post('permissions', [PermissionController::class, 'store'])->name('permissions.store');
             Route::delete('permissions/{permission}', [PermissionController::class, 'destroy'])->name('permissions.destroy');

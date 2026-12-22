@@ -29,6 +29,7 @@ trait HasRoles
         $this->loadMissing('roles.permissions');
 
         return $this->roles
+            ->filter(fn (Role $role) => $role->is_active !== false)
             ->flatMap(fn (Role $role) => $role->permissions)
             ->contains(fn (Permission $permission) => $permission->slug === $slug);
     }

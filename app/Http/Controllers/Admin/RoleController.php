@@ -74,6 +74,25 @@ class RoleController extends Controller
             ->with('status', 'Role deleted.');
     }
 
+    public function toggle(Role $role, \App\Services\ActivityLogger $logger): RedirectResponse
+    {
+        $this->authorize('update', $role);
+
+        if ($role->slug === 'super-admin') {
+            return back()->withErrors(['role' => 'Super Admin role cannot be deactivated.']);
+        }
+
+        $role->update(['is_active' => ! $role->is_active]);
+        $logger->log(
+            'role.toggled',
+            ($role->is_active ? 'Activated' : 'Deactivated')." role {$role->name}.",
+            $role,
+            ['slug' => $role->slug, 'is_active' => $role->is_active],
+        );
+
+        return back()->with('status', 'Role '.($role->is_active ? 'activated' : 'deactivated').'.');
+    }
+
     /**
      * @return \Illuminate\Support\Collection<string, \Illuminate\Support\Collection<int, Permission>>
      */

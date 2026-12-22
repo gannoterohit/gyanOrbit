@@ -39,30 +39,7 @@
                 @enderror
             </div>
 
-            <fieldset>
-                <legend class="mb-2 text-sm font-semibold">Permissions</legend>
-                <div class="grid gap-4">
-                    @foreach ($permissionGroups as $group => $items)
-                        <div class="rounded-lg border border-slate-200 bg-paper p-4">
-                            <p class="mb-2 text-xs font-bold uppercase tracking-wide text-navy/70">{{ str_replace('-', ' ', $group) }}</p>
-                            <div class="grid gap-2 sm:grid-cols-2">
-                                @foreach ($items as $permission)
-                                    <label class="flex items-start gap-2 text-sm">
-                                        <input class="mt-0.5" type="checkbox" name="permissions[]" value="{{ $permission->id }}" @checked(in_array($permission->id, old('permissions', [])))>
-                                        <span>
-                                            <span class="block font-medium text-ink">{{ $permission->name }}</span>
-                                            <span class="block font-mono text-[11px] text-ink/55">{{ $permission->slug }}</span>
-                                        </span>
-                                    </label>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-                @error('permissions')
-                    <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
-                @enderror
-            </fieldset>
+            @include('partials.admin.permission-matrix', ['assignedPermissionIds' => old('permissions', [])])
 
             <div class="flex flex-wrap items-center gap-3 pt-2">
                 <button class="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy" type="submit">Create role</button>
