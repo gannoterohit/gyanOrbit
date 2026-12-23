@@ -51,12 +51,12 @@
 
     {{-- BAND 1: Pure White Editorial Hero Spotlight --}}
     <section class="bg-white">
-        <div class="go-container py-8 sm:py-12 lg:py-14">
+        <div class="go-container py-6 sm:py-8 lg:py-10">
             {{-- Minimal Masthead Tagline & Topic Bar --}}
-            <div class="mb-7 flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-end">
+            <div class="mb-5 flex flex-col justify-between gap-4 border-b border-slate-200 pb-4 lg:flex-row lg:items-end">
                 <div class="min-w-0">
                     <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B85100]">{{ __('site.knowledge_platform') }}</p>
-                    <h1 class="fluid-h1 mt-2 font-serif font-bold tracking-tight text-navy">
+                    <h1 class="mt-1.5 font-serif text-3xl font-bold leading-tight tracking-tight text-navy sm:text-4xl lg:whitespace-nowrap lg:text-[2.35rem] xl:text-[2.75rem]">
                         {{ $tagline }}
                     </h1>
                 </div>
@@ -308,7 +308,7 @@
                                 </a>
                             </div>
 
-                            <div class="grid gap-8 lg:grid-cols-12 lg:items-start">
+                            <div class="grid gap-8 lg:grid-cols-12 lg:items-stretch">
                                 @php
                                     $slTr = $spotLead['translation'];
                                     $slPost = $spotLead['post'];
@@ -345,7 +345,7 @@
                                     </div>
                                 </article>
 
-                                <div class="min-w-0 lg:col-span-5 {{ $sIdx % 2 === 1 ? 'lg:order-1' : '' }}">
+                                <div class="flex min-w-0 flex-col justify-between lg:col-span-5 {{ $sIdx % 2 === 1 ? 'lg:order-1' : '' }}">
                                     <div class="divide-y divide-slate-200 border-t border-slate-200 lg:border-t-0">
                                         @foreach ($spotRest as $srItem)
                                             @php
@@ -368,13 +368,11 @@
                                                 </a>
                                             </article>
                                         @endforeach
-                                        <div class="pt-5">
-                                            <div class="rounded-none border border-slate-200 bg-[#F5F6F8] p-4">
-                                                <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-navy">About {{ $spotCat->displayName($currentLocale) }}</p>
-                                                <p class="mt-1 text-xs leading-relaxed text-slate-600">{{ $spotCat->translation($currentLocale)?->description ?: 'Curated, easy-to-follow articles and practical guides in this section.' }}</p>
-                                                <a href="{{ route('category.show', $spotCat->slug) }}" class="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:text-navy">Browse all guides &rarr;</a>
-                                            </div>
-                                        </div>
+                                    </div>
+                                    <div class="mt-5 rounded-none border border-slate-200 border-l-4 border-l-brand bg-[#F5F6F8] p-5">
+                                        <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-navy">About {{ $spotCat->displayName($currentLocale) }}</p>
+                                        <p class="mt-1.5 text-xs leading-relaxed text-slate-600">{{ $spotCat->translation($currentLocale)?->description ?: 'Curated, easy-to-follow articles and practical guides in this section.' }}</p>
+                                        <a href="{{ route('category.show', $spotCat->slug) }}" class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#B85100] hover:text-navy">Browse all {{ $spotCat->posts_count }} guides &rarr;</a>
                                     </div>
                                 </div>
                             </div>
