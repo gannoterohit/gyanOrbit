@@ -114,6 +114,11 @@
                         enable: true,
                     },
                 });
+                if (!OneSignal.User.PushSubscription.optedIn) {
+                    setTimeout(function() {
+                        OneSignal.Slidedown.promptPush();
+                    }, 2500);
+                }
             });
         </script>
     @endif
