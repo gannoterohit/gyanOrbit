@@ -19,6 +19,7 @@
             'heading' => 'Overview',
             'items' => [
                 ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'label' => 'Dashboard', 'permission' => 'dashboard.view', 'icon' => 'layout-dashboard'],
+                ['route' => 'admin.analytics.index', 'match' => 'admin.analytics.*', 'label' => 'Analytics', 'permission' => 'dashboard.view', 'icon' => 'bar-chart-3'],
             ],
         ],
         [

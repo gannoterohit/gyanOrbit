@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AdSlotController;
+use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Auth\PasswordResetController;
@@ -84,6 +85,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])
             ->middleware('permission:dashboard.view')
             ->name('dashboard');
+        Route::get('analytics', [AnalyticsController::class, 'index'])
+            ->middleware('permission:dashboard.view')
+            ->name('analytics.index');
 
         Route::middleware('permission:pages.manage')->group(function () {
             Route::get('pages', [AdminPageController::class, 'index'])->name('pages.index');
