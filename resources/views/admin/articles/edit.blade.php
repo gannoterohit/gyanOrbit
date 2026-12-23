@@ -174,6 +174,14 @@
                         <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="seo_description">SEO meta description ({{ $locale }})</label>
                         <textarea class="field" id="seo_description" name="seo_description" rows="2">{{ old('seo_description', $translation?->seo_description) }}</textarea>
                     </div>
+
+                    {{-- Live Google Search Snippet Preview --}}
+                    <div class="border border-slate-200 bg-white p-4">
+                        <p class="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Live Google Search Preview</p>
+                        <p data-seo-preview-url class="truncate text-xs text-emerald-800">{{ url('/'.strtolower($locale).'/'.($translation?->slug ?: 'your-article-slug')) }}</p>
+                        <p data-seo-preview-title class="mt-0.5 truncate text-lg font-medium text-[#1a0dab]">{{ $translation?->seo_title ?: $translation?->title ?: 'Article Title — GyanOrbit' }}</p>
+                        <p data-seo-preview-desc class="mt-0.5 line-clamp-2 text-xs leading-relaxed text-slate-600">{{ $translation?->seo_description ?: $translation?->excerpt ?: 'Write a clear SEO meta description to preview how your article appears in Google Search results.' }}</p>
+                    </div>
                 </div>
 
                 <div class="flex items-center justify-between border-t border-slate-200 bg-paper/50 px-5 py-3.5">

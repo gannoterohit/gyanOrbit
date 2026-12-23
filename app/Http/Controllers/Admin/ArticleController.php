@@ -339,6 +339,47 @@ class ArticleController extends Controller
             ->with('status', 'Article moved to trash.');
     }
 
+    public function bulk(Request $request, PostManager $posts, \App\Services\ActivityLogger $logger): RedirectResponse
+    {
+        $validated = $request->validate([
+            'action' => ['required', Rule::in(['publish', 'draft', 'trash'])],
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:posts,id'],
+        ]);
+
+        $action = $validated['action'];
+        $user = $request->user();
+        $selected = Post::query()->whereIn('id', $validated['ids'])->with('translations')->get();
+        $count = 0;
+
+        foreach ($selected as $post) {
+            if ($action === 'trash') {
+                if (! $user->can('delete', $post)) {
+                    continue;
+                }
+                $posts->delete($user, $post);
+                $count++;
+            } elseif ($action === 'publish') {
+                if (! $user->can('publish', $post)) {
+                    continue;
+                }
+                $post->translations()->update(['status' => 'published', 'published_at' => now(), 'scheduled_at' => null]);
+                $count++;
+            } elseif ($action === 'draft') {
+                if (! $user->can('publish', $post)) {
+                    continue;
+                }
+                $post->translations()->where('status', 'published')->update(['status' => 'draft']);
+                $count++;
+            }
+        }
+
+        \Illuminate\Support\Facades\Cache::forget(\App\Http\Controllers\SeoController::SITEMAP_CACHE_KEY);
+        $logger->log('articles.bulk', "Bulk action '{$action}' applied to {$count} article(s).", null, ['action' => $action, 'count' => $count], $user);
+
+        return back()->with('status', "Bulk action '{$action}' applied to {$count} article(s).");
+    }
+
     public function restore(Request $request, int $article, PostManager $posts): RedirectResponse
     {
         $post = Post::onlyTrashed()->findOrFail($article);

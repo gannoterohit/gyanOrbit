@@ -22,13 +22,19 @@
         </nav>
 
         <div class="flex items-center gap-2.5">
-            <form class="hidden xl:block" action="{{ route('search') }}" method="get" role="search">
+            <form class="relative hidden xl:block" action="{{ route('search') }}" method="get" role="search" data-live-search data-suggest-url="{{ route('search.suggest') }}">
                 <label class="sr-only" for="site-search">{{ __('site.search_button') }}</label>
                 <div class="relative">
                     <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
-                    <input id="site-search" class="w-56 rounded-none border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-4 text-sm text-navy placeholder:text-slate-400 focus:border-brand focus:bg-white focus:outline-none" type="search" name="q" placeholder="{{ __('site.search_placeholder') }}..." value="{{ request('q') }}">
+                    <input id="site-search" autocomplete="off" class="w-56 rounded-none border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-4 text-sm text-navy placeholder:text-slate-400 focus:border-brand focus:bg-white focus:outline-none" type="search" name="q" placeholder="{{ __('site.search_placeholder') }}..." value="{{ request('q') }}">
                 </div>
+                <div data-live-search-results class="absolute left-0 right-0 top-full z-50 mt-1 hidden border border-slate-200 bg-white shadow-xl"></div>
             </form>
+
+            <button type="button" data-saved-open aria-label="Saved articles" title="Saved articles" class="touch-target relative inline-flex h-10 items-center justify-center gap-1 border border-slate-200 bg-white px-2.5 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand sm:h-9">
+                <i data-lucide="bookmark" class="h-4 w-4"></i>
+                <span data-saved-count class="hidden bg-brand px-1 text-[10px] font-bold text-white">0</span>
+            </button>
 
             <div class="relative" data-lang-menu>
                 <button type="button" data-lang-menu-toggle aria-expanded="false" aria-haspopup="menu" aria-label="Change language"

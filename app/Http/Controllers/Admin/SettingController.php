@@ -216,4 +216,40 @@ class SettingController extends Controller
                 ->with('active_tab', 'mail');
         }
     }
+
+    public function downloadBackup(Request $request): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        abort_unless($request->user()->hasRole('super-admin'), 403);
+
+        $fileName = 'gyanorbit-backup-'.now()->format('Y-m-d-His').'.sql';
+
+        return response()->streamDownload(function (): void {
+            $pdo = \Illuminate\Support\Facades\DB::connection()->getPdo();
+            $tables = \Illuminate\Support\Facades\DB::select('SHOW TABLES');
+            $dbName = \Illuminate\Support\Facades\DB::connection()->getDatabaseName();
+            $key = 'Tables_in_'.$dbName;
+
+            echo "-- GyanOrbit SQL Backup (".now()->toDateTimeString().")\n\nSET FOREIGN_KEY_CHECKS=0;\n\n";
+
+            foreach ($tables as $row) {
+                $table = $row->$key ?? array_values((array) $row)[0];
+                $create = \Illuminate\Support\Facades\DB::select("SHOW CREATE TABLE `{$table}`");
+                $createSql = ((array) $create[0])['Create Table'] ?? '';
+                echo "DROP TABLE IF EXISTS `{$table}`;\n{$createSql};\n\n";
+
+                foreach (\Illuminate\Support\Facades\DB::table($table)->cursor() as $record) {
+                    $values = array_map(function ($val) use ($pdo) {
+                        return $val === null ? 'NULL' : $pdo->quote((string) $val);
+                    }, (array) $record);
+                    $cols = implode('`, `', array_keys((array) $record));
+                    echo "INSERT INTO `{$table}` (`{$cols}`) VALUES (".implode(', ', $values).");\n";
+                }
+                echo "\n";
+            }
+
+            echo "SET FOREIGN_KEY_CHECKS=1;\n";
+        }, $fileName, [
+            'Content-Type' => 'application/sql; charset=UTF-8',
+        ]);
+    }
 }

@@ -80,6 +80,24 @@ class SeoController extends Controller
         ]);
     }
 
+    public function feed(): Response
+    {
+        $posts = Post::query()
+            ->whereHas('translations', fn ($q) => $q->where('status', 'published')->where('no_index', false))
+            ->with(['category.translations', 'translations' => fn ($q) => $q->where('status', 'published')->where('no_index', false)])
+            ->latest('id')
+            ->limit(25)
+            ->get();
+
+        $xml = view('seo.feed', [
+            'siteName' => \App\Models\Setting::value('site_name', 'GyanOrbit'),
+            'description' => \App\Models\Setting::value('site_description', 'Explore Knowledge. Discover More.'),
+            'posts' => $posts,
+        ])->render();
+
+        return response($xml, 200, ['Content-Type' => 'application/rss+xml; charset=UTF-8']);
+    }
+
     public function robots(): Response
     {
         $lines = [

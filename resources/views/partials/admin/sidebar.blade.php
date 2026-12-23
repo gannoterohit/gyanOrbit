@@ -44,6 +44,7 @@
             'heading' => 'SEO & Monetization',
             'items' => [
                 ['route' => 'admin.ads.index', 'match' => 'admin.ads.*', 'label' => 'Ad Slots (AdSense)', 'permission' => 'ads.manage', 'icon' => 'megaphone'],
+                ['route' => 'admin.seo.health', 'match' => 'admin.seo.*', 'label' => 'SEO Health', 'permission' => 'seo.manage', 'icon' => 'activity'],
                 ['route' => 'admin.redirects.index', 'match' => 'admin.redirects.*', 'label' => 'SEO Redirects', 'permission' => 'seo.manage', 'icon' => 'corner-up-right'],
             ],
         ],

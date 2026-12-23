@@ -137,4 +137,35 @@ class EngagementController extends Controller
 
         return back()->with('comment_status', 'Thank you! Your comment is awaiting moderation.');
     }
+
+    public function feedback(Request $request, Post $post): \Illuminate\Http\JsonResponse
+    {
+        $validated = $request->validate([
+            'vote' => ['required', 'in:yes,no'],
+        ]);
+
+        $key = "article_feedback.{$post->id}";
+        if ($request->session()->has($key)) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'You already shared feedback for this article.',
+                'yes' => (int) $post->helpful_yes,
+                'no' => (int) $post->helpful_no,
+            ]);
+        }
+
+        $column = $validated['vote'] === 'yes' ? 'helpful_yes' : 'helpful_no';
+        $post->timestamps = false;
+        $post->increment($column);
+        $post->timestamps = true;
+        $request->session()->put($key, $validated['vote']);
+        $post->refresh();
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'Thanks for your feedback!',
+            'yes' => (int) $post->helpful_yes,
+            'no' => (int) $post->helpful_no,
+        ]);
+    }
 }

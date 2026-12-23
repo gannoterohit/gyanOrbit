@@ -46,6 +46,7 @@
         <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/brand/favicon-16x16.png') }}?v={{ $faviconVer }}">
     @endif
     <link rel="apple-touch-icon" sizes="180x180" href="{{ $siteAppleIcon }}">
+    <link rel="alternate" type="application/rss+xml" title="{{ $seoSettings['site_name'] ?? 'GyanOrbit' }} RSS Feed" href="{{ route('seo.feed') }}">
     <meta name="description" content="@yield('description', $defaultDesc)">
     @if (trim($__env->yieldContent('keywords')) !== '')
         <meta name="keywords" content="@yield('keywords')">
@@ -100,6 +101,7 @@
         @yield('content')
     </main>
     @include('partials.public.footer')
+    @include('partials.public.saved-drawer')
     @include('partials.public.cookie-consent')
     @include('partials.public.mobile-bottom-nav')
     <script src="{{ asset('js/app.js') }}" defer></script>

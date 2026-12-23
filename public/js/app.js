@@ -285,4 +285,209 @@ document.addEventListener('DOMContentLoaded', () => {
             closePrefs();
         }
     });
+
+    // Live Instant Search Dropdown
+    const liveSearchForm = document.querySelector('[data-live-search]');
+    if (liveSearchForm) {
+        const input = liveSearchForm.querySelector('input[name="q"]');
+        const box = liveSearchForm.querySelector('[data-live-search-results]');
+        const suggestUrl = liveSearchForm.getAttribute('data-suggest-url');
+        let timer = null;
+
+        input?.addEventListener('input', () => {
+            const q = input.value.trim();
+            clearTimeout(timer);
+            if (q.length < 2) {
+                box?.classList.add('hidden');
+                return;
+            }
+            timer = setTimeout(async () => {
+                try {
+                    const res = await fetch(`${suggestUrl}?q=${encodeURIComponent(q)}`, { headers: { Accept: 'application/json' } });
+                    const data = await res.json();
+                    const items = data.items || [];
+                    if (!box) return;
+                    if (!items.length) {
+                        box.innerHTML = '<p class="px-4 py-3 text-xs text-slate-500">No matching articles.</p>';
+                    } else {
+                        box.innerHTML = items.map((item) => `
+                            <a href="${item.url}" class="flex items-center gap-3 border-b border-slate-100 px-3 py-2.5 text-left transition last:border-0 hover:bg-paper">
+                                ${item.image ? `<img src="${item.image}" alt="" class="h-10 w-14 shrink-0 object-cover">` : ''}
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate text-xs font-semibold text-navy">${item.title.replace(/</g, '&lt;')}</span>
+                                    ${item.category ? `<span class="block text-[10px] font-bold uppercase text-[#B85100]">${item.category.replace(/</g, '&lt;')}</span>` : ''}
+                                </span>
+                            </a>
+                        `).join('');
+                    }
+                    box.classList.remove('hidden');
+                } catch (e) {}
+            }, 220);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!liveSearchForm.contains(e.target)) {
+                box?.classList.add('hidden');
+            }
+        });
+    }
+
+    // Bookmarks / Save for Later (localStorage)
+    const bmKey = 'gyanorbit_saved_articles';
+    const readBookmarks = () => {
+        try { return JSON.parse(localStorage.getItem(bmKey) || '[]') || []; } catch (e) { return []; }
+    };
+    const saveBookmarks = (list) => {
+        try { localStorage.setItem(bmKey, JSON.stringify(list)); } catch (e) {}
+    };
+    const updateSavedUI = () => {
+        const list = readBookmarks();
+        const badge = document.querySelector('[data-saved-count]');
+        if (badge) {
+            badge.textContent = String(list.length);
+            badge.classList.toggle('hidden', list.length === 0);
+        }
+        const listEl = document.querySelector('[data-saved-list]');
+        if (listEl) {
+            if (!list.length) {
+                listEl.innerHTML = '<p class="py-10 text-center text-xs text-slate-500">No saved articles yet. Click <strong>Save</strong> on any article to read later.</p>';
+            } else {
+                listEl.innerHTML = list.map((b, i) => `
+                    <div class="flex items-start justify-between gap-2 py-3">
+                        <a href="${b.url}" class="min-w-0 flex-1 hover:text-brand">
+                            <span class="block text-sm font-semibold leading-snug text-navy">${(b.title || '').replace(/</g, '&lt;')}</span>
+                            ${b.cat ? `<span class="mt-0.5 block text-[10px] font-bold uppercase text-[#B85100]">${b.cat.replace(/</g, '&lt;')}</span>` : ''}
+                        </a>
+                        <button type="button" data-bm-remove="${i}" class="shrink-0 border border-slate-200 px-2 py-1 text-[10px] font-bold text-slate-500 hover:border-red-400 hover:text-red-700">×</button>
+                    </div>
+                `).join('');
+                listEl.querySelectorAll('[data-bm-remove]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const next = readBookmarks();
+                        next.splice(Number(btn.getAttribute('data-bm-remove')), 1);
+                        saveBookmarks(next);
+                        updateSavedUI();
+                    });
+                });
+            }
+        }
+        const bmBtn = document.querySelector('[data-bookmark-btn]');
+        if (bmBtn) {
+            const url = bmBtn.getAttribute('data-bm-url');
+            const isSaved = list.some((x) => x.url === url);
+            const label = bmBtn.querySelector('[data-bm-label]');
+            if (label) label.textContent = isSaved ? 'Saved' : 'Save';
+            bmBtn.classList.toggle('bg-brand', isSaved);
+            bmBtn.classList.toggle('text-white', isSaved);
+            bmBtn.classList.toggle('border-brand', isSaved);
+        }
+    };
+    updateSavedUI();
+
+    const bmBtn = document.querySelector('[data-bookmark-btn]');
+    bmBtn?.addEventListener('click', () => {
+        const url = bmBtn.getAttribute('data-bm-url');
+        const list = readBookmarks();
+        const idx = list.findIndex((x) => x.url === url);
+        if (idx >= 0) {
+            list.splice(idx, 1);
+        } else {
+            list.unshift({
+                url,
+                title: bmBtn.getAttribute('data-bm-title') || '',
+                cat: bmBtn.getAttribute('data-bm-cat') || '',
+            });
+        }
+        saveBookmarks(list);
+        updateSavedUI();
+    });
+
+    const savedDrawer = document.querySelector('[data-saved-drawer]');
+    document.querySelector('[data-saved-open]')?.addEventListener('click', () => {
+        updateSavedUI();
+        savedDrawer?.classList.remove('hidden');
+        savedDrawer?.classList.add('flex');
+    });
+    document.querySelector('[data-saved-close]')?.addEventListener('click', () => {
+        savedDrawer?.classList.add('hidden');
+        savedDrawer?.classList.remove('flex');
+    });
+    document.querySelector('[data-saved-clear]')?.addEventListener('click', () => {
+        saveBookmarks([]);
+        updateSavedUI();
+    });
+
+    // Listen to Article (Web Speech API — zero cost)
+    const listenBtn = document.querySelector('[data-listen-btn]');
+    if (listenBtn && articleBody && 'speechSynthesis' in window) {
+        let speaking = false;
+        listenBtn.addEventListener('click', () => {
+            const label = listenBtn.querySelector('[data-listen-label]');
+            if (speaking) {
+                window.speechSynthesis.cancel();
+                speaking = false;
+                if (label) label.textContent = 'Listen';
+                return;
+            }
+            const text = articleBody.innerText.trim().slice(0, 6000);
+            if (!text) return;
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = listenBtn.getAttribute('data-listen-lang') || 'en-IN';
+            utter.onend = () => {
+                speaking = false;
+                if (label) label.textContent = 'Listen';
+            };
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utter);
+            speaking = true;
+            if (label) label.textContent = 'Stop';
+        });
+    } else if (listenBtn) {
+        listenBtn.classList.add('hidden');
+    }
+
+    // Reading Comfort Theme (Light / Sepia / Dark)
+    const themeButtons = document.querySelectorAll('[data-read-theme]');
+    if (articleBody && themeButtons.length) {
+        const applyTheme = (mode) => {
+            articleBody.classList.remove('read-theme-sepia', 'read-theme-dark');
+            if (mode === 'sepia') articleBody.classList.add('read-theme-sepia');
+            if (mode === 'dark') articleBody.classList.add('read-theme-dark');
+            themeButtons.forEach((b) => {
+                const active = b.getAttribute('data-read-theme') === mode;
+                b.classList.toggle('bg-navy', active);
+                b.classList.toggle('text-white', active);
+            });
+            try { localStorage.setItem('gyanorbit_read_theme', mode); } catch (e) {}
+        };
+        let savedMode = 'light';
+        try { savedMode = localStorage.getItem('gyanorbit_read_theme') || 'light'; } catch (e) {}
+        applyTheme(savedMode);
+        themeButtons.forEach((btn) => btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-read-theme') || 'light')));
+    }
+
+    // Helpful Feedback Widget (👍 / 👎)
+    const fbBox = document.querySelector('[data-feedback-box]');
+    if (fbBox) {
+        const fbUrl = fbBox.getAttribute('data-feedback-url');
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        fbBox.querySelectorAll('[data-feedback-vote]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                try {
+                    const res = await fetch(fbUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf || '' },
+                        body: JSON.stringify({ vote: btn.getAttribute('data-feedback-vote') }),
+                    });
+                    const data = await res.json();
+                    const yesEl = fbBox.querySelector('[data-fb-yes]');
+                    const noEl = fbBox.querySelector('[data-fb-no]');
+                    const msgEl = fbBox.querySelector('[data-fb-msg]');
+                    if (yesEl) yesEl.textContent = `(${data.yes})`;
+                    if (noEl) noEl.textContent = `(${data.no})`;
+                    if (msgEl) msgEl.textContent = data.message || '';
+                } catch (e) {}
+            });
+        });
+    }
 });

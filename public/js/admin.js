@@ -307,3 +307,41 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+// Bulk Select All + Live Google SEO Snippet Preview
+document.addEventListener('DOMContentLoaded', () => {
+    const bulkAll = document.querySelector('[data-bulk-all]');
+    if (bulkAll) {
+        bulkAll.addEventListener('change', () => {
+            document.querySelectorAll('[data-bulk-item]').forEach((cb) => {
+                cb.checked = bulkAll.checked;
+            });
+        });
+    }
+
+    const previewTitle = document.querySelector('[data-seo-preview-title]');
+    const previewDesc = document.querySelector('[data-seo-preview-desc]');
+    const previewUrl = document.querySelector('[data-seo-preview-url]');
+    if (previewTitle && previewDesc) {
+        const titleInput = document.querySelector('#title');
+        const seoTitleInput = document.querySelector('#seo_title');
+        const excerptInput = document.querySelector('#excerpt');
+        const seoDescInput = document.querySelector('#seo_description');
+        const slugInput = document.querySelector('#slug');
+
+        const syncPreview = () => {
+            const t = (seoTitleInput?.value || titleInput?.value || '').trim();
+            const d = (seoDescInput?.value || excerptInput?.value || '').trim();
+            if (t) previewTitle.textContent = t;
+            if (d) previewDesc.textContent = d;
+            if (previewUrl && slugInput?.value.trim()) {
+                const base = previewUrl.textContent.replace(/\/[^/]*$/, '');
+                previewUrl.textContent = `${base}/${slugInput.value.trim()}`;
+            }
+        };
+
+        [titleInput, seoTitleInput, excerptInput, seoDescInput, slugInput].forEach((el) => {
+            el?.addEventListener('input', syncPreview);
+        });
+    }
+});

@@ -53,10 +53,31 @@
         @if ($posts->isEmpty())
             <p class="px-5 py-8 text-sm text-ink/70">No articles found matching these filters.</p>
         @else
+            @if (! $filters['trashed'])
+                <form id="bulk-articles-form" method="post" action="{{ route('admin.articles.bulk') }}" class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-2.5 text-xs">
+                    @csrf
+                    <label class="inline-flex cursor-pointer items-center gap-2 font-semibold text-navy">
+                        <input type="checkbox" data-bulk-all class="h-4 w-4 accent-brand">
+                        Select all
+                    </label>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select name="action" required class="border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-navy">
+                            <option value="">Bulk action...</option>
+                            <option value="publish">Publish selected</option>
+                            <option value="draft">Move to Draft</option>
+                            <option value="trash">Move to Trash</option>
+                        </select>
+                        <button type="submit" class="admin-btn admin-btn-sm admin-btn-navy">Apply</button>
+                    </div>
+                </form>
+            @endif
             <div class="overflow-x-auto">
                 <table class="min-w-full text-left text-sm">
                     <thead class="bg-slate-50 text-slate-600">
                         <tr>
+                            @if (! $filters['trashed'])
+                                <th class="w-10 px-4 py-3"></th>
+                            @endif
                             <th class="px-5 py-3 font-semibold">Title</th>
                             <th class="px-5 py-3 font-semibold">Category</th>
                             <th class="px-5 py-3 font-semibold">Author</th>
@@ -68,6 +89,11 @@
                         @foreach ($posts as $post)
                             @php $primary = $post->primaryTranslation(); @endphp
                             <tr class="border-t border-slate-200">
+                                @if (! $filters['trashed'])
+                                    <td class="px-4 py-3">
+                                        <input type="checkbox" form="bulk-articles-form" name="ids[]" value="{{ $post->id }}" data-bulk-item class="h-4 w-4 accent-brand">
+                                    </td>
+                                @endif
                                 <td class="px-5 py-3">
                                     <p class="font-semibold text-navy">{{ $primary?->title ?? 'Untitled article' }}</p>
                                     @if ($primary)

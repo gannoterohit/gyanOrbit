@@ -14,10 +14,18 @@
                 <h1 class="mt-1 font-serif text-3xl font-semibold text-navy sm:text-4xl">Business Settings</h1>
                 <p class="mt-1 text-sm text-ink/65">Manage branding, default SEO, Google Analytics, Search Console, social links, and contact details dynamically.</p>
             </div>
-            <button class="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy" type="submit">
-                <i data-lucide="check" class="h-4 w-4"></i>
-                Save settings
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+                @if (auth()->user()->hasRole('super-admin'))
+                    <a href="{{ route('admin.settings.backup') }}" class="admin-btn admin-btn-outline">
+                        <i data-lucide="database" class="h-4 w-4"></i>
+                        Download DB Backup
+                    </a>
+                @endif
+                <button class="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy" type="submit">
+                    <i data-lucide="check" class="h-4 w-4"></i>
+                    Save settings
+                </button>
+            </div>
         </div>
 
         <div class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">

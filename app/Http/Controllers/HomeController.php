@@ -128,6 +128,41 @@ class HomeController extends Controller
         ]);
     }
 
+    public function searchSuggest(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $q = trim((string) $request->query('q', ''));
+        if (mb_strlen($q) < 2) {
+            return response()->json(['items' => []]);
+        }
+
+        $locale = app()->getLocale();
+        $like = '%'.addcslashes($q, '%_\\').'%';
+
+        $posts = Post::query()
+            ->whereHas('translations', function ($tq) use ($like) {
+                $tq->where('status', 'published')
+                    ->where(fn ($sq) => $sq->where('title', 'like', $like)->orWhere('excerpt', 'like', $like));
+            })
+            ->with(['category.translations', 'featuredMedia', 'translations' => fn ($tq) => $tq->where('status', 'published')])
+            ->latest('id')
+            ->limit(5)
+            ->get();
+
+        $items = $this->resolveCards($posts, $locale)->map(function (array $row) use ($locale) {
+            $tr = $row['translation'];
+            $post = $row['post'];
+
+            return [
+                'title' => $tr->title,
+                'url' => route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]),
+                'category' => $post->category?->displayName($locale),
+                'image' => $post->featuredMedia?->url(),
+            ];
+        })->values();
+
+        return response()->json(['items' => $items]);
+    }
+
     /**
      * Resolve each post to the visitor's active locale if published,
      * otherwise fall back to whichever published locale the article has.

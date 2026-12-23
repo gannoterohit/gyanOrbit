@@ -401,6 +401,36 @@ textarea.field {
     transition: width 0.08s linear;
 }
 
+/* Reading Comfort Modes (Light / Sepia / Dark) */
+.read-theme-sepia {
+    background: #f6efe2;
+    color: #3d2e1e;
+    padding: 1.5rem;
+}
+
+.read-theme-sepia h2,
+.read-theme-sepia h3,
+.read-theme-sepia strong {
+    color: #2c1e10;
+}
+
+.read-theme-dark {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 1.5rem;
+}
+
+.read-theme-dark h2,
+.read-theme-dark h3,
+.read-theme-dark strong {
+    color: #f8fafc;
+}
+
+.read-theme-dark blockquote {
+    background: #1e293b;
+    color: #f1f5f9;
+}
+
 .no-scrollbar::-webkit-scrollbar {
     display: none;
 }

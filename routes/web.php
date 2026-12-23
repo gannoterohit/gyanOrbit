@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RedirectController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SeoHealthController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\UserController;
@@ -32,8 +33,12 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/sitemap', [SeoController::class, 'htmlSitemap'])->name('seo.html-sitemap');
+Route::get('/feed.xml', [SeoController::class, 'feed'])->name('seo.feed');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
 Route::get('/search', [HomeController::class, 'search'])->name('search');
+Route::get('/api/search-suggest', [HomeController::class, 'searchSuggest'])
+    ->middleware('throttle:60,1')
+    ->name('search.suggest');
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 Route::post('/cookie-consent', [CookieConsentController::class, 'store'])
     ->middleware('throttle:30,1')
@@ -49,6 +54,9 @@ Route::post('/contact', [EngagementController::class, 'contact'])
 Route::post('/articles/{post}/comments', [EngagementController::class, 'comment'])
     ->middleware('throttle:5,1')
     ->name('comments.store');
+Route::post('/articles/{post}/feedback', [EngagementController::class, 'feedback'])
+    ->middleware('throttle:20,1')
+    ->name('articles.feedback');
 Route::get('/category/{slug}', [PublicPageController::class, 'category'])->name('category.show');
 Route::get('/tag/{slug}', [PublicPageController::class, 'tag'])->name('tag.show');
 Route::get('/author/{author}', [PublicPageController::class, 'author'])->name('author.show');
@@ -88,6 +96,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('redirects', [RedirectController::class, 'index'])->name('redirects.index');
             Route::post('redirects', [RedirectController::class, 'store'])->name('redirects.store');
             Route::delete('redirects/{redirect}', [RedirectController::class, 'destroy'])->name('redirects.destroy');
+            Route::get('seo-health', [SeoHealthController::class, 'index'])->name('seo.health');
         });
 
         Route::middleware('permission:comments.manage')->group(function () {
@@ -117,6 +126,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
             Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
             Route::post('settings/test-email', [SettingController::class, 'sendTestEmail'])->name('settings.test-email');
+            Route::get('settings/backup', [SettingController::class, 'downloadBackup'])->name('settings.backup');
             Route::get('cookies', [CookieManagementController::class, 'index'])->name('cookies.index');
             Route::put('cookies/settings', [CookieManagementController::class, 'updateSettings'])->name('cookies.settings');
             Route::post('cookies/items', [CookieManagementController::class, 'storeCookie'])->name('cookies.items.store');
@@ -158,6 +168,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::middleware('permission:articles.view')->group(function () {
             Route::get('articles', [ArticleController::class, 'index'])->name('articles.index');
+            Route::post('articles/bulk', [ArticleController::class, 'bulk'])->name('articles.bulk');
             Route::get('articles/{article}/preview', [ArticleController::class, 'preview'])->name('articles.preview');
         });
         Route::middleware('permission:articles.create')->group(function () {

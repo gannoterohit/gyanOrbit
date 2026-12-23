@@ -154,10 +154,30 @@
                                 </span>
                             </div>
 
-                            <div class="inline-flex items-center overflow-hidden rounded-none border border-slate-200 bg-paper text-xs font-bold" role="group" aria-label="Font size">
-                                <button type="button" data-font-size="sm" class="px-2.5 py-1 text-navy transition hover:bg-white">A-</button>
-                                <button type="button" data-font-size="md" class="bg-navy px-2.5 py-1 text-white transition">A</button>
-                                <button type="button" data-font-size="lg" class="px-2.5 py-1 text-navy transition hover:bg-white">A+</button>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" data-bookmark-btn
+                                    data-bm-url="{{ url()->current() }}"
+                                    data-bm-title="{{ $translation->title }}"
+                                    data-bm-cat="{{ $post->category?->displayName($currentLocale) ?? '' }}"
+                                    class="inline-flex min-h-[34px] items-center gap-1.5 border border-slate-200 bg-paper px-2.5 py-1 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand">
+                                    <i data-lucide="bookmark" class="h-3.5 w-3.5"></i>
+                                    <span data-bm-label>Save</span>
+                                </button>
+                                <button type="button" data-listen-btn data-listen-lang="{{ $currentLocale === 'hi' ? 'hi-IN' : 'en-IN' }}"
+                                    class="inline-flex min-h-[34px] items-center gap-1.5 border border-slate-200 bg-paper px-2.5 py-1 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand">
+                                    <i data-lucide="volume-2" class="h-3.5 w-3.5"></i>
+                                    <span data-listen-label>Listen</span>
+                                </button>
+                                <div class="inline-flex items-center overflow-hidden border border-slate-200 bg-paper text-xs font-bold" role="group" aria-label="Reading theme">
+                                    <button type="button" data-read-theme="light" class="bg-navy px-2 py-1 text-white" title="Light">L</button>
+                                    <button type="button" data-read-theme="sepia" class="px-2 py-1 text-navy hover:bg-amber-50" title="Sepia">S</button>
+                                    <button type="button" data-read-theme="dark" class="px-2 py-1 text-navy hover:bg-slate-200" title="Dark">D</button>
+                                </div>
+                                <div class="inline-flex items-center overflow-hidden rounded-none border border-slate-200 bg-paper text-xs font-bold" role="group" aria-label="Font size">
+                                    <button type="button" data-font-size="sm" class="px-2.5 py-1 text-navy transition hover:bg-white">A-</button>
+                                    <button type="button" data-font-size="md" class="bg-navy px-2.5 py-1 text-white transition">A</button>
+                                    <button type="button" data-font-size="lg" class="px-2.5 py-1 text-navy transition hover:bg-white">A+</button>
+                                </div>
                             </div>
                         </div>
                     </header>
@@ -199,6 +219,22 @@
                     @endphp
                     <div data-article-body class="prose-article mt-7">
                         {!! $cleanContent !!}
+                    </div>
+
+                    {{-- Quick Helpful Feedback Widget --}}
+                    <div data-feedback-box data-feedback-url="{{ route('articles.feedback', $post) }}" class="mt-8 flex flex-wrap items-center justify-between gap-3 border border-slate-200 bg-paper p-4">
+                        <p class="text-xs font-bold uppercase tracking-wide text-navy">Was this article helpful?</p>
+                        <div class="flex items-center gap-2">
+                            <button type="button" data-feedback-vote="yes" class="inline-flex items-center gap-1.5 border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-navy transition hover:border-emerald-600 hover:text-emerald-700">
+                                <span>👍 Yes</span>
+                                <span data-fb-yes class="text-slate-500">({{ (int) $post->helpful_yes }})</span>
+                            </button>
+                            <button type="button" data-feedback-vote="no" class="inline-flex items-center gap-1.5 border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-navy transition hover:border-red-600 hover:text-red-700">
+                                <span>👎 No</span>
+                                <span data-fb-no class="text-slate-500">({{ (int) $post->helpful_no }})</span>
+                            </button>
+                            <span data-fb-msg class="text-xs font-semibold text-emerald-700"></span>
+                        </div>
                     </div>
 
                     {{-- Tags --}}
