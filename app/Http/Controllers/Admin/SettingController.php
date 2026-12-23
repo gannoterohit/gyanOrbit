@@ -73,6 +73,8 @@ class SettingController extends Controller
             'google_analytics_id' => 'seo',
             'google_search_console_meta' => 'seo',
             'adsense_publisher_id' => 'seo',
+            'onesignal_enabled' => 'seo',
+            'onesignal_app_id' => 'seo',
             'social_facebook' => 'social',
             'social_instagram' => 'social',
             'social_twitter' => 'social',

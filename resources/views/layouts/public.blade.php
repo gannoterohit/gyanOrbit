@@ -5,6 +5,7 @@
             'google_analytics_id', 'google_search_console_meta', 'adsense_publisher_id',
             'cookie_banner_enabled', 'cookie_policy_version', 'cookie_banner_text', 'cookie_expiry_days',
             'announcement_enabled', 'announcement_text', 'announcement_url',
+            'onesignal_enabled', 'onesignal_app_id',
         ])->pluck('value', 'key')
         : collect();
     $rawFavicon = trim((string) ($seoSettings['site_favicon'] ?? '')) ?: 'images/brand/favicon.ico';
@@ -24,6 +25,9 @@
     $announcementUrl = trim((string) ($seoSettings['announcement_url'] ?? ''));
     $validGaId = ($gaId !== '' && preg_match('/^G-[A-Z0-9]+$/i', $gaId)) ? $gaId : '';
     $validAdsenseId = ($adsenseId !== '' && preg_match('/^ca-pub-[0-9]+$/i', $adsenseId)) ? $adsenseId : '';
+    $onesignalEnabled = ($seoSettings['onesignal_enabled'] ?? '0') === '1';
+    $rawOneSignalId = trim((string) ($seoSettings['onesignal_app_id'] ?? ''));
+    $validOneSignalId = ($onesignalEnabled && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $rawOneSignalId)) ? $rawOneSignalId : '';
     $defaultTitle = ($seoSettings['default_seo_title'] ?? '') ?: ($seoSettings['site_name'] ?? 'GyanOrbit');
     $defaultDesc = ($seoSettings['default_seo_description'] ?? '') ?: 'Explore Knowledge. Discover More.';
     $defaultKeywords = trim((string) ($seoSettings['default_seo_keywords'] ?? ''));
@@ -98,6 +102,17 @@
     </script>
     @include('partials.assets')
     <link rel="stylesheet" href="{{ asset('css/app.min.css') }}?v={{ is_file(public_path('css/app.min.css')) ? filemtime(public_path('css/app.min.css')) : '1' }}">
+    @if ($validOneSignalId !== '')
+        <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+        <script>
+            window.OneSignalDeferred = window.OneSignalDeferred || [];
+            OneSignalDeferred.push(async function(OneSignal) {
+                await OneSignal.init({
+                    appId: @json($validOneSignalId),
+                });
+            });
+        </script>
+    @endif
 </head>
 <body class="min-h-screen bg-paper pb-16 font-sans text-ink antialiased lg:pb-0">
     <div class="reading-progress" data-reading-progress aria-hidden="true"></div>

@@ -194,6 +194,27 @@
                         <p class="mt-1 text-[11px] text-ink/55">Optional global AdSense client ID.</p>
                     </div>
                 </div>
+
+                {{-- OneSignal Web Push Notifications --}}
+                @php $onesignalOn = ($values['onesignal_enabled'] ?? '0') === '1'; @endphp
+                <div class="grid gap-3 rounded-lg border border-slate-200 bg-paper/70 p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wide text-navy">Web Push Notifications (OneSignal)</p>
+                            <p class="mt-0.5 text-[11px] text-ink/65">Live HTTPS domain par readers ko naye articles ka browser push notification bhejne ke liye (10,000 subscribers tak free).</p>
+                        </div>
+                        <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-bold uppercase tracking-wide text-navy">
+                            <input type="hidden" name="settings[onesignal_enabled]" value="0">
+                            <input type="checkbox" name="settings[onesignal_enabled]" value="1" class="h-5 w-5 accent-brand" @checked($onesignalOn)>
+                            <span>{{ $onesignalOn ? 'ON' : 'OFF' }}</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-navy/70" for="onesignal_app_id">OneSignal App ID</label>
+                        <input class="field bg-white font-mono text-xs" id="onesignal_app_id" name="settings[onesignal_app_id]" type="text" value="{{ old('settings.onesignal_app_id', $values['onesignal_app_id'] ?? '') }}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+                        <p class="mt-1 text-[11px] text-ink/55">Live upload ke baad OneSignal ki <code>OneSignalSDKWorker.js</code> file ko <code>public/</code> folder me rakhna zaroori hai.</p>
+                    </div>
+                </div>
             </div>
 
             {{-- TAB 3: Social Links --}}
