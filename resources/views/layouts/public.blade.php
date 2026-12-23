@@ -109,6 +109,10 @@
             OneSignalDeferred.push(async function(OneSignal) {
                 await OneSignal.init({
                     appId: @json($validOneSignalId),
+                    safari_web_id: "web.onesignal.auto.092506a7-b452-4a06-a822-c1d343884087",
+                    notifyButton: {
+                        enable: true,
+                    },
                 });
             });
         </script>
