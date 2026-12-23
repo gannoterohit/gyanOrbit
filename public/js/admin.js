@@ -220,13 +220,30 @@ document.addEventListener('DOMContentLoaded', () => {
             },
         });
 
+        const statsWrap = container.parentElement?.querySelector('[data-editor-stats]');
+        const updateStats = () => {
+            if (!statsWrap) return;
+            const text = (quill.getText() || '').trim();
+            const words = text === '' ? 0 : text.split(/\s+/u).filter(Boolean).length;
+            const chars = text.length;
+            const mins = Math.max(1, Math.ceil(words / 200));
+            const wEl = statsWrap.querySelector('[data-stat-words]');
+            const cEl = statsWrap.querySelector('[data-stat-chars]');
+            const rEl = statsWrap.querySelector('[data-stat-read]');
+            if (wEl) wEl.textContent = words.toLocaleString();
+            if (cEl) cEl.textContent = chars.toLocaleString();
+            if (rEl) rEl.textContent = `${mins} min`;
+        };
+
         if (textarea.value.trim() !== '') {
             quill.clipboard.dangerouslyPasteHTML(textarea.value);
         }
+        updateStats();
 
         quill.on('text-change', () => {
             const html = quill.root.innerHTML;
             textarea.value = html === '<p><br></p>' ? '' : html;
+            updateStats();
         });
 
         instances.push({ quill, textarea });

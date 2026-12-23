@@ -19,6 +19,10 @@
                 </button>
             </form>
         </div>
+        <p class="mt-3 text-[11px] text-white/75">
+            Unsubscribe anytime. By subscribing you agree to our
+            <a href="{{ route('page.show', 'privacy-policy') }}" class="underline hover:text-white">Privacy Policy</a>.
+        </p>
         @if (session('newsletter_status'))
             <p class="mt-4 inline-flex items-center gap-2 rounded-none bg-emerald-500/20 px-4 py-1.5 text-sm font-medium text-emerald-200">
                 <i data-lucide="check-circle" class="h-4 w-4"></i>

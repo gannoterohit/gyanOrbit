@@ -26,7 +26,43 @@ class PageSeeder extends Seeder
                 'slug' => 'privacy-policy',
                 'display_order' => 3,
                 'title' => 'Privacy Policy',
-                'content' => "At GyanOrbit, we respect your privacy. We only collect information that you voluntarily provide (such as newsletter emails or contact messages) and standard anonymous usage metrics.\n\nWe do not sell your personal information to third parties. Future advertising partners such as Google AdSense may use cookies to serve relevant ads in accordance with their policies.",
+                'content' => <<<'HTML'
+<p>At <strong>GyanOrbit</strong>, we respect your privacy and are committed to protecting the personal information you share with us. This Privacy Policy explains what information we collect, why we collect it, how we use it, and how you can manage or delete your data.</p>
+
+<h2>1. Information We Collect</h2>
+<ul>
+    <li><strong>Contact Form Submissions:</strong> Name, email address, inquiry type, subject, and message when you contact us.</li>
+    <li><strong>Newsletter Subscriptions:</strong> Your email address when you voluntarily subscribe to updates.</li>
+    <li><strong>Comments:</strong> Name, email address (kept private and never displayed publicly), and comment text when you post on an article.</li>
+    <li><strong>Anonymous Cookie &amp; Consent Preferences:</strong> An anonymous visitor ID, selected cookie categories, timestamp, and policy version to honor your choices.</li>
+    <li><strong>Basic Technical Data:</strong> With your consent where required, standard analytics metrics such as page views and device/browser type via Google Analytics 4.</li>
+</ul>
+
+<h2>2. How We Use Your Information</h2>
+<ul>
+    <li>To respond to inquiries, feedback, and correction requests.</li>
+    <li>To send newsletter updates only when you have subscribed.</li>
+    <li>To moderate comments and prevent spam or abuse.</li>
+    <li>To remember your language and cookie consent preferences.</li>
+    <li>To improve our articles, performance, and reader experience.</li>
+</ul>
+<p>We <strong>never sell or rent</strong> your personal information to third parties.</p>
+
+<h2>3. Cookies &amp; Third-Party Services</h2>
+<p>Optional analytics (Google Analytics 4) and advertising (Google AdSense) scripts respect your consent preferences through Google Consent Mode v2. You can view every registered cookie and change or withdraw your consent anytime via our <a href="cookie-policy">Cookie Policy</a> or the <strong>Cookie Settings</strong> link in the footer.</p>
+
+<h2>4. Newsletter Consent &amp; Unsubscribing</h2>
+<p>Subscribing to our newsletter is completely voluntary. You can unsubscribe at any time using the unsubscribe link included in our emails or by contacting us directly.</p>
+
+<h2>5. Data Retention</h2>
+<p>We retain personal data only as long as necessary for the purpose it was collected (for example, while your newsletter subscription remains active or while a contact inquiry is being resolved), or as required by applicable law. Anonymous cookie consent logs expire automatically based on the configured retention window.</p>
+
+<h2>6. Your Rights &amp; Data Deletion Requests</h2>
+<p>You may request access to, correction of, or deletion of personal information you have submitted to GyanOrbit (such as a contact message, comment, or newsletter subscription). To make a request, please reach out via our <a href="contact-us">Contact Us</a> page and select the relevant inquiry type. Please include the email address associated with your submission so we can locate and process your request promptly.</p>
+
+<h2>7. Updates to This Policy</h2>
+<p>We may update this Privacy Policy from time to time to reflect changes in our practices or legal requirements. Any updates will be published on this page.</p>
+HTML,
             ],
             [
                 'slug' => 'terms-and-conditions',

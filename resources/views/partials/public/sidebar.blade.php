@@ -71,6 +71,10 @@
             <input class="field !rounded-none !border-0 !py-2.5 !text-sm !text-ink" type="email" name="email" placeholder="Enter your email address" required>
             <button class="w-full rounded-none bg-navy py-2.5 text-xs font-semibold text-white transition hover:bg-navy-deep" type="submit">Subscribe &rarr;</button>
         </form>
+        <p class="mt-2 text-[11px] text-white/90">
+            No spam, unsubscribe anytime. See our
+            <a href="{{ route('page.show', 'privacy-policy') }}" class="underline hover:text-white">Privacy Policy</a>.
+        </p>
         @if (session('newsletter_status'))
             <p class="mt-2.5 text-xs font-medium text-white">{{ session('newsletter_status') }}</p>
         @endif

@@ -107,6 +107,11 @@
                         <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="content">Article content — Use toolbar for Headings, Bold, Lists, Links &amp; Images</label>
                         <div data-rich-editor data-rich-target="#content" data-placeholder="Write your article content..."></div>
                         <textarea class="hidden" id="content" name="content">{{ old('content', $translation?->content) }}</textarea>
+                        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 border border-t-0 border-slate-200 bg-paper/70 px-3 py-1.5 text-[11px] font-medium text-ink/65" data-editor-stats>
+                            <span>Words: <strong class="text-navy" data-stat-words>0</strong></span>
+                            <span>Characters: <strong class="text-navy" data-stat-chars>0</strong></span>
+                            <span>Est. reading time: <strong class="text-navy" data-stat-read>1 min</strong></span>
+                        </div>
                     </div>
                 </div>
 

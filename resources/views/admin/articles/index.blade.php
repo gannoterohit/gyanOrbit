@@ -142,6 +142,12 @@
                                             @can('update', $post)
                                                 <a href="{{ route('admin.articles.edit', $post) }}" class="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5">Edit</a>
                                             @endcan
+                                            @if (auth()->user()->hasPermission('articles.create'))
+                                                <form method="post" action="{{ route('admin.articles.duplicate', $post) }}">
+                                                    @csrf
+                                                    <button class="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-navy hover:bg-navy/5" type="submit" title="Duplicate as draft">Copy</button>
+                                                </form>
+                                            @endif
                                             @can('delete', $post)
                                                 <form method="post" action="{{ route('admin.articles.destroy', $post) }}" onsubmit="return confirm('Move this article to trash?');">
                                                     @csrf

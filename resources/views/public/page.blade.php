@@ -133,6 +133,10 @@
                                 <i data-lucide="send" class="h-4 w-4"></i>
                                 Send message
                             </button>
+                            <p class="mt-2.5 text-xs text-slate-600">
+                                We use your name, email, and message only to respond to your inquiry. Read our
+                                <a href="{{ route('page.show', 'privacy-policy') }}" class="font-semibold text-[#B85100] underline hover:text-navy">Privacy Policy</a>.
+                            </p>
                         </div>
                     </form>
                 @endif

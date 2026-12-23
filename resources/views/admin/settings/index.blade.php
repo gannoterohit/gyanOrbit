@@ -83,6 +83,52 @@
                     </label>
                 </div>
 
+                {{-- Global Announcement Bar --}}
+                @php $announcementOn = ($values['announcement_enabled'] ?? '0') === '1'; @endphp
+                <div class="grid gap-3 border border-slate-200 bg-paper/70 p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wide text-navy">Global Announcement Bar</p>
+                            <p class="mt-0.5 text-[11px] text-ink/65">Website ke sabse upar ek slim notice bar dikhane ke liye (updates, offers, alerts).</p>
+                        </div>
+                        <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-bold uppercase tracking-wide text-navy">
+                            <input type="hidden" name="settings[announcement_enabled]" value="0">
+                            <input type="checkbox" name="settings[announcement_enabled]" value="1" class="h-5 w-5 accent-brand" @checked($announcementOn)>
+                            <span>{{ $announcementOn ? 'ON' : 'OFF' }}</span>
+                        </label>
+                    </div>
+                    <div class="grid gap-3 sm:grid-cols-3">
+                        <div class="sm:col-span-2">
+                            <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-navy/70" for="announcement_text">Announcement Text</label>
+                            <input class="field bg-white" id="announcement_text" name="settings[announcement_text]" type="text" value="{{ old('settings.announcement_text', $values['announcement_text'] ?? '') }}" placeholder="e.g. New guide published: AI Productivity Tools 2026">
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-navy/70" for="announcement_url">Link URL (optional)</label>
+                            <input class="field bg-white" id="announcement_url" name="settings[announcement_url]" type="text" value="{{ old('settings.announcement_url', $values['announcement_url'] ?? '') }}" placeholder="https://... or /path">
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Maintenance Mode --}}
+                @php $maintenanceOn = ($values['maintenance_mode'] ?? '0') === '1'; @endphp
+                <div class="grid gap-3 border {{ $maintenanceOn ? 'border-red-300 bg-red-50/70' : 'border-slate-200 bg-paper/70' }} p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wide {{ $maintenanceOn ? 'text-red-800' : 'text-navy' }}">Maintenance Mode</p>
+                            <p class="mt-0.5 text-[11px] text-ink/65">ON karne par public visitors ko 503 maintenance page dikhega. Logged-in Admin/Staff ko site normally open rahegi.</p>
+                        </div>
+                        <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-bold uppercase tracking-wide {{ $maintenanceOn ? 'text-red-800' : 'text-navy' }}">
+                            <input type="hidden" name="settings[maintenance_mode]" value="0">
+                            <input type="checkbox" name="settings[maintenance_mode]" value="1" class="h-5 w-5 accent-red-600" @checked($maintenanceOn)>
+                            <span>{{ $maintenanceOn ? 'ON (Site Paused)' : 'OFF (Live)' }}</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-navy/70" for="maintenance_message">Visitor Message</label>
+                        <input class="field bg-white" id="maintenance_message" name="settings[maintenance_message]" type="text" value="{{ old('settings.maintenance_message', $values['maintenance_message'] ?? 'GyanOrbit is currently undergoing scheduled maintenance. Please check back shortly.') }}">
+                    </div>
+                </div>
+
                 {{-- Dynamic Brand Logos & Favicon --}}
                 <div class="grid gap-4 rounded-lg border border-slate-200 bg-paper/70 p-4 sm:grid-cols-3">
                     <div class="grid gap-2">

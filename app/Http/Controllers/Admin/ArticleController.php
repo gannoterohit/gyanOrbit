@@ -329,6 +329,61 @@ class ArticleController extends Controller
             ->with('status', 'Article rejected.');
     }
 
+    public function duplicate(Request $request, Post $article, ActivityLogger $logger): RedirectResponse
+    {
+        abort_unless($request->user()->hasPermission('articles.create'), 403);
+
+        $article->load(['translations', 'tags']);
+
+        $copy = $article->replicate(['views_count', 'helpful_yes', 'helpful_no', 'is_featured', 'is_editors_pick']);
+        $copy->author_id = $request->user()->id;
+        $copy->views_count = 0;
+        $copy->helpful_yes = 0;
+        $copy->helpful_no = 0;
+        $copy->is_featured = false;
+        $copy->is_editors_pick = false;
+        $copy->save();
+
+        if ($article->tags->isNotEmpty()) {
+            $copy->tags()->sync($article->tags->pluck('id')->all());
+        }
+
+        foreach ($article->translations as $tr) {
+            $baseSlug = $tr->slug.'-copy';
+            $slug = $baseSlug;
+            $n = 2;
+            while (PostTranslation::query()->where('locale', $tr->locale)->where('slug', $slug)->exists()) {
+                $slug = $baseSlug.'-'.$n++;
+            }
+
+            $copy->translations()->create([
+                'locale' => $tr->locale,
+                'title' => $tr->title.' (Copy)',
+                'slug' => $slug,
+                'excerpt' => $tr->excerpt,
+                'content' => $tr->content,
+                'featured_image_alt' => $tr->featured_image_alt,
+                'seo_title' => $tr->seo_title,
+                'seo_description' => $tr->seo_description,
+                'seo_keywords' => $tr->seo_keywords,
+                'canonical_url' => null,
+                'no_index' => false,
+                'status' => 'draft',
+                'rejection_reason' => null,
+                'reviewed_by' => null,
+                'reviewed_at' => null,
+                'published_at' => null,
+                'scheduled_at' => null,
+            ]);
+        }
+
+        $logger->log('article.duplicated', "Duplicated article #{$article->id} into #{$copy->id}", $copy, [], $request->user());
+
+        return redirect()
+            ->route('admin.articles.edit', $copy)
+            ->with('status', 'Article duplicated as a draft. Update the title and slug before publishing.');
+    }
+
     public function destroy(Request $request, Post $article, PostManager $posts): RedirectResponse
     {
         $this->authorize('delete', $article);

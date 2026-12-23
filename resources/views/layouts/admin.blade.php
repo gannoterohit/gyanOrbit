@@ -17,7 +17,7 @@
     <link rel="shortcut icon" href="{{ $adminFavUrl }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/brand/favicon-180x180.png') }}?v={{ $adminFavVer }}">
     @include('partials.assets')
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ is_file(public_path('css/admin.css')) ? filemtime(public_path('css/admin.css')) : '1' }}">
     @stack('head')
 </head>
 <body class="min-h-screen bg-paper font-sans text-ink antialiased" data-editor-upload-url="{{ auth()->check() && auth()->user()->hasPermission('media.manage') ? route('admin.media.editor-upload') : '' }}">
@@ -82,7 +82,7 @@
     </div>
 
     @include('partials.admin.confirm-modal')
-    <script src="{{ asset('js/admin.js') }}"></script>
+    <script src="{{ asset('js/admin.js') }}?v={{ is_file(public_path('js/admin.js')) ? filemtime(public_path('js/admin.js')) : '1' }}"></script>
     @stack('scripts')
 </body>
 </html>

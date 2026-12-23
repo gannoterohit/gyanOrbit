@@ -174,6 +174,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('permission:articles.create')->group(function () {
             Route::get('articles/create', [ArticleController::class, 'create'])->name('articles.create');
             Route::post('articles', [ArticleController::class, 'store'])->name('articles.store');
+            Route::post('articles/{article}/duplicate', [ArticleController::class, 'duplicate'])->name('articles.duplicate');
         });
         Route::middleware('permission:articles.update')->group(function () {
             Route::get('articles/{article}/edit', [ArticleController::class, 'edit'])->name('articles.edit');

@@ -242,6 +242,10 @@
                         <input class="flex-1 rounded-none border-0 bg-white px-4 py-3 text-sm text-navy placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand" type="email" name="email" placeholder="you@example.com" required>
                         <button class="shrink-0 rounded-none bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark" type="submit">Subscribe</button>
                     </form>
+                    <p class="mt-2.5 text-[11px] text-white/75">
+                        Unsubscribe anytime. By subscribing you agree to our
+                        <a href="{{ route('page.show', 'privacy-policy') }}" class="underline hover:text-white">Privacy Policy</a>.
+                    </p>
                     @if (session('newsletter_status'))
                         <p class="mt-3 text-xs font-medium text-emerald-300">{{ session('newsletter_status') }}</p>
                     @endif

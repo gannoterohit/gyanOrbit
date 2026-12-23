@@ -4,6 +4,7 @@
             'site_name', 'site_logo_icon', 'site_favicon', 'site_apple_icon', 'default_seo_title', 'default_seo_description', 'default_seo_keywords',
             'google_analytics_id', 'google_search_console_meta', 'adsense_publisher_id',
             'cookie_banner_enabled', 'cookie_policy_version', 'cookie_banner_text', 'cookie_expiry_days',
+            'announcement_enabled', 'announcement_text', 'announcement_url',
         ])->pluck('value', 'key')
         : collect();
     $rawFavicon = trim((string) ($seoSettings['site_favicon'] ?? '')) ?: 'images/brand/favicon.ico';
@@ -18,6 +19,9 @@
     $cookieBannerEnabled = ($seoSettings['cookie_banner_enabled'] ?? '1') !== '0';
     $cookiePolicyVersion = trim((string) ($seoSettings['cookie_policy_version'] ?? '')) ?: '1.0';
     $cookieExpiryDays = max(1, min(365, (int) ($seoSettings['cookie_expiry_days'] ?? 180)));
+    $announcementEnabled = ($seoSettings['announcement_enabled'] ?? '0') === '1';
+    $announcementText = trim((string) ($seoSettings['announcement_text'] ?? ''));
+    $announcementUrl = trim((string) ($seoSettings['announcement_url'] ?? ''));
     $validGaId = ($gaId !== '' && preg_match('/^G-[A-Z0-9]+$/i', $gaId)) ? $gaId : '';
     $validAdsenseId = ($adsenseId !== '' && preg_match('/^ca-pub-[0-9]+$/i', $adsenseId)) ? $adsenseId : '';
     $defaultTitle = ($seoSettings['default_seo_title'] ?? '') ?: ($seoSettings['site_name'] ?? 'GyanOrbit');
@@ -96,6 +100,16 @@
     <link rel="stylesheet" href="{{ asset('css/app.min.css') }}?v={{ is_file(public_path('css/app.min.css')) ? filemtime(public_path('css/app.min.css')) : '1' }}">
 </head>
 <body class="min-h-screen bg-paper pb-16 font-sans text-ink antialiased lg:pb-0">
+    @if ($announcementEnabled && $announcementText !== '')
+        <div class="bg-navy-deep px-4 py-2 text-center text-xs font-medium text-white">
+            <div class="go-container flex flex-wrap items-center justify-center gap-2">
+                <span>{{ $announcementText }}</span>
+                @if ($announcementUrl !== '' && preg_match('/^(https?:\/\/|\/)/i', $announcementUrl))
+                    <a href="{{ $announcementUrl }}" class="font-bold text-brand underline hover:text-white">Learn more &rarr;</a>
+                @endif
+            </div>
+        </div>
+    @endif
     @include('partials.public.header')
     <main>
         @yield('content')
@@ -104,6 +118,6 @@
     @include('partials.public.saved-drawer')
     @include('partials.public.cookie-consent')
     @include('partials.public.mobile-bottom-nav')
-    <script src="{{ asset('js/app.js') }}" defer></script>
+    <script src="{{ asset('js/app.js') }}?v={{ is_file(public_path('js/app.js')) ? filemtime(public_path('js/app.js')) : '1' }}" defer></script>
 </body>
 </html>

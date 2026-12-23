@@ -257,6 +257,7 @@
                         <a href="https://twitter.com/intent/tweet?text={{ $shareTitle }}&url={{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-navy px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">X / Twitter</a>
                         <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-sky-700 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">LinkedIn</a>
                         <a href="https://t.me/share/url?url={{ $shareUrl }}&text={{ $shareTitle }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-sky-500 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">Telegram</a>
+                        <a href="https://pinterest.com/pin/create/button/?url={{ $shareUrl }}&description={{ $shareTitle }}{{ $ogImage ? '&media='.urlencode($ogImage) : '' }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-red-700 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">Pinterest</a>
                         <button type="button" onclick="navigator.clipboard?.writeText('{{ url()->current() }}'); this.textContent='Copied!'; setTimeout(() => this.textContent='Copy Link', 1500);" class="rounded-none border border-slate-300 bg-white px-3.5 py-1.5 font-semibold text-navy transition hover:border-brand hover:text-brand">Copy Link</button>
                     </div>
                 </div>
@@ -421,6 +422,10 @@
                         <input class="field !rounded-none !border-0 !py-2.5 !text-sm !text-ink" type="email" name="email" placeholder="Enter your email address" required>
                         <button class="w-full rounded-none bg-navy py-2.5 text-xs font-semibold text-white transition hover:bg-navy-deep" type="submit">Subscribe &rarr;</button>
                     </form>
+                    <p class="mt-2 text-[11px] text-white/90">
+                        No spam, unsubscribe anytime. See our
+                        <a href="{{ route('page.show', 'privacy-policy') }}" class="underline hover:text-white">Privacy Policy</a>.
+                    </p>
                 </section>
 
                 {{-- Categories Widget --}}
