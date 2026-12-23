@@ -4,14 +4,18 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\AdSlot;
 use App\Models\Category;
 use App\Models\Comment;
 use App\Models\ContactMessage;
+use App\Models\CookieConsent;
 use App\Models\NewsletterSubscriber;
 use App\Models\Post;
 use App\Models\PostTranslation;
+use App\Models\Redirect;
 use App\Models\Tag;
 use App\Models\User;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -107,6 +111,29 @@ class DashboardController extends Controller
                 ->latest('id')
                 ->limit(6)
                 ->get(),
+            'categoryBreakdown' => Category::query()
+                ->with('translations')
+                ->withCount('posts')
+                ->orderByDesc('posts_count')
+                ->limit(5)
+                ->get(),
+            'cookieStats' => Schema::hasTable('cookie_consents')
+                ? [
+                    'total' => CookieConsent::query()->count(),
+                    'accepted' => CookieConsent::query()->where('status', 'accepted_all')->count(),
+                    'essential' => CookieConsent::query()->where('status', 'essential_only')->count(),
+                    'custom' => CookieConsent::query()->where('status', 'custom')->count(),
+                ]
+                : ['total' => 0, 'accepted' => 0, 'essential' => 0, 'custom' => 0],
+            'seoHealth' => [
+                'indexable' => PostTranslation::query()->where('status', 'published')->where('no_index', false)->count(),
+                'noindex' => PostTranslation::query()->where('no_index', true)->count(),
+                'missing_image' => Post::query()->whereNull('featured_media_id')->count(),
+                'redirects' => Schema::hasTable('redirects') ? Redirect::query()->count() : 0,
+                'active_ads' => Schema::hasTable('ad_slots') ? AdSlot::query()->where('is_active', true)->count() : 0,
+            ],
+            'recentMessages' => ContactMessage::query()->latest('id')->limit(4)->get(),
+            'recentSubscribers' => NewsletterSubscriber::query()->latest('id')->limit(5)->get(),
             'locales' => config('gyanorbit.locales', []),
         ]);
     }

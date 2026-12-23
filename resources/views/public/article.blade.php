@@ -217,6 +217,7 @@
                     <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-5 text-xs">
                         <span class="mr-1 font-bold text-navy">Share this article:</span>
                         <a href="https://api.whatsapp.com/send?text={{ $shareTitle }}%20{{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-emerald-600 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">WhatsApp</a>
+                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-blue-700 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">Facebook</a>
                         <a href="https://twitter.com/intent/tweet?text={{ $shareTitle }}&url={{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-navy px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">X / Twitter</a>
                         <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-sky-700 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">LinkedIn</a>
                         <a href="https://t.me/share/url?url={{ $shareUrl }}&text={{ $shareTitle }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-sky-500 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">Telegram</a>

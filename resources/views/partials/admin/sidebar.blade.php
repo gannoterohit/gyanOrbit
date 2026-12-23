@@ -51,6 +51,7 @@
             'heading' => 'Settings & Team',
             'items' => [
                 ['route' => 'admin.settings.index', 'match' => 'admin.settings.*', 'label' => 'Business Settings', 'permission' => 'settings.manage', 'icon' => 'settings'],
+                ['route' => 'admin.cookies.index', 'match' => 'admin.cookies.*', 'label' => 'Cookie Consent', 'permission' => 'settings.manage', 'icon' => 'shield-check'],
                 ['route' => 'admin.users.index', 'match' => 'admin.users.*', 'label' => 'Users', 'permission' => 'users.view', 'icon' => 'users'],
                 ['route' => 'admin.roles.index', 'match' => 'admin.roles.*', 'label' => 'Roles', 'permission' => 'roles.view', 'icon' => 'shield'],
                 ['route' => 'admin.permissions.index', 'match' => 'admin.permissions.*', 'label' => 'Permissions', 'permission' => 'roles.view', 'icon' => 'key-round'],

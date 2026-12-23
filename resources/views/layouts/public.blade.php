@@ -3,6 +3,7 @@
         ? \App\Models\Setting::query()->whereIn('key', [
             'site_name', 'site_logo_icon', 'site_favicon', 'site_apple_icon', 'default_seo_title', 'default_seo_description', 'default_seo_keywords',
             'google_analytics_id', 'google_search_console_meta', 'adsense_publisher_id',
+            'cookie_banner_enabled', 'cookie_policy_version', 'cookie_banner_text', 'cookie_expiry_days',
         ])->pluck('value', 'key')
         : collect();
     $rawFavicon = trim((string) ($seoSettings['site_favicon'] ?? '')) ?: 'images/brand/favicon.ico';
@@ -14,6 +15,11 @@
     $gaId = trim((string) ($seoSettings['google_analytics_id'] ?? ''));
     $gscMeta = trim((string) ($seoSettings['google_search_console_meta'] ?? ''));
     $adsenseId = trim((string) ($seoSettings['adsense_publisher_id'] ?? ''));
+    $cookieBannerEnabled = ($seoSettings['cookie_banner_enabled'] ?? '1') !== '0';
+    $cookiePolicyVersion = trim((string) ($seoSettings['cookie_policy_version'] ?? '')) ?: '1.0';
+    $cookieExpiryDays = max(1, min(365, (int) ($seoSettings['cookie_expiry_days'] ?? 180)));
+    $validGaId = ($gaId !== '' && preg_match('/^G-[A-Z0-9]+$/i', $gaId)) ? $gaId : '';
+    $validAdsenseId = ($adsenseId !== '' && preg_match('/^ca-pub-[0-9]+$/i', $adsenseId)) ? $adsenseId : '';
     $defaultTitle = ($seoSettings['default_seo_title'] ?? '') ?: ($seoSettings['site_name'] ?? 'GyanOrbit');
     $defaultDesc = ($seoSettings['default_seo_description'] ?? '') ?: 'Explore Knowledge. Discover More.';
     $defaultKeywords = trim((string) ($seoSettings['default_seo_keywords'] ?? ''));
@@ -28,6 +34,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', $defaultTitle)</title>
     @hasSection('robots')
         <meta name="robots" content="@yield('robots')">
@@ -62,18 +69,28 @@
         <meta name="twitter:card" content="summary">
         <meta name="twitter:image" content="{{ $defaultOgImage }}">
     @endif
-    @if ($gaId !== '' && preg_match('/^G-[A-Z0-9]+$/i', $gaId))
-        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
-        <script>
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', @json($gaId));
-        </script>
-    @endif
-    @if ($adsenseId !== '' && preg_match('/^ca-pub-[0-9]+$/i', $adsenseId))
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $adsenseId }}" crossorigin="anonymous"></script>
-    @endif
+    {{-- Google Consent Mode v2: default ALL optional storage to denied BEFORE any tracking scripts --}}
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('consent', 'default', {
+            analytics_storage: 'denied',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+            functionality_storage: 'denied',
+            personalization_storage: 'denied',
+            wait_for_update: 500
+        });
+        window.GyanOrbitCMPConfig = {
+            enabled: @json($cookieBannerEnabled),
+            version: @json($cookiePolicyVersion),
+            expiryDays: @json($cookieExpiryDays),
+            endpoint: @json(route('cookie.consent.store')),
+            gaId: @json($validGaId),
+            adsenseId: @json($validAdsenseId),
+        };
+    </script>
     @include('partials.assets')
     <link rel="stylesheet" href="{{ asset('css/app.min.css') }}?v={{ is_file(public_path('css/app.min.css')) ? filemtime(public_path('css/app.min.css')) : '1' }}">
 </head>
@@ -83,6 +100,7 @@
         @yield('content')
     </main>
     @include('partials.public.footer')
+    @include('partials.public.cookie-consent')
     @include('partials.public.mobile-bottom-nav')
     <script src="{{ asset('js/app.js') }}" defer></script>
 </body>

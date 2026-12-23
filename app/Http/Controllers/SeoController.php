@@ -8,6 +8,7 @@ use App\Models\Post;
 use App\Models\User;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\View\View;
 
 class SeoController extends Controller
 {
@@ -47,6 +48,36 @@ class SeoController extends Controller
         });
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
+    public function htmlSitemap(): View
+    {
+        $locale = app()->getLocale();
+
+        $posts = Post::query()
+            ->whereHas('translations', fn ($q) => $q->where('status', 'published')->where('no_index', false))
+            ->with(['category.translations', 'translations' => fn ($q) => $q->where('status', 'published')->where('no_index', false)])
+            ->latest('id')
+            ->get();
+
+        $categories = Category::query()
+            ->where('status', 'active')
+            ->with('translations')
+            ->orderBy('display_order')
+            ->get();
+
+        $pages = Page::query()
+            ->where('status', 'published')
+            ->with('translations')
+            ->orderBy('display_order')
+            ->get();
+
+        return view('public.sitemap', [
+            'posts' => $posts,
+            'categories' => $categories,
+            'pages' => $pages,
+            'currentLocale' => $locale,
+        ]);
     }
 
     public function robots(): Response

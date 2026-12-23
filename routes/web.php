@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\AuthorController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\Admin\ContactMessageController;
+use App\Http\Controllers\Admin\CookieManagementController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\NewsletterController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\CookieConsentController;
 use App\Http\Controllers\EngagementController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
@@ -29,9 +31,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/sitemap', [SeoController::class, 'htmlSitemap'])->name('seo.html-sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
 Route::get('/search', [HomeController::class, 'search'])->name('search');
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
+Route::post('/cookie-consent', [CookieConsentController::class, 'store'])
+    ->middleware('throttle:30,1')
+    ->name('cookie.consent.store');
 Route::post('/newsletter/subscribe', [EngagementController::class, 'subscribe'])
     ->middleware('throttle:10,1')
     ->name('newsletter.subscribe');
@@ -111,6 +117,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
             Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
             Route::post('settings/test-email', [SettingController::class, 'sendTestEmail'])->name('settings.test-email');
+            Route::get('cookies', [CookieManagementController::class, 'index'])->name('cookies.index');
+            Route::put('cookies/settings', [CookieManagementController::class, 'updateSettings'])->name('cookies.settings');
+            Route::post('cookies/items', [CookieManagementController::class, 'storeCookie'])->name('cookies.items.store');
+            Route::post('cookies/items/{item}/toggle', [CookieManagementController::class, 'toggleCookie'])->name('cookies.items.toggle');
+            Route::delete('cookies/items/{item}', [CookieManagementController::class, 'destroyCookie'])->name('cookies.items.destroy');
+            Route::get('cookies/export', [CookieManagementController::class, 'export'])->name('cookies.export');
         });
 
         Route::middleware('permission:users.view')->group(function () {

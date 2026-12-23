@@ -50,6 +50,47 @@
                     {!! \App\Support\HtmlSanitizer::clean($translation->content ?? '') !!}
                 </div>
 
+                @if ($page->slug === 'cookie-policy' && \Illuminate\Support\Facades\Schema::hasTable('cookie_items'))
+                    @php
+                        $policyCookies = \App\Models\CookieItem::query()
+                            ->where('is_active', true)
+                            ->with('category')
+                            ->orderBy('cookie_category_id')
+                            ->orderBy('name')
+                            ->get();
+                    @endphp
+                    @if ($policyCookies->isNotEmpty())
+                        <section class="mt-8 border-t border-slate-200 pt-8">
+                            <h2 class="font-serif text-2xl font-bold text-navy">Cookies Used on GyanOrbit</h2>
+                            <p class="mt-1 text-xs text-slate-600">You can review, change, or withdraw optional cookie consent anytime using the <button type="button" data-cookie-open-prefs class="font-semibold text-[#B85100] underline hover:text-navy">Cookie Settings</button> button below.</p>
+                            <div class="mt-4 overflow-x-auto border border-slate-200">
+                                <table class="min-w-full text-left text-xs">
+                                    <thead class="bg-slate-50 uppercase tracking-wide text-slate-600">
+                                        <tr>
+                                            <th class="px-4 py-3 font-bold">Cookie</th>
+                                            <th class="px-4 py-3 font-bold">Category</th>
+                                            <th class="px-4 py-3 font-bold">Provider</th>
+                                            <th class="px-4 py-3 font-bold">Duration</th>
+                                            <th class="px-4 py-3 font-bold">Purpose</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200">
+                                        @foreach ($policyCookies as $pc)
+                                            <tr>
+                                                <td class="whitespace-nowrap px-4 py-3 font-mono font-bold text-navy">{{ $pc->name }}</td>
+                                                <td class="whitespace-nowrap px-4 py-3 text-slate-700">{{ $pc->category?->name ?? '—' }}</td>
+                                                <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ $pc->provider }}</td>
+                                                <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ $pc->duration }}</td>
+                                                <td class="px-4 py-3 text-slate-600">{{ $pc->purpose ?: '—' }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    @endif
+                @endif
+
                 @if ($page->slug === 'contact-us')
                     @if (session('contact_status'))
                         <div class="mt-6 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">

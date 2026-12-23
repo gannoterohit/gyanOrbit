@@ -88,7 +88,9 @@
                 <span>|</span>
                 <a class="hover:text-white" href="{{ route('page.show', 'cookie-policy') }}">Cookie Policy</a>
                 <span>|</span>
-                <a class="hover:text-white" href="{{ route('seo.sitemap') }}">Sitemap</a>
+                <button type="button" data-cookie-open-prefs class="hover:text-white">Cookie Settings</button>
+                <span>|</span>
+                <a class="hover:text-white" href="{{ route('seo.html-sitemap') }}">Sitemap</a>
             </div>
         </div>
     </div>
