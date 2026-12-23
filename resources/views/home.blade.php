@@ -95,11 +95,11 @@
                                 @if ($leadPost->category)
                                     <a href="{{ route('category.show', $leadPost->category->slug) }}" class="font-bold uppercase tracking-[0.12em] text-[#B85100] hover:text-navy">{{ $leadPost->category->displayName($currentLocale) }}</a>
                                 @endif
-                                <span class="text-slate-300">•</span>
-                                <span class="text-slate-500">{{ $leadRead }} min read</span>
+                                <span class="text-slate-400">•</span>
+                                <span class="text-slate-600">{{ $leadRead }} min read</span>
                                 @if ($leadTr->published_at)
-                                    <span class="text-slate-300">•</span>
-                                    <span class="text-slate-500">{{ $leadTr->published_at->format('M d, Y') }}</span>
+                                    <span class="text-slate-400">•</span>
+                                    <span class="text-slate-600">{{ $leadTr->published_at->format('M d, Y') }}</span>
                                 @endif
                             </div>
                             <h2 class="mt-2.5 font-serif text-3xl font-bold leading-[1.15] tracking-tight text-navy transition group-hover:text-brand sm:text-4xl lg:text-[2.75rem]">
@@ -126,7 +126,7 @@
                                 <span class="h-2 w-2 rounded-full bg-brand"></span>
                                 Top Stories
                             </h2>
-                            <a href="{{ route('search') }}" class="text-xs font-semibold text-slate-500 transition hover:text-brand">All &rarr;</a>
+                            <a href="{{ route('search') }}" class="text-xs font-semibold text-slate-600 transition hover:text-[#B85100]">All &rarr;</a>
                         </div>
 
                         <div class="divide-y divide-slate-200">
@@ -138,13 +138,13 @@
                                 @endphp
                                 <article class="group py-5 first:pt-2">
                                     <a href="{{ route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]) }}" class="flex items-start gap-4">
-                                        <span class="font-serif text-3xl font-bold leading-none text-slate-400 transition group-hover:text-brand">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                                        <span class="font-serif text-3xl font-bold leading-none text-slate-500 transition group-hover:text-[#B85100]">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</span>
                                         <div class="min-w-0 flex-1">
                                             @if ($post->category)
                                                 <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#B85100]">{{ $post->category->displayName($currentLocale) }}</p>
                                             @endif
                                             <h3 class="mt-1 font-serif text-lg font-bold leading-snug text-navy transition group-hover:text-brand">{{ $tr->title }}</h3>
-                                            <p class="mt-1.5 text-xs text-slate-500">{{ $readMin }} min read @if($tr->published_at) · {{ $tr->published_at->format('M d') }} @endif</p>
+                                            <p class="mt-1.5 text-xs text-slate-600">{{ $readMin }} min read @if($tr->published_at) · {{ $tr->published_at->format('M d') }} @endif</p>
                                         </div>
                                         @if ($post->featuredMedia)
                                             <img class="h-16 w-20 shrink-0 rounded-none object-cover" src="{{ $post->featuredMedia->url() }}" alt="{{ $tr->featured_image_alt ?: $tr->title }}" loading="lazy">
@@ -211,11 +211,17 @@
                                 @if ($tr->excerpt)
                                     <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">{{ $tr->excerpt }}</p>
                                 @endif
-                                <div class="mt-auto flex items-center justify-between pt-4 text-xs text-slate-500">
-                                    <span class="font-semibold text-navy/80">{{ $post->author?->name ?? 'GyanOrbit' }}</span>
-                                    @if ($tr->published_at)
-                                        <span>{{ $tr->published_at->format('M d, Y') }}</span>
-                                    @endif
+                                <div class="mt-auto flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs text-slate-600">
+                                    <div class="min-w-0 truncate">
+                                        <span class="font-semibold text-navy/80">{{ $post->author?->name ?? 'GyanOrbit' }}</span>
+                                        @if ($tr->published_at)
+                                            <span class="mx-1 text-slate-300">·</span>
+                                            <span>{{ $tr->published_at->format('M d, Y') }}</span>
+                                        @endif
+                                    </div>
+                                    <a href="{{ route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]) }}" aria-label="Read {{ $tr->title }}" class="grid h-7 w-7 shrink-0 place-items-center rounded-none border border-slate-200 text-navy transition group-hover:border-brand group-hover:bg-brand group-hover:text-white">
+                                        <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+                                    </a>
                                 </div>
                             </div>
                         </article>
@@ -226,23 +232,23 @@
     @endif
 
     {{-- BAND 3: Deep Navy High-Contrast Band — Newsletter + Editor's Picks --}}
-    <section class="bg-navy-deep py-14 text-white sm:py-16">
+    <section id="newsletter" class="bg-navy-deep py-14 text-white sm:py-16">
         <div class="go-container">
             <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
                 <div class="lg:col-span-5">
-                    <span class="inline-flex items-center gap-1.5 rounded-none bg-brand/20 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
+                    <span class="inline-flex items-center gap-1.5 rounded-none bg-[#B85100] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
                         <i data-lucide="mail" class="h-3.5 w-3.5"></i>
                         Weekly Digest
                     </span>
                     <h2 class="fluid-h2 mt-4 font-serif font-bold leading-tight">Get smarter every week with GyanOrbit.</h2>
-                    <p class="mt-3 text-sm leading-relaxed text-white/75 sm:text-base">Practical guides on AI, career, finance, and digital safety — in English, हिन्दी, and Hinglish. Zero spam.</p>
+                    <p class="mt-3 text-sm leading-relaxed text-white/85 sm:text-base">Practical guides on AI, career, finance, and digital safety — in English, हिन्दी, and Hinglish. Zero spam.</p>
                     <form action="{{ route('newsletter.subscribe') }}" method="post" class="mt-6 flex max-w-md flex-col gap-2.5 sm:flex-row">
                         @csrf
                         <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
-                        <input class="flex-1 rounded-none border-0 bg-white px-4 py-3 text-sm text-navy placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand" type="email" name="email" placeholder="you@example.com" required>
-                        <button class="shrink-0 rounded-none bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark" type="submit">Subscribe</button>
+                        <input class="flex-1 rounded-none border-0 bg-white px-4 py-3 text-sm text-navy placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand" type="email" name="email" placeholder="you@example.com" required>
+                        <button class="shrink-0 rounded-none bg-[#B85100] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#994300]" type="submit">Subscribe</button>
                     </form>
-                    <p class="mt-2.5 text-[11px] text-white/75">
+                    <p class="mt-2.5 text-[11px] text-white/85">
                         Unsubscribe anytime. By subscribing you agree to our
                         <a href="{{ route('page.show', 'privacy-policy') }}" class="underline hover:text-white">Privacy Policy</a>.
                     </p>
@@ -296,7 +302,7 @@
                         <div class="{{ $sIdx > 0 ? 'border-t border-slate-200 pt-12' : '' }}">
                             <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
                                 <div>
-                                    <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-brand">
+                                    <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#B85100]">
                                         <i data-lucide="{{ $categoryIcons[$spotCat->slug] ?? 'folder' }}" class="h-3.5 w-3.5"></i>
                                         Topic Spotlight
                                     </p>
@@ -323,8 +329,8 @@
                                         </div>
                                     </a>
                                     <div class="mt-4">
-                                        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                                            <span class="font-bold uppercase tracking-[0.12em] text-brand">{{ $spotCat->displayName($currentLocale) }}</span>
+                                        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                                            <span class="font-bold uppercase tracking-[0.12em] text-[#B85100]">{{ $spotCat->displayName($currentLocale) }}</span>
                                             <span>·</span>
                                             <span>{{ $slRead }} min read</span>
                                             @if ($slTr->published_at)
@@ -338,7 +344,7 @@
                                         @if ($slTr->excerpt)
                                             <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600 sm:text-base">{{ $slTr->excerpt }}</p>
                                         @endif
-                                        <a href="{{ route('article.show', ['locale' => strtolower($slTr->locale), 'slug' => $slTr->slug]) }}" class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-brand transition hover:text-navy">
+                                        <a href="{{ route('article.show', ['locale' => strtolower($slTr->locale), 'slug' => $slTr->slug]) }}" class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#B85100] transition hover:text-navy">
                                             {{ __('site.read_article') }}
                                             <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
                                         </a>
@@ -356,14 +362,14 @@
                                             <article class="group py-5 first:pt-4 lg:first:pt-0">
                                                 <a href="{{ route('article.show', ['locale' => strtolower($srTr->locale), 'slug' => $srTr->slug]) }}" class="flex items-start gap-4">
                                                     @if ($srPost->featuredMedia)
-                                                        <img class="h-20 w-28 shrink-0 rounded-none object-cover" src="{{ $srPost->featuredMedia->url() }}" alt="{{ $srTr->featured_image_alt ?: $srTr->title }}" loading="lazy">
+                                                        <img class="h-16 w-24 shrink-0 rounded-none object-cover sm:h-20 sm:w-28" src="{{ $srPost->featuredMedia->url() }}" alt="{{ $srTr->featured_image_alt ?: $srTr->title }}" loading="lazy">
                                                     @endif
                                                     <div class="min-w-0 flex-1">
                                                         <h3 class="font-serif text-lg font-bold leading-snug text-navy transition group-hover:text-brand">{{ $srTr->title }}</h3>
                                                         @if ($srTr->excerpt)
                                                             <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">{{ $srTr->excerpt }}</p>
                                                         @endif
-                                                        <p class="mt-2 text-[11px] text-slate-500">{{ $srRead }} min read @if($srTr->published_at) · {{ $srTr->published_at->format('M d, Y') }} @endif</p>
+                                                        <p class="mt-2 text-[11px] text-slate-600">{{ $srRead }} min read @if($srTr->published_at) · {{ $srTr->published_at->format('M d, Y') }} @endif</p>
                                                     </div>
                                                 </a>
                                             </article>
@@ -383,8 +389,15 @@
         </section>
     @endif
 
-    {{-- BAND 5: Most Read Showcase (Soft Paper Surface) --}}
+    {{-- BAND 5: Most Read Showcase (Featured Overlay Card + Ranked List) --}}
     @if ($popular->isNotEmpty())
+        @php
+            $popLead = $popular->first();
+            $popRest = $popular->slice(1)->values();
+            $plTr = $popLead['translation'];
+            $plPost = $popLead['post'];
+            $plRead = \App\Support\ReadingTime::minutes($plTr->content ?? '');
+        @endphp
         <section class="border-y border-slate-200/80 bg-[#F5F6F8] py-14 sm:py-16">
             <div class="go-container">
                 <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -392,33 +405,66 @@
                         <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B85100]">Reader Favorites</p>
                         <h2 class="fluid-h2 mt-1 font-serif font-bold tracking-tight text-navy">{{ __('site.popular_articles') }}</h2>
                     </div>
-                    <a href="{{ route('search') }}" class="text-xs font-semibold text-slate-600 transition hover:text-brand">View full archive &rarr;</a>
+                    <a href="{{ route('search', ['sort' => 'popular']) }}" class="text-xs font-semibold text-slate-600 transition hover:text-brand">View full archive &rarr;</a>
                 </div>
 
-                <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-5">
-                    @foreach ($popular as $pIdx => $pItem)
-                        @php
-                            $pTr = $pItem['translation'];
-                            $pPost = $pItem['post'];
-                        @endphp
-                        <article class="group flex flex-col justify-between rounded-none border border-slate-200 bg-white p-5 transition hover:border-brand hover:shadow-md">
-                            <div>
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="font-serif text-3xl font-bold leading-none text-brand/25 transition group-hover:text-brand">{{ str_pad((string) ($pIdx + 1), 2, '0', STR_PAD_LEFT) }}</span>
-                                    @if ($pPost->category)
-                                        <span class="truncate text-[10px] font-bold uppercase tracking-[0.1em] text-slate-500">{{ \Illuminate\Support\Str::before($pPost->category->displayName($currentLocale), ' &') }}</span>
+                <div class="grid gap-6 lg:grid-cols-12 lg:items-stretch">
+                    {{-- Left: Most Read Featured Overlay Card --}}
+                    <article class="group relative flex min-h-[280px] flex-col justify-end overflow-hidden rounded-none bg-navy-deep sm:min-h-[340px] lg:col-span-7">
+                        @if ($plPost->featuredMedia)
+                            <img class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" src="{{ $plPost->featuredMedia->url() }}" alt="{{ $plTr->featured_image_alt ?: $plTr->title }}" loading="lazy">
+                        @endif
+                        <div class="absolute inset-0 bg-gradient-to-t from-navy-deep/95 via-navy-deep/65 to-navy-deep/15"></div>
+                        <div class="relative z-10 flex flex-col justify-end p-6 sm:p-8">
+                            <span class="mb-3 inline-flex w-fit items-center gap-1.5 rounded-none bg-[#B85100] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white">
+                                <i data-lucide="trending-up" class="h-3 w-3"></i>
+                                Most Read
+                            </span>
+                            <h3 class="max-w-xl font-serif text-2xl font-bold leading-snug text-white sm:text-3xl">
+                                <a href="{{ route('article.show', ['locale' => strtolower($plTr->locale), 'slug' => $plTr->slug]) }}" class="hover:text-amber-300">{{ $plTr->title }}</a>
+                            </h3>
+                            @if ($plTr->excerpt)
+                                <p class="mt-2.5 line-clamp-2 max-w-lg text-sm leading-relaxed text-white/85">{{ $plTr->excerpt }}</p>
+                            @endif
+                            <div class="mt-5 flex items-center justify-between gap-4 border-t border-white/15 pt-4 text-xs text-white/80">
+                                <span>
+                                    @if ($plTr->published_at) {{ $plTr->published_at->format('M d, Y') }} · @endif
+                                    {{ $plRead }} min read
+                                </span>
+                                <a href="{{ route('article.show', ['locale' => strtolower($plTr->locale), 'slug' => $plTr->slug]) }}" aria-label="Read {{ $plTr->title }}" class="grid h-9 w-9 place-items-center rounded-none bg-white text-navy transition group-hover:bg-brand group-hover:text-white">
+                                    <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+
+                    {{-- Right: Ranked Thumbnail List --}}
+                    <div class="flex flex-col justify-between divide-y divide-slate-200 border border-slate-200 bg-white lg:col-span-5">
+                        @foreach ($popRest as $pIdx => $pItem)
+                            @php
+                                $pTr = $pItem['translation'];
+                                $pPost = $pItem['post'];
+                                $pRead = \App\Support\ReadingTime::minutes($pTr->content ?? '');
+                            @endphp
+                            <article class="group flex flex-1 items-center gap-4 p-4 transition hover:bg-paper/70 sm:px-5">
+                                <span class="w-7 shrink-0 font-serif text-2xl font-bold leading-none text-slate-500 transition group-hover:text-[#B85100]">{{ str_pad((string) ($pIdx + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                                <a href="{{ route('article.show', ['locale' => strtolower($pTr->locale), 'slug' => $pTr->slug]) }}" class="h-16 w-24 shrink-0 overflow-hidden rounded-none bg-slate-100">
+                                    @if ($pPost->featuredMedia)
+                                        <img class="h-full w-full object-cover transition duration-300 group-hover:scale-105" src="{{ $pPost->featuredMedia->url() }}" alt="{{ $pTr->featured_image_alt ?: $pTr->title }}" loading="lazy">
                                     @endif
+                                </a>
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="line-clamp-2 font-serif text-base font-bold leading-snug text-navy transition group-hover:text-brand">
+                                        <a href="{{ route('article.show', ['locale' => strtolower($pTr->locale), 'slug' => $pTr->slug]) }}">{{ $pTr->title }}</a>
+                                    </h3>
+                                    <p class="mt-1 text-[11px] text-slate-600">
+                                        @if ($pTr->published_at) {{ $pTr->published_at->format('M d, Y') }} · @endif
+                                        {{ $pRead }} min read
+                                    </p>
                                 </div>
-                                <h3 class="mt-4 font-serif text-lg font-bold leading-snug text-navy transition group-hover:text-brand">
-                                    <a href="{{ route('article.show', ['locale' => strtolower($pTr->locale), 'slug' => $pTr->slug]) }}">{{ $pTr->title }}</a>
-                                </h3>
-                            </div>
-                            <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] text-slate-500">
-                                <span>{{ $pPost->author?->name ?? 'GyanOrbit' }}</span>
-                                <a href="{{ route('article.show', ['locale' => strtolower($pTr->locale), 'slug' => $pTr->slug]) }}" class="font-semibold text-brand">Read &rarr;</a>
-                            </div>
-                        </article>
-                    @endforeach
+                            </article>
+                        @endforeach
+                    </div>
                 </div>
             </div>
         </section>

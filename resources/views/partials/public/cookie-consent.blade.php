@@ -9,10 +9,10 @@
 
 @if ($cmpEnabled)
     {{-- Initial Cookie Consent Banner --}}
-    <div data-cookie-banner class="fixed inset-x-0 bottom-14 z-50 hidden border-t-2 border-brand bg-navy-deep text-white shadow-2xl lg:bottom-0" role="region" aria-label="Cookie consent">
-        <div class="go-container flex flex-col items-start justify-between gap-4 py-4 lg:flex-row lg:items-center">
+    <div data-cookie-banner class="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-50 hidden border-t-2 border-brand bg-navy-deep text-white shadow-2xl lg:bottom-0" role="region" aria-label="Cookie consent">
+        <div class="go-container flex flex-col items-stretch justify-between gap-3 py-3 sm:py-4 lg:flex-row lg:items-center lg:gap-4">
             <div class="min-w-0 flex-1">
-                <p class="text-xs font-bold uppercase tracking-[0.14em] text-brand">Your Privacy Choices</p>
+                <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-brand sm:text-xs">Your Privacy Choices</p>
                 <p class="mt-1 text-xs leading-relaxed text-white/90 sm:text-sm">
                     {{ $cmpText }}
                     <a href="{{ route('page.show', 'cookie-policy') }}" class="font-semibold text-white underline underline-offset-2 hover:text-brand">Cookie Policy</a>
@@ -20,10 +20,10 @@
                     <a href="{{ route('page.show', 'privacy-policy') }}" class="font-semibold text-white underline underline-offset-2 hover:text-brand">Privacy Policy</a>
                 </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <button type="button" data-cookie-open-prefs class="min-h-[40px] border border-white/30 px-3.5 py-2 text-xs font-semibold text-white transition hover:border-white">Customize Preferences</button>
-                <button type="button" data-cookie-essential class="min-h-[40px] border border-white/30 px-3.5 py-2 text-xs font-semibold text-white transition hover:border-white">Essential Only</button>
-                <button type="button" data-cookie-accept-all class="min-h-[40px] bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-dark">Accept All</button>
+            <div class="grid grid-cols-[1fr_1fr_auto] items-center gap-2 sm:flex sm:flex-wrap">
+                <button type="button" data-cookie-open-prefs class="col-span-3 min-h-[40px] border border-white/30 px-3 py-2 text-xs font-semibold text-white transition hover:border-white sm:col-auto sm:px-3.5">Customize Preferences</button>
+                <button type="button" data-cookie-essential class="min-h-[40px] border border-white/30 px-3 py-2 text-xs font-semibold text-white transition hover:border-white sm:px-3.5">Essential Only</button>
+                <button type="button" data-cookie-accept-all class="min-h-[40px] bg-[#B85100] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#994300] sm:px-4">Accept All</button>
                 <button type="button" data-cookie-dismiss-banner aria-label="Close cookie banner" title="Close" class="grid h-10 w-10 shrink-0 place-items-center border border-white/30 text-white transition hover:border-white hover:bg-white/10">
                     <i data-lucide="x" class="h-4 w-4"></i>
                 </button>
@@ -92,13 +92,11 @@
             </label>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-paper px-5 py-3.5">
-            <button type="button" data-cookie-essential class="min-h-[40px] border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-navy hover:border-brand hover:text-brand">Reject Optional</button>
-            <div class="flex flex-wrap gap-2">
-                <button type="button" data-cookie-close class="min-h-[40px] border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-navy hover:border-navy">Cancel</button>
-                <button type="button" data-cookie-save class="min-h-[40px] bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-brand">Save My Preferences</button>
-                <button type="button" data-cookie-accept-all class="min-h-[40px] bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark">Accept All</button>
-            </div>
+        <div class="grid grid-cols-2 gap-2 border-t border-slate-200 bg-paper px-4 py-3.5 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:px-5">
+            <button type="button" data-cookie-essential class="min-h-[40px] border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-navy hover:border-brand hover:text-[#B85100] sm:px-3.5">Reject Optional</button>
+            <button type="button" data-cookie-close class="min-h-[40px] border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-navy hover:border-navy sm:px-4">Cancel</button>
+            <button type="button" data-cookie-save class="min-h-[40px] bg-navy px-3 py-2 text-xs font-bold text-white hover:bg-[#B85100] sm:px-4">Save My Preferences</button>
+            <button type="button" data-cookie-accept-all class="min-h-[40px] bg-[#B85100] px-3 py-2 text-xs font-bold text-white hover:bg-[#994300] sm:px-4">Accept All</button>
         </div>
     </div>
 </div>

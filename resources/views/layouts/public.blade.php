@@ -100,6 +100,7 @@
     <link rel="stylesheet" href="{{ asset('css/app.min.css') }}?v={{ is_file(public_path('css/app.min.css')) ? filemtime(public_path('css/app.min.css')) : '1' }}">
 </head>
 <body class="min-h-screen bg-paper pb-16 font-sans text-ink antialiased lg:pb-0">
+    <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
     @if ($announcementEnabled && $announcementText !== '')
         <div class="bg-navy-deep px-4 py-2 text-center text-xs font-medium text-white">
             <div class="go-container flex flex-wrap items-center justify-center gap-2">

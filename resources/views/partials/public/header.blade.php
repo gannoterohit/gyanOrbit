@@ -7,21 +7,21 @@
     $headerBrand = ($headerSettings['site_name'] ?? '') ?: 'GyanOrbit';
     $headerLogo = asset(($headerSettings['site_logo'] ?? '') ?: 'images/brand/gyanorbit-logo-720x180.png');
 @endphp
-<header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+<header class="sticky top-0 z-40 border-b border-slate-200 bg-white shadow-[0_4px_16px_-4px_rgba(23,43,77,0.12)]">
     <div class="go-container flex items-center justify-between gap-2 py-3 sm:gap-4">
         <a href="{{ route('home') }}" class="flex min-w-0 shrink-0 items-center" aria-label="{{ $headerBrand }}">
             <img src="{{ $headerLogo }}" alt="{{ $headerBrand }}" width="120" height="40" class="h-8 w-auto object-contain sm:h-10">
         </a>
 
-        <nav class="hidden items-center gap-7 text-sm font-semibold text-navy/80 lg:flex" aria-label="Primary">
-            <a class="transition hover:text-brand {{ request()->routeIs('home') ? 'text-brand' : '' }}" href="{{ route('home') }}">{{ __('site.home') }}</a>
-            <a class="transition hover:text-brand" href="{{ route('home') }}#categories">{{ __('site.categories') }}</a>
-            <a class="transition hover:text-brand {{ request()->routeIs('search') ? 'text-brand' : '' }}" href="{{ route('search') }}">{{ __('site.latest') }}</a>
-            <a class="transition hover:text-brand" href="{{ route('page.show', 'about-us') }}">About</a>
-            <a class="transition hover:text-brand" href="{{ route('page.show', 'contact-us') }}">Contact</a>
+        <nav class="hidden items-center gap-7 text-sm font-semibold text-navy/85 lg:flex" aria-label="Primary">
+            <a class="transition hover:text-[#B85100] {{ request()->routeIs('home') ? 'text-[#B85100]' : '' }}" href="{{ route('home') }}">{{ __('site.home') }}</a>
+            <a class="transition hover:text-[#B85100]" href="{{ route('home') }}#categories">{{ __('site.categories') }}</a>
+            <a class="transition hover:text-[#B85100] {{ request()->routeIs('search') ? 'text-[#B85100]' : '' }}" href="{{ route('search') }}">{{ __('site.latest') }}</a>
+            <a class="transition hover:text-[#B85100]" href="{{ route('page.show', 'about-us') }}">About</a>
+            <a class="transition hover:text-[#B85100]" href="{{ route('page.show', 'contact-us') }}">Contact</a>
         </nav>
 
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
             <form class="relative hidden xl:block" action="{{ route('search') }}" method="get" role="search" data-live-search data-suggest-url="{{ route('search.suggest') }}">
                 <label class="sr-only" for="site-search">{{ __('site.search_button') }}</label>
                 <div class="relative">
@@ -61,7 +61,10 @@
                 </div>
             </div>
 
-            <a class="hidden rounded-none bg-navy px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-brand lg:inline-flex" href="{{ route('admin.login') }}">{{ __('site.admin') }}</a>
+            <a class="hidden items-center gap-1.5 rounded-none bg-navy px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-brand lg:inline-flex" href="{{ route('home') }}#newsletter">
+                Subscribe
+                <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+            </a>
 
             <button class="touch-target inline-flex h-10 w-10 items-center justify-center rounded-none border border-slate-200 text-navy transition hover:border-brand hover:text-brand lg:hidden" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu">
                 <i data-lucide="menu" class="h-4 w-4"></i>
@@ -82,7 +85,10 @@
             <a class="rounded-none px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('home') }}#categories">{{ __('site.categories') }}</a>
             <a class="rounded-none px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('page.show', 'about-us') }}">About Us</a>
             <a class="rounded-none px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('page.show', 'contact-us') }}">Contact Us</a>
-            <a class="mt-2 rounded-none bg-navy px-4 py-2.5 text-center text-white hover:bg-brand" href="{{ route('admin.login') }}">{{ __('site.admin') }}</a>
+            <a class="mt-2 inline-flex items-center justify-center gap-1.5 rounded-none bg-navy px-4 py-2.5 text-center text-white hover:bg-brand" href="{{ route('home') }}#newsletter">
+                Subscribe
+                <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+            </a>
         </nav>
     </div>
 </header>

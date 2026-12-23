@@ -32,7 +32,7 @@
                 <span class="font-serif text-2xl font-bold">{{ $siteBrand }}</span>
             </a>
             <p class="mt-3 text-sm leading-relaxed text-white/85">{{ ($footerSettings['site_tagline'] ?? '') ?: config('gyanorbit.tagline') }}</p>
-            <p class="mt-2 text-xs leading-relaxed text-white/75">{{ __('site.footer_note') }}</p>
+            <p class="mt-2 text-xs leading-relaxed text-white/85">{{ __('site.footer_note') }}</p>
             @if ($socialLinks->isNotEmpty())
                 <div class="mt-4 flex flex-wrap gap-2">
                     @foreach ($socialLinks as $key => [$label, $icon])
@@ -46,7 +46,7 @@
 
         <div>
             <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-brand">Quick Links</h3>
-            <ul class="mt-4 grid gap-2 text-sm text-white/75">
+            <ul class="mt-4 grid gap-2 text-sm text-white/85">
                 <li><a class="transition hover:text-brand" href="{{ route('home') }}">&rsaquo; {{ __('site.home') }}</a></li>
                 <li><a class="transition hover:text-brand" href="{{ route('search') }}">&rsaquo; {{ __('site.latest') }}</a></li>
                 @foreach ($footerPages->take(4) as $fp)
@@ -58,7 +58,7 @@
         @if ($footerCategories->isNotEmpty())
             <div>
                 <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-brand">{{ __('site.categories') }}</h3>
-                <ul class="mt-4 grid gap-2 text-sm text-white/75">
+                <ul class="mt-4 grid gap-2 text-sm text-white/85">
                     @foreach ($footerCategories as $fc)
                         <li><a class="transition hover:text-brand" href="{{ route('category.show', $fc->slug) }}">&rsaquo; {{ $fc->displayName($footerLocale) }}</a></li>
                     @endforeach
@@ -68,7 +68,7 @@
 
         <div>
             <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-brand">Contact Us</h3>
-            <ul class="mt-4 grid gap-2.5 text-sm text-white/75">
+            <ul class="mt-4 grid gap-2.5 text-sm text-white/85">
                 @if (! empty($footerSettings['contact_email']))
                     <li class="flex items-center gap-2"><i data-lucide="mail" class="h-4 w-4 text-brand"></i> <a class="hover:text-brand" href="mailto:{{ $footerSettings['contact_email'] }}">{{ $footerSettings['contact_email'] }}</a></li>
                 @endif
@@ -91,6 +91,8 @@
                 <button type="button" data-cookie-open-prefs class="hover:text-white">Cookie Settings</button>
                 <span>|</span>
                 <a class="hover:text-white" href="{{ route('seo.html-sitemap') }}">Sitemap</a>
+                <span>|</span>
+                <a class="hover:text-white" href="{{ route('admin.login') }}">{{ __('site.admin') }}</a>
             </div>
         </div>
     </div>

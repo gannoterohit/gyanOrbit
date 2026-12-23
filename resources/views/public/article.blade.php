@@ -81,7 +81,6 @@
             'lifestyle-general-knowledge' => ['heart', 'text-rose-500 bg-rose-50'],
         ];
     @endphp
-    <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
 
     <article class="go-container py-7">
         {{-- Breadcrumb --}}
