@@ -36,6 +36,7 @@ Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap
 Route::get('/sitemap', [SeoController::class, 'htmlSitemap'])->name('seo.html-sitemap');
 Route::get('/feed.xml', [SeoController::class, 'feed'])->name('seo.feed');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/llms.txt', [SeoController::class, 'llms'])->name('seo.llms');
 Route::get('/search', [HomeController::class, 'search'])->name('search');
 Route::get('/api/search-suggest', [HomeController::class, 'searchSuggest'])
     ->middleware('throttle:60,1')

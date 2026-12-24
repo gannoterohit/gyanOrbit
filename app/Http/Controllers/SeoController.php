@@ -109,4 +109,77 @@ class SeoController extends Controller
 
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
+
+    public function llms(): Response
+    {
+        $text = Cache::remember('gyanorbit.llms.txt', 3600, function (): string {
+            $siteName = trim((string) \App\Models\Setting::value('site_name', 'GyanOrbit')) ?: 'GyanOrbit';
+            $tagline = trim((string) \App\Models\Setting::value('site_tagline', 'Explore Knowledge. Discover More.')) ?: 'Explore Knowledge. Discover More.';
+            $description = trim((string) \App\Models\Setting::value('site_description', 'Multilingual knowledge platform publishing practical guides in English, Hindi, and Hinglish.'));
+
+            $lines = [
+                "# {$siteName}",
+                '',
+                "> {$tagline} {$description}",
+                '',
+                '## Categories',
+            ];
+
+            $categories = Category::query()
+                ->where('status', 'active')
+                ->with('translations')
+                ->orderBy('display_order')
+                ->get();
+
+            foreach ($categories as $cat) {
+                $name = $cat->displayName('en');
+                $desc = trim((string) ($cat->translation('en')?->description ?? ''));
+                $lines[] = "- [{$name}](".route('category.show', $cat->slug).')'.($desc !== '' ? ": {$desc}" : '');
+            }
+
+            $lines[] = '';
+            $lines[] = '## Trust & Policy Pages';
+
+            $pages = Page::query()
+                ->where('status', 'published')
+                ->with('translations')
+                ->orderBy('display_order')
+                ->get();
+
+            foreach ($pages as $page) {
+                $title = $page->translation('en')?->title ?? $page->slug;
+                $lines[] = "- [{$title}](".route('page.show', $page->slug).')';
+            }
+
+            $lines[] = '';
+            $lines[] = '## Latest Published Articles';
+
+            $posts = Post::query()
+                ->whereHas('translations', fn ($q) => $q->where('status', 'published')->where('no_index', false))
+                ->with(['translations' => fn ($q) => $q->where('status', 'published')->where('no_index', false)])
+                ->latest('id')
+                ->limit(30)
+                ->get();
+
+            foreach ($posts as $post) {
+                $tr = $post->translations->firstWhere('locale', 'en') ?? $post->translations->first();
+                if (! $tr) {
+                    continue;
+                }
+                $url = route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]);
+                $excerpt = trim((string) ($tr->excerpt ?? ''));
+                $lines[] = "- [{$tr->title}]({$url})".($excerpt !== '' ? ": {$excerpt}" : '');
+            }
+
+            $lines[] = '';
+            $lines[] = '## Feeds & Sitemaps';
+            $lines[] = '- [XML Sitemap]('.route('seo.sitemap').')';
+            $lines[] = '- [HTML Sitemap]('.route('seo.html-sitemap').')';
+            $lines[] = '- [RSS Feed]('.route('seo.feed').')';
+
+            return implode("\n", $lines)."\n";
+        });
+
+        return response($text, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
 }

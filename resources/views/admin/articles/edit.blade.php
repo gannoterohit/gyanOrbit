@@ -187,6 +187,23 @@
                         <p data-seo-preview-title class="mt-0.5 truncate text-lg font-medium text-[#1a0dab]">{{ $translation?->seo_title ?: $translation?->title ?: 'Article Title — GyanOrbit' }}</p>
                         <p data-seo-preview-desc class="mt-0.5 line-clamp-2 text-xs leading-relaxed text-slate-600">{{ $translation?->seo_description ?: $translation?->excerpt ?: 'Write a clear SEO meta description to preview how your article appears in Google Search results.' }}</p>
                     </div>
+
+                    {{-- Live In-Editor SEO Checklist --}}
+                    <div class="border border-slate-200 bg-paper/70 p-4" data-seo-checklist>
+                        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-navy">On-Page SEO Checklist</p>
+                            <span data-seo-score class="border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-navy">0 / 7 passed</span>
+                        </div>
+                        <ul class="grid gap-1.5 text-xs text-ink/75 sm:grid-cols-2">
+                            <li data-seo-check="title" class="flex items-center gap-2"><span data-dot class="inline-block h-2 w-2 shrink-0 bg-slate-300"></span>Article title added</li>
+                            <li data-seo-check="excerpt" class="flex items-center gap-2"><span data-dot class="inline-block h-2 w-2 shrink-0 bg-slate-300"></span>Short excerpt written</li>
+                            <li data-seo-check="seo_title" class="flex items-center gap-2"><span data-dot class="inline-block h-2 w-2 shrink-0 bg-slate-300"></span>SEO title (30–65 chars)</li>
+                            <li data-seo-check="seo_desc" class="flex items-center gap-2"><span data-dot class="inline-block h-2 w-2 shrink-0 bg-slate-300"></span>Meta description (70–165 chars)</li>
+                            <li data-seo-check="alt" class="flex items-center gap-2"><span data-dot class="inline-block h-2 w-2 shrink-0 bg-slate-300"></span>Featured image alt text</li>
+                            <li data-seo-check="words" class="flex items-center gap-2"><span data-dot class="inline-block h-2 w-2 shrink-0 bg-slate-300"></span>Content length ≥ 300 words</li>
+                            <li data-seo-check="headings" class="flex items-center gap-2"><span data-dot class="inline-block h-2 w-2 shrink-0 bg-slate-300"></span>Uses H2/H3 subheadings</li>
+                        </ul>
+                    </div>
                 </div>
 
                 <div class="flex items-center justify-between border-t border-slate-200 bg-paper/50 px-5 py-3.5">

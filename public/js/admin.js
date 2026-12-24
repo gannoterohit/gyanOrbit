@@ -244,6 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const html = quill.root.innerHTML;
             textarea.value = html === '<p><br></p>' ? '' : html;
             updateStats();
+            window.dispatchEvent(new Event('seo-checklist-refresh'));
         });
 
         instances.push({ quill, textarea });
@@ -360,5 +361,67 @@ document.addEventListener('DOMContentLoaded', () => {
         [titleInput, seoTitleInput, excerptInput, seoDescInput, slugInput].forEach((el) => {
             el?.addEventListener('input', syncPreview);
         });
+    }
+
+    const checklist = document.querySelector('[data-seo-checklist]');
+    if (checklist) {
+        const scoreBadge = checklist.querySelector('[data-seo-score]');
+        const titleEl = document.querySelector('#title');
+        const excerptEl = document.querySelector('#excerpt');
+        const seoTitleEl = document.querySelector('#seo_title');
+        const seoDescEl = document.querySelector('#seo_description');
+        const altEl = document.querySelector('#featured_image_alt');
+        const contentEl = document.querySelector('#content');
+
+        const evaluateChecklist = () => {
+            const titleVal = (titleEl?.value || '').trim();
+            const excerptVal = (excerptEl?.value || '').trim();
+            const seoTitleVal = (seoTitleEl?.value || titleVal).trim();
+            const seoDescVal = (seoDescEl?.value || excerptVal).trim();
+            const altVal = (altEl?.value || '').trim();
+            const rawHtml = contentEl?.value || '';
+            const plainText = rawHtml.replace(/<[^>]*>/g, ' ').replace(/\s+/gu, ' ').trim();
+            const words = plainText === '' ? 0 : plainText.split(/\s+/u).filter(Boolean).length;
+            const hasHeading = /<h[23]\b/i.test(rawHtml);
+
+            const rules = {
+                title: titleVal.length >= 10,
+                excerpt: excerptVal.length >= 20,
+                seo_title: seoTitleVal.length >= 30 && seoTitleVal.length <= 65,
+                seo_desc: seoDescVal.length >= 70 && seoDescVal.length <= 165,
+                alt: altVal.length >= 3,
+                words: words >= 300,
+                headings: hasHeading,
+            };
+
+            let passed = 0;
+            const total = Object.keys(rules).length;
+
+            Object.entries(rules).forEach(([key, ok]) => {
+                if (ok) passed++;
+                const row = checklist.querySelector(`[data-seo-check="${key}"]`);
+                if (!row) return;
+                const dot = row.querySelector('[data-dot]');
+                row.classList.toggle('text-emerald-800', ok);
+                row.classList.toggle('font-semibold', ok);
+                if (dot) {
+                    dot.classList.toggle('bg-emerald-600', ok);
+                    dot.classList.toggle('bg-slate-300', !ok);
+                }
+            });
+
+            if (scoreBadge) {
+                scoreBadge.textContent = `${passed} / ${total} passed`;
+                scoreBadge.classList.toggle('border-emerald-300', passed === total);
+                scoreBadge.classList.toggle('text-emerald-800', passed === total);
+                scoreBadge.classList.toggle('bg-emerald-50', passed === total);
+            }
+        };
+
+        [titleEl, excerptEl, seoTitleEl, seoDescEl, altEl, contentEl].forEach((el) => {
+            el?.addEventListener('input', evaluateChecklist);
+        });
+        window.addEventListener('seo-checklist-refresh', evaluateChecklist);
+        evaluateChecklist();
     }
 });
