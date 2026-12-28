@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AdSlotController;
+use App\Http\Controllers\Admin\AffiliateController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\Auth\LoginController;
@@ -16,11 +17,13 @@ use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\NewsletterController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\PlatformController;
 use App\Http\Controllers\Admin\RedirectController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SeoHealthController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TagController;
+use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CookieConsentController;
 use App\Http\Controllers\EngagementController;
@@ -50,12 +53,19 @@ Route::post('/newsletter/subscribe', [EngagementController::class, 'subscribe'])
     ->name('newsletter.subscribe');
 Route::get('/newsletter/unsubscribe/{token}', [EngagementController::class, 'unsubscribe'])
     ->name('newsletter.unsubscribe');
+Route::get('/thank-you', [PublicPageController::class, 'thankYou'])->name('thank-you');
 Route::post('/contact', [EngagementController::class, 'contact'])
     ->middleware('throttle:5,1')
     ->name('contact.store');
 Route::post('/articles/{post}/comments', [EngagementController::class, 'comment'])
     ->middleware('throttle:5,1')
     ->name('comments.store');
+Route::get('/go/{code}', [App\Http\Controllers\PublicPageController::class, 'goAffiliate'])
+    ->middleware('throttle:60,1')
+    ->name('affiliate.go');
+Route::post('/comments/{comment}/like', [EngagementController::class, 'commentLike'])
+    ->middleware('throttle:20,1')
+    ->name('comments.like');
 Route::post('/articles/{post}/feedback', [EngagementController::class, 'feedback'])
     ->middleware('throttle:20,1')
     ->name('articles.feedback');
@@ -86,8 +96,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])
             ->middleware('permission:dashboard.view')
             ->name('dashboard');
+        Route::get('2fa/setup', [TwoFactorController::class, 'setup'])->name('2fa.setup');
+        Route::post('2fa/enable', [TwoFactorController::class, 'enable'])->name('2fa.enable');
+        Route::post('2fa/disable', [TwoFactorController::class, 'disable'])->name('2fa.disable');
+        Route::get('2fa/verify', [TwoFactorController::class, 'verifyForm'])->name('2fa.verify');
+        Route::post('2fa/verify', [TwoFactorController::class, 'verify'])->name('2fa.verify.submit');
+        Route::get('2fa/recovery', [TwoFactorController::class, 'recovery'])->name('2fa.recovery');
         Route::get('analytics', [AnalyticsController::class, 'index'])
-            ->middleware('permission:dashboard.view')
+            ->middleware('permission:analytics.view')
             ->name('analytics.index');
 
         Route::middleware('permission:pages.manage')->group(function () {
@@ -123,21 +139,80 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
         Route::middleware('permission:ads.manage')->group(function () {
             Route::get('ads', [AdSlotController::class, 'index'])->name('ads.index');
+            Route::post('ads/toggle-master', [AdSlotController::class, 'toggleMaster'])->name('ads.toggle-master');
             Route::post('ads', [AdSlotController::class, 'store'])->name('ads.store');
             Route::put('ads/{ad}', [AdSlotController::class, 'update'])->name('ads.update');
             Route::delete('ads/{ad}', [AdSlotController::class, 'destroy'])->name('ads.destroy');
+        });
+        Route::middleware('permission:affiliate.manage')->group(function () {
+            Route::get('affiliate/dashboard', [AffiliateController::class, 'dashboard'])->name('affiliate.dashboard');
+            Route::get('affiliate/partners', [AffiliateController::class, 'partners'])->name('affiliate.partners');
+            Route::post('affiliate/partners', [AffiliateController::class, 'storePartner'])->name('affiliate.partners.store');
+            Route::put('affiliate/partners/{partner}', [AffiliateController::class, 'updatePartner'])->name('affiliate.partners.update');
+            Route::delete('affiliate/partners/{partner}', [AffiliateController::class, 'destroyPartner'])->name('affiliate.partners.destroy');
+            Route::get('affiliate/clicks', [AffiliateController::class, 'clicks'])->name('affiliate.clicks');
+            Route::get('affiliate/clicks/export', [AffiliateController::class, 'exportClicks'])->name('affiliate.clicks.export');
+            Route::get('affiliate/conversions', [AffiliateController::class, 'conversions'])->name('affiliate.conversions');
+            Route::post('affiliate/conversions', [AffiliateController::class, 'storeConversion'])->name('affiliate.conversions.store');
+            Route::patch('affiliate/conversions/{conversion}/status', [AffiliateController::class, 'updateConversionStatus'])->name('affiliate.conversions.status');
+            Route::post('affiliate/conversions/import', [AffiliateController::class, 'importConversions'])->name('affiliate.conversions.import');
+            Route::get('affiliate/payouts', [AffiliateController::class, 'payouts'])->name('affiliate.payouts');
+            Route::post('affiliate/payouts', [AffiliateController::class, 'storePayout'])->name('affiliate.payouts.store');
+            Route::delete('affiliate/payouts/{payout}', [AffiliateController::class, 'destroyPayout'])->name('affiliate.payouts.destroy');
+            Route::get('affiliate/payouts/export', [AffiliateController::class, 'exportPayouts'])->name('affiliate.payouts.export');
+            Route::get('affiliate/campaigns', [AffiliateController::class, 'campaigns'])->name('affiliate.campaigns');
+            Route::post('affiliate/campaigns', [AffiliateController::class, 'storeCampaign'])->name('affiliate.campaigns.store');
+            Route::delete('affiliate/campaigns/{campaign}', [AffiliateController::class, 'destroyCampaign'])->name('affiliate.campaigns.destroy');
+            Route::get('affiliate/settings', [AffiliateController::class, 'settings'])->name('affiliate.settings');
+            Route::put('affiliate/settings', [AffiliateController::class, 'updateSettings'])->name('affiliate.settings.update');
+            Route::post('affiliate/bulk', [AffiliateController::class, 'bulk'])->name('affiliate.bulk');
+            Route::get('affiliate', [AffiliateController::class, 'index'])->name('affiliate.index');
+            Route::post('affiliate', [AffiliateController::class, 'store'])->name('affiliate.store');
+            Route::get('affiliate/{link}', [AffiliateController::class, 'show'])->name('affiliate.show');
+            Route::put('affiliate/{link}', [AffiliateController::class, 'update'])->name('affiliate.update');
+            Route::delete('affiliate/{link}', [AffiliateController::class, 'destroy'])->name('affiliate.destroy');
         });
         Route::middleware('permission:settings.manage')->group(function () {
             Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
             Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
             Route::post('settings/test-email', [SettingController::class, 'sendTestEmail'])->name('settings.test-email');
             Route::get('settings/backup', [SettingController::class, 'downloadBackup'])->name('settings.backup');
+        });
+        Route::middleware('permission:cookies.manage')->group(function () {
             Route::get('cookies', [CookieManagementController::class, 'index'])->name('cookies.index');
             Route::put('cookies/settings', [CookieManagementController::class, 'updateSettings'])->name('cookies.settings');
             Route::post('cookies/items', [CookieManagementController::class, 'storeCookie'])->name('cookies.items.store');
             Route::post('cookies/items/{item}/toggle', [CookieManagementController::class, 'toggleCookie'])->name('cookies.items.toggle');
             Route::delete('cookies/items/{item}', [CookieManagementController::class, 'destroyCookie'])->name('cookies.items.destroy');
             Route::get('cookies/export', [CookieManagementController::class, 'export'])->name('cookies.export');
+        });
+        Route::middleware('permission:builder.manage')->group(function () {
+            Route::get('platform/content-types', [PlatformController::class, 'contentTypes'])->name('platform.content-types');
+            Route::post('platform/content-types', [PlatformController::class, 'storeContentType'])->name('platform.content-types.store');
+            Route::post('platform/content-types/{contentType}/toggle', [PlatformController::class, 'toggleContentType'])->name('platform.content-types.toggle');
+            Route::post('platform/content-types/{contentType}/fields', [PlatformController::class, 'storeContentField'])->name('platform.content-fields.store');
+            Route::delete('platform/content-fields/{field}', [PlatformController::class, 'destroyContentField'])->name('platform.content-fields.destroy');
+            Route::get('platform/homepage', [PlatformController::class, 'homepage'])->name('platform.homepage');
+            Route::put('platform/homepage', [PlatformController::class, 'updateHomepage'])->name('platform.homepage.update');
+        });
+        Route::middleware('permission:automations.manage')->group(function () {
+            Route::get('platform/modules', [PlatformController::class, 'modules'])->name('platform.modules');
+            Route::post('platform/modules/{module}/toggle', [PlatformController::class, 'toggleModule'])->name('platform.modules.toggle');
+            Route::get('platform/automations', [PlatformController::class, 'automations'])->name('platform.automations');
+            Route::post('platform/automations/{rule}/toggle', [PlatformController::class, 'toggleAutomation'])->name('platform.automations.toggle');
+        });
+        Route::middleware('permission:finance.manage')->group(function () {
+            Route::get('platform/finance', [PlatformController::class, 'finance'])->name('platform.finance');
+            Route::get('platform/finance/export', [PlatformController::class, 'exportFinance'])->name('platform.finance.export');
+            Route::post('platform/revenue-sources', [PlatformController::class, 'storeRevenueSource'])->name('platform.revenue-sources.store');
+            Route::post('platform/transactions', [PlatformController::class, 'storeTransaction'])->name('platform.transactions.store');
+            Route::patch('platform/transactions/{transaction}/status', [PlatformController::class, 'updateTransactionStatus'])->name('platform.transactions.status');
+        });
+        Route::middleware('permission:leads.manage')->group(function () {
+            Route::get('platform/leads', [PlatformController::class, 'leads'])->name('platform.leads');
+            Route::post('platform/leads', [PlatformController::class, 'storeLead'])->name('platform.leads.store');
+            Route::patch('platform/leads/{lead}/status', [PlatformController::class, 'updateLeadStatus'])->name('platform.leads.status');
+            Route::delete('platform/leads/{lead}', [PlatformController::class, 'destroyLead'])->name('platform.leads.destroy');
         });
 
         Route::middleware('permission:users.view')->group(function () {

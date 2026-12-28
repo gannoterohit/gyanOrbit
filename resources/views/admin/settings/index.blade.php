@@ -129,6 +129,32 @@
                     </div>
                 </div>
 
+                {{-- Exit-Intent Newsletter Popup --}}
+                @php $exitOn = ($values['exit_intent_enabled'] ?? '0') === '1'; @endphp
+                <div class="grid gap-3 border border-slate-200 bg-paper/70 p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wide text-navy">Exit-Intent Newsletter Popup</p>
+                            <p class="mt-0.5 text-[11px] text-ink/65">Visitor jaane se pehle ek slim newsletter popup dikhaye (lead magnet / free PDF checklist offer).</p>
+                        </div>
+                        <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-bold uppercase tracking-wide text-navy">
+                            <input type="hidden" name="settings[exit_intent_enabled]" value="0">
+                            <input type="checkbox" name="settings[exit_intent_enabled]" value="1" class="h-5 w-5 accent-brand" @checked($exitOn)>
+                            <span>{{ $exitOn ? 'ON' : 'OFF' }}</span>
+                        </label>
+                    </div>
+                    <div class="grid gap-3 sm:grid-cols-3">
+                        <div class="sm:col-span-2">
+                            <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-navy/70" for="exit_intent_title">Popup Title</label>
+                            <input class="field bg-white" id="exit_intent_title" name="settings[exit_intent_title]" type="text" value="{{ old('settings.exit_intent_title', $values['exit_intent_title'] ?? 'Wait! Get our free guide') }}">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-navy/70" for="exit_intent_text">Popup Text</label>
+                            <input class="field bg-white" id="exit_intent_text" name="settings[exit_intent_text]" type="text" value="{{ old('settings.exit_intent_text', $values['exit_intent_text'] ?? 'Subscribe to GyanOrbit and receive a free PDF checklist delivered to your inbox.') }}">
+                        </div>
+                    </div>
+                </div>
+
                 {{-- Dynamic Brand Logos & Favicon --}}
                 <div class="grid gap-4 rounded-lg border border-slate-200 bg-paper/70 p-4 sm:grid-cols-3">
                     <div class="grid gap-2">
@@ -192,6 +218,11 @@
                         <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="adsense_publisher_id">Google AdSense Publisher ID</label>
                         <input class="field font-mono text-xs" id="adsense_publisher_id" name="settings[adsense_publisher_id]" type="text" value="{{ old('settings.adsense_publisher_id', $values['adsense_publisher_id'] ?? '') }}" placeholder="ca-pub-XXXXXXXXXXXXXXXX">
                         <p class="mt-1 text-[11px] text-ink/55">Optional global AdSense client ID.</p>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="bing_webmaster_id">Bing Webmaster Verification</label>
+                        <input class="field font-mono text-xs" id="bing_webmaster_id" name="settings[bing_webmaster_id]" type="text" value="{{ old('settings.bing_webmaster_id', $values['bing_webmaster_id'] ?? '') }}" placeholder="msvalidate.01 content value">
+                        <p class="mt-1 text-[11px] text-ink/55">Paste the <code>content="..."</code> value from Bing Webmaster Tools meta tag.</p>
                     </div>
                 </div>
 

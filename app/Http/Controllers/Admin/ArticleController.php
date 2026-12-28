@@ -123,6 +123,7 @@ class ArticleController extends Controller
                 'translations.*.seo_keywords' => ['nullable', 'string', 'max:320'],
                 'translations.*.canonical_url' => ['nullable', 'url', 'max:255'],
                 'translations.*.no_index' => ['nullable', 'boolean'],
+                'translations.*.is_sponsored' => ['nullable', 'boolean'],
             ]);
 
             if ($request->hasFile('featured_image_file')) {
@@ -469,6 +470,7 @@ class ArticleController extends Controller
             'seo_keywords' => ['nullable', 'string', 'max:320'],
             'canonical_url' => ['nullable', 'url', 'max:255'],
             'no_index' => ['nullable', 'boolean'],
+            'is_sponsored' => ['nullable', 'boolean'],
             'status' => ['nullable', Rule::in(array_keys(PostTranslation::STATUSES))],
             'scheduled_at' => ['nullable', 'date'],
             'is_featured' => ['nullable', 'boolean'],

@@ -36,6 +36,11 @@
                 <span data-saved-count class="hidden bg-brand px-1 text-[10px] font-bold text-white">0</span>
             </button>
 
+            <button type="button" data-theme-toggle aria-label="Dark mode" title="Dark mode" class="touch-target inline-flex h-10 w-10 items-center justify-center rounded-none border border-slate-200 bg-white text-navy transition hover:border-brand hover:text-brand sm:h-9 sm:w-9 sm:px-0">
+                <i data-lucide="sun" data-theme-icon-sun class="h-4 w-4"></i>
+                <i data-lucide="moon" data-theme-icon-moon class="hidden h-4 w-4"></i>
+            </button>
+
             <div class="relative" data-lang-menu>
                 <button type="button" data-lang-menu-toggle aria-expanded="false" aria-haspopup="menu" aria-label="Change language"
                     class="touch-target inline-flex h-10 items-center gap-1.5 rounded-none border border-slate-200 bg-white px-2.5 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand sm:h-9 sm:px-3">

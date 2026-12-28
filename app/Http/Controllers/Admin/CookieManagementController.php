@@ -18,7 +18,7 @@ class CookieManagementController extends Controller
 {
     public function index(Request $request): View
     {
-        abort_unless($request->user()->hasPermission('settings.manage'), 403);
+        abort_unless($request->user()->hasPermission('cookies.manage'), 403);
 
         $range = in_array($request->query('range'), ['today', '7d', '30d', 'all'], true) ? $request->query('range') : 'all';
         $base = CookieConsent::query()
@@ -57,7 +57,7 @@ class CookieManagementController extends Controller
 
     public function updateSettings(Request $request, ActivityLogger $logger): RedirectResponse
     {
-        abort_unless($request->user()->hasPermission('settings.manage'), 403);
+        abort_unless($request->user()->hasPermission('cookies.manage'), 403);
 
         $validated = $request->validate([
             'cookie_banner_enabled' => ['nullable', 'boolean'],
@@ -91,7 +91,7 @@ class CookieManagementController extends Controller
 
     public function storeCookie(Request $request, ActivityLogger $logger): RedirectResponse
     {
-        abort_unless($request->user()->hasPermission('settings.manage'), 403);
+        abort_unless($request->user()->hasPermission('cookies.manage'), 403);
 
         $validated = $request->validate([
             'cookie_category_id' => ['required', 'integer', 'exists:cookie_categories,id'],
@@ -122,7 +122,7 @@ class CookieManagementController extends Controller
 
     public function toggleCookie(Request $request, CookieItem $item): RedirectResponse
     {
-        abort_unless($request->user()->hasPermission('settings.manage'), 403);
+        abort_unless($request->user()->hasPermission('cookies.manage'), 403);
         $item->update(['is_active' => ! $item->is_active]);
 
         return back()->with('status', 'Cookie status updated.');
@@ -130,7 +130,7 @@ class CookieManagementController extends Controller
 
     public function destroyCookie(Request $request, CookieItem $item): RedirectResponse
     {
-        abort_unless($request->user()->hasPermission('settings.manage'), 403);
+        abort_unless($request->user()->hasPermission('cookies.manage'), 403);
         $item->delete();
 
         return back()->with('status', 'Cookie removed from catalog.');
@@ -138,7 +138,7 @@ class CookieManagementController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
-        abort_unless($request->user()->hasPermission('settings.manage'), 403);
+        abort_unless($request->user()->hasPermission('cookies.manage'), 403);
 
         $fileName = 'gyanorbit-cookie-consents-'.now()->format('Y-m-d').'.csv';
 

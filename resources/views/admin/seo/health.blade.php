@@ -108,7 +108,42 @@
                     <span class="text-slate-600">Noindex Versions (Excluded from Sitemap)</span>
                     <span class="font-bold text-navy">{{ $summary['noindex'] }}</span>
                 </div>
+                <div class="flex items-center justify-between py-3">
+                    <span class="text-slate-600">Broken Links Detected</span>
+                    <span class="font-bold {{ ($summary['broken_links'] ?? 0) > 0 ? 'text-rose-700' : 'text-emerald-700' }}">{{ $summary['broken_links'] ?? 0 }}</span>
+                </div>
             </div>
         </section>
     </div>
+
+    <section class="admin-card mt-5 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-3.5">
+            <h2 class="font-serif text-lg font-bold text-navy">Broken Links Monitor ({{ $summary['broken_links'] ?? 0 }})</h2>
+            <span class="font-mono text-[11px] text-slate-500">Updated by weekly scheduled check</span>
+        </div>
+        @if (empty($brokenLinks) || $brokenLinks->isEmpty())
+            <p class="px-5 py-6 text-xs text-emerald-700">No broken links recorded.</p>
+        @else
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left text-xs">
+                    <thead class="bg-paper uppercase tracking-wide text-slate-500">
+                        <tr>
+                            <th class="px-5 py-2.5 font-bold">Source URL</th>
+                            <th class="px-5 py-2.5 font-bold">Target URL</th>
+                            <th class="px-5 py-2.5 font-bold">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach ($brokenLinks as $bl)
+                            <tr>
+                                <td class="px-5 py-2.5 font-mono text-navy">{{ $bl->source_url }}</td>
+                                <td class="px-5 py-2.5 font-mono text-rose-700">{{ $bl->target_url }}</td>
+                                <td class="px-5 py-2.5 font-bold text-rose-700">{{ $bl->status_code ?? 'ERR' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
 @endsection

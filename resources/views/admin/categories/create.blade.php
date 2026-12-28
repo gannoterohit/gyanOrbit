@@ -11,10 +11,19 @@
         <a href="{{ route('admin.categories.index') }}" class="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-brand hover:text-brand">Back to categories</a>
     </div>
 
-    <form method="post" action="{{ route('admin.categories.store') }}" class="mt-5 grid w-full gap-5 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+    <form method="post" action="{{ route('admin.categories.store') }}" enctype="multipart/form-data" class="mt-5 grid w-full gap-5 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
         @csrf
 
-        <div class="grid gap-4 border-b border-slate-200 pb-5 sm:grid-cols-3">
+        <div class="grid gap-4 border-b border-slate-200 pb-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+                <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/60" for="parent_id">Parent Category</label>
+                <select class="field" id="parent_id" name="parent_id">
+                    <option value="">— Top Level —</option>
+                    @foreach ($parents ?? [] as $p)
+                        <option value="{{ $p->id }}" @selected((int) old('parent_id') === $p->id)>{{ $p->fullHierarchyLabel('en') }}</option>
+                    @endforeach
+                </select>
+            </div>
             <div>
                 <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/60" for="slug">Base slug <span class="font-normal lowercase text-ink/45">(auto)</span></label>
                 <input class="field font-mono text-sm" id="slug" name="slug" type="text" value="{{ old('slug') }}" placeholder="auto-generated">
@@ -29,6 +38,10 @@
             <div>
                 <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/60" for="display_order">Display order</label>
                 <input class="field" id="display_order" name="display_order" type="number" min="0" value="{{ old('display_order', 0) }}">
+            </div>
+            <div class="sm:col-span-2 lg:col-span-4">
+                <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/60" for="image_file">Cover Image (optional, JPG/PNG/WebP)</label>
+                <input class="field bg-white text-xs" id="image_file" name="image_file" type="file" accept="image/jpeg,image/png,image/webp">
             </div>
         </div>
 

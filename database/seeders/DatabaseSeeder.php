@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             PageSeeder::class,
             TrustPagesSeeder::class,
+            PlatformFoundationSeeder::class,
             SampleBlogSeeder::class,
         ]);
     }

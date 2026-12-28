@@ -106,6 +106,9 @@
                             @if ($post->category)
                                 <a href="{{ route('category.show', $post->category->slug) }}" class="rounded-none bg-brand px-3.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm transition hover:bg-navy">{{ $post->category->displayName($currentLocale) }}</a>
                             @endif
+                            @if ($translation->is_sponsored)
+                                <span class="rounded-none bg-amber-500 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm">Sponsored</span>
+                            @endif
 
                             @if ($availableTranslations->count() > 1)
                                 <div class="ml-auto flex flex-wrap items-center gap-1.5 text-xs">
@@ -216,6 +219,13 @@
                             }
                         }
                     @endphp
+                    @if (! empty($translation->is_sponsored) || str_contains((string) $cleanContent, '/go/'))
+                        <div class="mt-5 border-l-4 border-brand bg-paper px-4 py-3 text-xs leading-relaxed text-slate-700">
+                            <strong class="text-navy">Disclosure:</strong>
+                            {{ \App\Models\Setting::value('affiliate_disclosure_text', 'This article may contain affiliate links. If you purchase through these links, GyanOrbit may earn a commission at no additional cost to you.') }}
+                        </div>
+                    @endif
+
                     <div data-article-body class="prose-article mt-7">
                         {!! $cleanContent !!}
                     </div>
@@ -338,35 +348,71 @@
                 {{-- Comments Section --}}
                 @if ($post->allow_comments)
                     @php
-                        $approvedComments = $post->comments()->where('status', 'approved')->latest('id')->get();
+                        $topComments = $post->comments()->where('status', 'approved')->whereNull('parent_id')->with(['replies' => fn ($q) => $q->where('status', 'approved')])->latest('id')->get();
+                        $visitorId = session('visitor_id', \Illuminate\Support\Str::uuid()->toString());
+                        if (! session('visitor_id')) { session(['visitor_id' => $visitorId]); }
                     @endphp
                     <section class="mt-8 rounded-none border border-slate-200 bg-white p-6 shadow-sm">
                         <div class="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
                             <span class="h-5 w-1.5 rounded-full bg-brand"></span>
-                            <h2 class="font-serif text-2xl font-bold text-navy">Comments ({{ $approvedComments->count() }})</h2>
+                            <h2 class="font-serif text-2xl font-bold text-navy">Comments ({{ $topComments->count() }})</h2>
                         </div>
                         @if (session('comment_status'))
                             <p class="mb-4 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">{{ session('comment_status') }}</p>
                         @endif
-                        <form method="post" action="{{ route('comments.store', $post) }}" class="grid gap-3">
+                        <form method="post" action="{{ route('comments.store', $post) }}" class="grid gap-3 mb-6" id="comment-form">
                             @csrf
                             <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+                            <input type="hidden" name="parent_id" id="comment-parent-id" value="">
                             <div class="grid gap-3 sm:grid-cols-2">
                                 <input class="field" name="name" type="text" placeholder="Your name" required>
                                 <input class="field" name="email" type="email" placeholder="Your email (not published)" required>
                             </div>
-                            <textarea class="field" name="body" rows="3" placeholder="Share your thoughts, ask questions or give feedback..." required></textarea>
-                            <div class="flex justify-end">
+                            <textarea class="field" name="body" rows="3" placeholder="Write a comment or reply..." required></textarea>
+                            <div class="flex justify-end gap-2">
+                                <button type="button" id="comment-cancel-reply" class="hidden text-xs text-slate-500 hover:underline">Cancel reply</button>
                                 <button class="rounded-none bg-brand px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-navy" type="submit">Post Comment</button>
                             </div>
                         </form>
 
-                        @if ($approvedComments->isNotEmpty())
+                        @if ($topComments->isNotEmpty())
                             <div class="mt-6 grid gap-3 border-t border-slate-100 pt-5">
-                                @foreach ($approvedComments as $comment)
-                                    <div class="rounded-none bg-paper p-4 text-sm">
-                                        <p class="font-semibold text-navy">{{ $comment->name }} <span class="text-xs font-normal text-ink/50">· {{ $comment->created_at?->format('d M Y') }}</span></p>
-                                        <p class="mt-1.5 leading-relaxed text-ink/80">{{ $comment->body }}</p>
+                                @foreach ($topComments as $comment)
+                                    @php
+                                        $isLiked = false; // visitor-side like state handled by JS
+                                    @endphp
+                                    <div class="comment-wrapper rounded-none border border-slate-200 bg-paper p-4 text-sm" data-comment-id="{{ $comment->id }}">
+                                        <div class="flex items-start gap-3 mb-2">
+                                            <div class="flex flex-col gap-1">
+                                                <p class="font-semibold text-navy">{{ $comment->name }} <span class="text-xs font-normal text-ink/50">· {{ $comment->created_at?->format('d M Y') }}</span></p>
+                                                <div class="flex items-center gap-1.5">
+                                                    <button type="button" data-comment-like="{{ $comment->id }}" data-like-url="{{ route('comments.like', $comment) }}" class="inline-flex items-center gap-1 rounded-none border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-navy transition hover:border-emerald-600 hover:text-emerald-700">
+                                                        <i data-lucide="thumbs-up" class="h-3 w-3"></i>
+                                                        <span data-comment-like-count="{{ $comment->id }}">{{ (int) $comment->like_count }}</span>
+                                                    </button>
+                                                    <button type="button" data-comment-reply="{{ $comment->id }}" class="text-[10px] font-semibold text-brand hover:text-navy underline underline-offset-2">Reply</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <p class="mt-0.5 leading-relaxed text-ink/80">{{ $comment->body }}</p>
+
+                                        {{-- Replies --}}
+                                        @if ($comment->replies->isNotEmpty())
+                                            <div class="mt-3 pl-6 border-l-2 border-slate-200 space-y-2">
+                                                @foreach ($comment->replies as $reply)
+                                                    <div class="rounded-none border border-slate-100 bg-white/50 p-3 text-xs">
+                                                        <p class="font-semibold text-navy text-sm">{{ $reply->name }} <span class="text-[10px] font-normal text-ink/50">· {{ $reply->created_at?->format('d M Y') }}</span></p>
+                                                        <p class="mt-0.5 leading-relaxed text-ink/70">{{ $reply->body }}</p>
+                                                        <div class="flex items-center gap-1.5 mt-1.5">
+                                                            <button type="button" data-comment-like="{{ $reply->id }}" data-like-url="{{ route('comments.like', $reply) }}" class="inline-flex items-center gap-1 rounded-none border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-navy transition hover:border-emerald-600 hover:text-emerald-700">
+                                                                <i data-lucide="thumbs-up" class="h-3 w-3"></i>
+                                                                <span data-comment-like-count="{{ $reply->id }}">{{ (int) $reply->like_count }}</span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @endif
                                     </div>
                                 @endforeach
                             </div>

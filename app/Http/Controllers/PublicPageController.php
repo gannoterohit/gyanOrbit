@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\AffiliateLink;
+use App\Models\AffiliateClick;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -44,13 +46,14 @@ class PublicPageController extends Controller
                 $q->where('slug', $slug)
                     ->orWhereHas('translations', fn ($tq) => $tq->where('slug', $slug));
             })
-            ->with('translations')
+            ->with(['translations', 'parent.translations', 'children' => fn ($q) => $q->where('status', 'active')->with('translations')])
             ->firstOrFail();
 
         $catTr = $category->translation($locale);
+        $categoryIds = collect([$category->id])->merge($category->children->pluck('id'))->all();
 
         $posts = Post::query()
-            ->where('category_id', $category->id)
+            ->whereIn('category_id', $categoryIds)
             ->whereHas('translations', fn ($q) => $q->where('status', 'published'))
             ->with([
                 'author',
@@ -65,6 +68,10 @@ class PublicPageController extends Controller
         return view('public.listing', [
             'heading' => $category->displayName($locale),
             'description' => $catTr?->description,
+            'coverImage' => $category->imageUrl(),
+            'parentCategory' => $category->parent,
+            'subcategories' => $category->children,
+            'categoryId' => $category->id,
             'seoTitle' => $catTr?->seo_title ?: ($category->displayName($locale).' — GyanOrbit'),
             'seoDescription' => $catTr?->seo_description ?: ($catTr?->description ?? ''),
             'badgeLabel' => __('site.categories'),
@@ -131,6 +138,35 @@ class PublicPageController extends Controller
             'items' => $this->resolveCards($posts->getCollection(), $locale),
             'paginator' => $posts,
             'currentLocale' => $locale,
+        ]);
+    }
+
+    public function goAffiliate(Request $request, string $code, \App\Services\Affiliate\AffiliateTracker $tracker)
+    {
+        $link = AffiliateLink::query()->with('campaign')->where('code', $code)->first();
+
+        if (! $link || ! $link->isAvailable() || ! $link->hasSafeDestination()) {
+            return response()->view('public.affiliate-unavailable', [], 410);
+        }
+
+        $tracker->recordClick($request, $link);
+
+        return redirect()->away($link->destination_url, 302);
+    }
+
+    public function thankYou(Request $request): View
+    {
+        $type = $request->query('type', 'general');
+        $message = match ($type) {
+            'newsletter' => 'Thank you for subscribing to GyanOrbit! You will receive our weekly digest.',
+            'contact' => 'Thank you! Your message has been sent to the GyanOrbit team.',
+            default => 'Thank you for visiting GyanOrbit.',
+        };
+
+        return view('public.thank-you', [
+            'type' => $type,
+            'message' => $message,
+            'currentLocale' => app()->getLocale(),
         ]);
     }
 

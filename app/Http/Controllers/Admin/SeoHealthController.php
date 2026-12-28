@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\BrokenLink;
 use App\Models\Post;
 use App\Models\PostTranslation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class SeoHealthController extends Controller
@@ -30,6 +32,10 @@ class SeoHealthController extends Controller
             ->having('total', '>', 1)
             ->get();
 
+        $brokenLinks = Schema::hasTable('broken_links')
+            ? BrokenLink::query()->latest('checked_at')->limit(25)->get()
+            : collect();
+
         return view('admin.seo.health', [
             'summary' => [
                 'published' => (clone $published)->count(),
@@ -41,6 +47,7 @@ class SeoHealthController extends Controller
                 'missing_img' => $missingImagePosts->count(),
                 'orphans' => $orphanPosts->count(),
                 'dup_slugs' => $duplicateSlugs->count(),
+                'broken_links' => $brokenLinks->count(),
             ],
             'missingSeoTitle' => $missingSeoTitle,
             'missingSeoDesc' => $missingSeoDesc,
@@ -49,6 +56,7 @@ class SeoHealthController extends Controller
             'missingImagePosts' => $missingImagePosts,
             'orphanPosts' => $orphanPosts,
             'duplicateSlugs' => $duplicateSlugs,
+            'brokenLinks' => $brokenLinks,
         ]);
     }
 }

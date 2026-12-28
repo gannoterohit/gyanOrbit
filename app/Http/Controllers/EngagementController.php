@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Comment;
+use App\Models\CommentLike;
 use App\Models\ContactMessage;
 use App\Models\NewsletterSubscriber;
 use App\Models\Post;
@@ -49,7 +50,7 @@ class EngagementController extends Controller
             'subscribed_at' => now(),
         ]);
 
-        return back()->with('newsletter_status', 'Thank you for subscribing to GyanOrbit.');
+        return redirect()->route('thank-you', ['type' => 'newsletter']);
     }
 
     public function unsubscribe(string $token): RedirectResponse
@@ -106,7 +107,7 @@ class EngagementController extends Controller
             }
         }
 
-        return back()->with('contact_status', 'Thank you! Your message has been sent to the GyanOrbit team.');
+        return redirect()->route('thank-you', ['type' => 'contact']);
     }
 
     public function comment(Request $request, Post $post): RedirectResponse
@@ -124,10 +125,18 @@ class EngagementController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:160'],
             'body' => ['required', 'string', 'max:1500'],
+            'parent_id' => ['nullable', 'integer', 'exists:comments,id'],
         ]);
+
+        $parentId = $validated['parent_id'] ?? null;
+        if ($parentId) {
+            $parent = Comment::query()->find($parentId);
+            abort_if(! $parent || $parent->post_id !== $post->id, 404);
+        }
 
         Comment::query()->create([
             'post_id' => $post->id,
+            'parent_id' => $parentId,
             'name' => trim($validated['name']),
             'email' => Str::lower(trim($validated['email'])),
             'body' => trim($validated['body']),
@@ -136,6 +145,43 @@ class EngagementController extends Controller
         ]);
 
         return back()->with('comment_status', 'Thank you! Your comment is awaiting moderation.');
+    }
+
+    public function commentLike(Request $request, Comment $comment): \Illuminate\Http\JsonResponse
+    {
+        $validated = $request->validate([
+            'vote' => ['required', 'in:like'],
+        ]);
+
+        $visitorId = $request->session()->get('visitor_id');
+        if (! $visitorId) {
+            $visitorId = \Illuminate\Support\Str::uuid()->toString();
+            $request->session()->put('visitor_id', $visitorId);
+        }
+
+        $existing = CommentLike::query()->where('comment_id', $comment->id)->where('visitor_id', $visitorId)->first();
+        if ($existing) {
+            $existing->delete();
+            $comment->decrement('like_count');
+            $comment->refresh();
+            return response()->json([
+                'ok' => true,
+                'liked' => false,
+                'likes' => (int) max(0, $comment->like_count),
+            ]);
+        }
+
+        CommentLike::query()->create([
+            'comment_id' => $comment->id,
+            'visitor_id' => $visitorId,
+        ]);
+        $comment->increment('like_count');
+
+        return response()->json([
+            'ok' => true,
+            'liked' => true,
+            'likes' => (int) $comment->like_count,
+        ]);
     }
 
     public function feedback(Request $request, Post $post): \Illuminate\Http\JsonResponse

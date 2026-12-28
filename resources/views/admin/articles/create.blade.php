@@ -171,6 +171,11 @@
                                 <input type="checkbox" name="translations[{{ $code }}][no_index]" value="1" @checked(old("translations.{$code}.no_index"))>
                                 Noindex (hide from Google Search &amp; sitemap)
                             </label>
+                            <label class="flex items-center gap-2 pt-1 text-xs font-medium text-navy mt-2">
+                                <input type="hidden" name="translations[{{ $code }}][is_sponsored]" value="0">
+                                <input type="checkbox" name="translations[{{ $code }}][is_sponsored]" value="1" @checked(old("translations.{$code}.is_sponsored"))>
+                                Sponsored post
+                            </label>
                         </div>
                     @endforeach
                 </div>

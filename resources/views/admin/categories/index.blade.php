@@ -23,7 +23,8 @@
                     <thead class="bg-slate-50 text-slate-600">
                         <tr>
                             <th class="px-5 py-3 font-semibold">Order</th>
-                            <th class="px-5 py-3 font-semibold">Name (EN)</th>
+                            <th class="px-5 py-3 font-semibold">Cover</th>
+                            <th class="px-5 py-3 font-semibold">Name / Hierarchy</th>
                             <th class="px-5 py-3 font-semibold">Slug</th>
                             <th class="px-5 py-3 font-semibold">Articles</th>
                             <th class="px-5 py-3 font-semibold">Status</th>
@@ -34,7 +35,26 @@
                         @foreach ($categories as $category)
                             <tr class="border-t border-slate-200">
                                 <td class="whitespace-nowrap px-5 py-3 text-ink/70">{{ $category->display_order }}</td>
-                                <td class="whitespace-nowrap px-5 py-3 font-semibold text-navy">{{ $category->displayName('en') }}</td>
+                                <td class="px-5 py-3">
+                                    @if ($category->imageUrl())
+                                        <img src="{{ $category->imageUrl() }}" alt="{{ $category->displayName('en') }}" class="h-10 w-16 border border-slate-200 object-cover">
+                                    @else
+                                        <div class="grid h-10 w-16 place-items-center border border-slate-200 bg-slate-50 text-[10px] text-slate-400">No img</div>
+                                    @endif
+                                </td>
+                                <td class="px-5 py-3">
+                                    <p class="font-semibold text-navy">
+                                        @if ($category->parent_id)
+                                            <span class="mr-1 text-slate-400">↳</span>
+                                        @endif
+                                        {{ $category->displayName('en') }}
+                                    </p>
+                                    @if ($category->parent)
+                                        <p class="text-[11px] text-slate-500">Parent: {{ $category->parent->displayName('en') }}</p>
+                                    @elseif ($category->children_count > 0)
+                                        <p class="text-[11px] text-brand">{{ $category->children_count }} subcategor{{ $category->children_count === 1 ? 'y' : 'ies' }}</p>
+                                    @endif
+                                </td>
                                 <td class="whitespace-nowrap px-5 py-3 font-mono text-xs text-ink/60">{{ $category->slug }}</td>
                                 <td class="whitespace-nowrap px-5 py-3">{{ $category->posts_count }}</td>
                                 <td class="whitespace-nowrap px-5 py-3">

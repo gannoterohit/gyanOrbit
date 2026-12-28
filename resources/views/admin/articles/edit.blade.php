@@ -173,6 +173,11 @@
                             <input type="checkbox" name="no_index" value="1" @checked(old('no_index', $translation?->no_index))>
                             Noindex — hide this language version from Google Search &amp; sitemap
                         </label>
+                        <label class="flex items-center gap-2 pt-1 text-sm font-medium text-navy mt-3">
+                            <input type="hidden" name="is_sponsored" value="0">
+                            <input type="checkbox" name="is_sponsored" value="1" @checked(old('is_sponsored', $translation?->is_sponsored))>
+                            Sponsored post (<code>rel="sponsored"</code> on outbound links, disclosed to readers)
+                        </label>
                     </div>
 
                     <div>

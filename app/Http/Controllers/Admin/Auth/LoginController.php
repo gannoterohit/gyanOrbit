@@ -58,6 +58,12 @@ class LoginController extends Controller
 
         $activity->log('auth.login', 'Signed in to the admin panel.', user: $request->user());
 
+        $tf = \App\Models\TwoFactorAuth::query()->where('user_id', $request->user()->id)->first();
+        if ($tf && $tf->is_enabled) {
+            $request->session()->put('2fa_user_id', $request->user()->id);
+            return redirect()->route('admin.2fa.verify');
+        }
+
         return redirect()->intended(route('admin.dashboard'));
     }
 

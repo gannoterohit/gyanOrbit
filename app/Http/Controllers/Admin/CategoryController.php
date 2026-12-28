@@ -8,6 +8,7 @@ use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -20,8 +21,9 @@ class CategoryController extends Controller
 
         return view('admin.categories.index', [
             'categories' => Category::query()
-                ->with('translations')
-                ->withCount('posts')
+                ->with(['translations', 'parent.translations'])
+                ->withCount(['posts', 'children'])
+                ->orderBy('parent_id')
                 ->orderBy('display_order')
                 ->orderBy('id')
                 ->get(),
@@ -35,6 +37,7 @@ class CategoryController extends Controller
 
         return view('admin.categories.create', [
             'locales' => config('gyanorbit.locales', []),
+            'parents' => Category::query()->with(['translations', 'parent.translations'])->orderBy('display_order')->orderBy('id')->get(),
         ]);
     }
 
@@ -43,7 +46,9 @@ class CategoryController extends Controller
         $this->authorize('create', Category::class);
 
         $validated = $request->validate([
+            'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
             'slug' => ['nullable', 'string', 'max:120', 'unique:categories,slug'],
+            'image_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
             'status' => ['required', Rule::in(['active', 'inactive'])],
             'display_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'translations' => ['required', 'array'],
@@ -55,11 +60,22 @@ class CategoryController extends Controller
             'translations.*.seo_description' => ['nullable', 'string', 'max:320'],
         ]);
 
-        $category = DB::transaction(function () use ($validated) {
+        $imagePath = null;
+        if ($request->hasFile('image_file')) {
+            $file = $request->file('image_file');
+            $ext = strtolower($file->getClientOriginalExtension()) ?: 'jpg';
+            $fileName = 'cat-'.Str::random(10).'.'.$ext;
+            Storage::disk('public')->putFileAs('categories', $file, $fileName);
+            $imagePath = 'storage/categories/'.$fileName;
+        }
+
+        $category = DB::transaction(function () use ($validated, $imagePath) {
             $baseSlug = $this->uniqueCategorySlug(($validated['slug'] ?? null) ?: $validated['translations']['en']['name']);
 
             $category = Category::query()->create([
+                'parent_id' => ! empty($validated['parent_id']) ? (int) $validated['parent_id'] : null,
                 'slug' => $baseSlug,
+                'image_path' => $imagePath,
                 'status' => $validated['status'],
                 'display_order' => (int) ($validated['display_order'] ?? 0),
             ]);
@@ -85,6 +101,12 @@ class CategoryController extends Controller
         return view('admin.categories.edit', [
             'category' => $category,
             'locales' => config('gyanorbit.locales', []),
+            'parents' => Category::query()
+                ->where('id', '!=', $category->id)
+                ->with(['translations', 'parent.translations'])
+                ->orderBy('display_order')
+                ->orderBy('id')
+                ->get(),
         ]);
     }
 
@@ -93,7 +115,10 @@ class CategoryController extends Controller
         $this->authorize('update', $category);
 
         $validated = $request->validate([
+            'parent_id' => ['nullable', 'integer', 'exists:categories,id', Rule::notIn([$category->id])],
             'slug' => ['required', 'string', 'max:120', Rule::unique('categories', 'slug')->ignore($category->id)],
+            'image_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'remove_image' => ['nullable', 'boolean'],
             'status' => ['required', Rule::in(['active', 'inactive'])],
             'display_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'translations' => ['required', 'array'],
@@ -105,9 +130,29 @@ class CategoryController extends Controller
             'translations.*.seo_description' => ['nullable', 'string', 'max:320'],
         ]);
 
-        DB::transaction(function () use ($category, $validated) {
+        $imagePath = $category->image_path;
+        if ($request->boolean('remove_image') && $imagePath) {
+            if (str_starts_with($imagePath, 'storage/')) {
+                Storage::disk('public')->delete(substr($imagePath, strlen('storage/')));
+            }
+            $imagePath = null;
+        }
+        if ($request->hasFile('image_file')) {
+            if ($imagePath && str_starts_with($imagePath, 'storage/')) {
+                Storage::disk('public')->delete(substr($imagePath, strlen('storage/')));
+            }
+            $file = $request->file('image_file');
+            $ext = strtolower($file->getClientOriginalExtension()) ?: 'jpg';
+            $fileName = 'cat-'.Str::random(10).'.'.$ext;
+            Storage::disk('public')->putFileAs('categories', $file, $fileName);
+            $imagePath = 'storage/categories/'.$fileName;
+        }
+
+        DB::transaction(function () use ($category, $validated, $imagePath) {
             $category->update([
+                'parent_id' => ! empty($validated['parent_id']) ? (int) $validated['parent_id'] : null,
                 'slug' => Str::slug($validated['slug']) ?: $category->slug,
+                'image_path' => $imagePath,
                 'status' => $validated['status'],
                 'display_order' => (int) ($validated['display_order'] ?? 0),
             ]);

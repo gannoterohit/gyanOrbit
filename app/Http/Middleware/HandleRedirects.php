@@ -33,6 +33,13 @@ class HandleRedirects
             return redirect($redirect->target_url, $redirect->status_code);
         }
 
-        return $next($request);
+        $response = $next($request);
+
+        // HSTS header when served over HTTPS (production)
+        if ($request->secure() && app()->isProduction()) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        }
+
+        return $response;
     }
 }

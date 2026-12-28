@@ -12,7 +12,7 @@ class AnalyticsController extends Controller
 {
     public function index(Request $request): View
     {
-        abort_unless($request->user()->hasPermission('dashboard.view'), 403);
+        abort_unless($request->user()->hasPermission('analytics.view'), 403);
 
         $range = $request->query('range', '7d');
         if (! in_array($range, ['today', '7d', '30d', 'all'], true)) {

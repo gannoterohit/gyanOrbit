@@ -490,21 +490,34 @@
 
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                     @foreach ($categories as $category)
-                        @php $catTr = $category->translation($currentLocale); @endphp
-                        <a href="{{ route('category.show', $category->slug) }}" class="group flex flex-col justify-between rounded-none border border-slate-200 bg-[#F9FAFB] p-5 transition hover:border-brand hover:bg-white hover:shadow-md">
-                            <div>
-                                <div class="flex items-center justify-between">
-                                    <span class="grid h-10 w-10 place-items-center rounded-none bg-white text-brand shadow-sm transition group-hover:bg-brand group-hover:text-white">
-                                        <i data-lucide="{{ $categoryIcons[$category->slug] ?? 'folder' }}" class="h-5 w-5"></i>
-                                    </span>
-                                    <span class="text-xs font-bold text-slate-600">{{ $category->posts_count }}</span>
+                        @php
+                            $catTr = $category->translation($currentLocale);
+                            $catCover = $category->imageUrl();
+                        @endphp
+                        <a href="{{ route('category.show', $category->slug) }}" class="group flex flex-col justify-between overflow-hidden rounded-none border border-slate-200 bg-[#F9FAFB] transition hover:border-brand hover:bg-white hover:shadow-md">
+                            @if ($catCover)
+                                <div class="relative h-28 w-full overflow-hidden bg-slate-100">
+                                    <img src="{{ $catCover }}" alt="{{ $catTr?->name ?? $category->slug }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+                                    <span class="absolute right-2 top-2 bg-navy/90 px-2 py-0.5 text-[10px] font-bold text-white">{{ $category->posts_count }}</span>
                                 </div>
-                                <h3 class="mt-4 font-serif text-xl font-bold leading-snug text-navy group-hover:text-brand">{{ $catTr?->name ?? $category->slug }}</h3>
-                                @if ($catTr?->description)
-                                    <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">{{ $catTr->description }}</p>
-                                @endif
+                            @endif
+                            <div class="flex flex-1 flex-col justify-between p-5">
+                                <div>
+                                    @if (! $catCover)
+                                        <div class="flex items-center justify-between">
+                                            <span class="grid h-10 w-10 place-items-center rounded-none bg-white text-brand shadow-sm transition group-hover:bg-brand group-hover:text-white">
+                                                <i data-lucide="{{ $categoryIcons[$category->slug] ?? 'folder' }}" class="h-5 w-5"></i>
+                                            </span>
+                                            <span class="text-xs font-bold text-slate-600">{{ $category->posts_count }}</span>
+                                        </div>
+                                    @endif
+                                    <h3 class="{{ $catCover ? '' : 'mt-4' }} font-serif text-xl font-bold leading-snug text-navy group-hover:text-brand">{{ $catTr?->name ?? $category->slug }}</h3>
+                                    @if ($catTr?->description)
+                                        <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">{{ $catTr->description }}</p>
+                                    @endif
+                                </div>
+                                <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#B85100]">Explore &rarr;</span>
                             </div>
-                            <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#B85100]">Explore &rarr;</span>
                         </a>
                     @endforeach
                 </div>

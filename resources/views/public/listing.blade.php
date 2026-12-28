@@ -41,21 +41,42 @@
 
 @section('content')
     <section class="go-container py-8">
-        <nav class="mb-5 flex items-center gap-2 text-xs font-medium text-ink/60" aria-label="Breadcrumb">
+        <nav class="mb-5 flex flex-wrap items-center gap-2 text-xs font-medium text-ink/60" aria-label="Breadcrumb">
             <a class="inline-flex items-center gap-1 hover:text-brand" href="{{ route('home') }}"><i data-lucide="home" class="h-3.5 w-3.5"></i>{{ __('site.home') }}</a>
+            @if (! empty($parentCategory))
+                <i data-lucide="chevron-right" class="h-3.5 w-3.5 text-ink/35"></i>
+                <a class="hover:text-brand" href="{{ route('category.show', $parentCategory->slug) }}">{{ $parentCategory->displayName($currentLocale ?? app()->getLocale()) }}</a>
+            @endif
             <i data-lucide="chevron-right" class="h-3.5 w-3.5 text-ink/35"></i>
             <span class="text-ink/85">{{ $heading }}</span>
         </nav>
 
         <div class="grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
             <div class="min-w-0">
-                <header class="hero-grid overflow-hidden rounded-none bg-gradient-to-br from-navy-deep to-navy p-6 text-white shadow-sm sm:p-8">
-                    <span class="inline-block rounded-none bg-brand px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">{{ $badgeLabel ?? __('site.categories') }}</span>
-                    <h1 class="fluid-h1 mt-3 font-serif font-bold">{{ $heading }}</h1>
-                    @if ($description)
-                        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">{{ $description }}</p>
+                <header class="relative overflow-hidden rounded-none bg-gradient-to-br from-navy-deep to-navy p-6 text-white shadow-sm sm:p-8">
+                    @if (! empty($coverImage))
+                        <img src="{{ $coverImage }}" alt="{{ $heading }}" class="absolute inset-0 h-full w-full object-cover opacity-35" loading="eager">
+                        <div class="absolute inset-0 bg-gradient-to-r from-navy-deep/95 via-navy-deep/80 to-navy-deep/55"></div>
                     @endif
+                    <div class="relative z-10">
+                        <span class="inline-block rounded-none bg-brand px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">{{ $badgeLabel ?? __('site.categories') }}</span>
+                        <h1 class="fluid-h1 mt-3 font-serif font-bold">{{ $heading }}</h1>
+                        @if ($description)
+                            <p class="mt-2 max-w-2xl text-sm text-white/85">{{ $description }}</p>
+                        @endif
+                    </div>
                 </header>
+
+                @if (! empty($subcategories) && $subcategories->isNotEmpty())
+                    <div class="mt-4 flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Subcategories:</span>
+                        @foreach ($subcategories as $sub)
+                            <a href="{{ route('category.show', $sub->slug) }}" class="border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-navy transition hover:border-brand hover:bg-brand hover:text-white">{{ $sub->displayName($currentLocale ?? app()->getLocale()) }}</a>
+                        @endforeach
+                    </div>
+                @endif
+
+                @include('partials.public.ad-slot', ['placement' => 'category_top', 'categoryId' => $categoryId ?? null])
 
                 <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
                     <p class="text-xs font-semibold text-slate-600">{{ $paginator->total() }} article(s)</p>

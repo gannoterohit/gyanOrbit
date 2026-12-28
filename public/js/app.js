@@ -490,4 +490,89 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
+
+    // Comment likes
+    document.querySelectorAll('[data-comment-like]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const commentId = btn.getAttribute('data-comment-like');
+            const countEl = document.querySelector(`[data-comment-like-count="${commentId}"]`);
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const likeUrl = btn.getAttribute('data-like-url') || ('/comments/' + encodeURIComponent(commentId) + '/like');
+            try {
+                const res = await fetch(likeUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf || '' },
+                    body: JSON.stringify({ vote: 'like' }),
+                });
+                const data = await res.json();
+                if (countEl) countEl.textContent = String(data.likes ?? countEl.textContent);
+                btn.classList.toggle('text-emerald-700', data.liked);
+                btn.classList.toggle('border-emerald-600', data.liked);
+            } catch (e) {}
+        });
+    });
+
+    // Comment reply: scroll to form and set parent
+    const commentForm = document.getElementById('comment-form');
+    const parentInput = document.getElementById('comment-parent-id');
+    const cancelBtn = document.getElementById('comment-cancel-reply');
+    document.querySelectorAll('[data-comment-reply]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const commentId = btn.getAttribute('data-comment-reply');
+            if (parentInput) { parentInput.value = commentId; }
+            if (cancelBtn) cancelBtn.classList.remove('hidden');
+            if (commentForm) commentForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    });
+    if (cancelBtn && commentForm) {
+        cancelBtn.addEventListener('click', () => {
+            if (parentInput) parentInput.value = '';
+            cancelBtn.classList.add('hidden');
+        });
+    }
+
+    // Exit-intent popup (lead magnet) — shows once per session
+    const exitPopup = document.querySelector('[data-exit-intent]');
+    const exitClose = document.querySelector('[data-exit-close]');
+    if (exitPopup && exitClose && !localStorage.getItem('gyanorbit_exit_seen')) {
+        let shown = false;
+        const showExit = () => {
+            if (shown) return;
+            shown = true;
+            localStorage.setItem('gyanorbit_exit_seen', '1');
+            exitPopup.classList.remove('hidden');
+            exitPopup.classList.add('flex');
+        };
+        document.addEventListener('mouseleave', (e) => {
+            if (e.clientY < 10 && !shown) {
+                setTimeout(showExit, 200);
+            }
+        }, { once: true });
+        exitClose.addEventListener('click', () => {
+            exitPopup.classList.add('hidden');
+            exitPopup.classList.remove('flex');
+        });
+    }
+
+    // Dark / Light mode toggle
+    const themeBtn = document.querySelector('[data-theme-toggle]');
+    const htmlEl = document.documentElement;
+    if (themeBtn) {
+        const applyTheme = (mode) => {
+            if (mode === 'dark') {
+                htmlEl.setAttribute('data-theme', 'dark');
+                document.body.classList.add('dark-mode');
+            } else {
+                htmlEl.removeAttribute('data-theme');
+                document.body.classList.remove('dark-mode');
+            }
+            try { localStorage.setItem('gyanorbit_theme', mode); } catch (e) {}
+        };
+        const saved = localStorage.getItem('gyanorbit_theme') || 'light';
+        applyTheme(saved);
+        themeBtn.addEventListener('click', () => {
+            const isDark = document.body.classList.contains('dark-mode');
+            applyTheme(isDark ? 'light' : 'dark');
+        });
+    }
 });

@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'seo_keywords',
     'canonical_url',
     'no_index',
+    'is_sponsored',
     'status',
     'rejection_reason',
     'reviewed_by',
