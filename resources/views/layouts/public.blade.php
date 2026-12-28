@@ -141,6 +141,56 @@
     @include('partials.assets')
     <link rel="stylesheet" href="{{ asset('css/app.min.css') }}?v={{ is_file(public_path('css/app.min.css')) ? filemtime(public_path('css/app.min.css')) : '1' }}">
     <style>
+        /* Global Hindi / Devanagari Typography Fix: prevents matra clipping & line overlap */
+        html[lang="hi"] body {
+            font-family: "Noto Sans Devanagari", "Source Sans 3", system-ui, sans-serif;
+            line-height: 1.75;
+        }
+        html[lang="hi"] .font-serif,
+        html[lang="hi"] h1,
+        html[lang="hi"] h2,
+        html[lang="hi"] h3,
+        html[lang="hi"] h4 {
+            font-family: "Noto Sans Devanagari", "Source Sans 3", system-ui, sans-serif;
+            letter-spacing: 0 !important;
+        }
+        html[lang="hi"] .fluid-h1,
+        html[lang="hi"] h1 {
+            line-height: 1.42 !important;
+        }
+        html[lang="hi"] .fluid-h2,
+        html[lang="hi"] h2 {
+            line-height: 1.45 !important;
+        }
+        html[lang="hi"] .fluid-h3,
+        html[lang="hi"] h3,
+        html[lang="hi"] h4 {
+            line-height: 1.5 !important;
+        }
+        html[lang="hi"] .leading-tight,
+        html[lang="hi"] .leading-snug,
+        html[lang="hi"] .leading-none {
+            line-height: 1.5 !important;
+        }
+        html[lang="hi"] .line-clamp-2,
+        html[lang="hi"] .line-clamp-3 {
+            padding-top: 0.14em;
+            padding-bottom: 0.14em;
+            line-height: 1.55 !important;
+        }
+        html[lang="hi"] .prose-article {
+            font-family: "Noto Sans Devanagari", "Source Sans 3", system-ui, sans-serif;
+            line-height: 1.9;
+        }
+        html[lang="hi"] .prose-article p,
+        html[lang="hi"] .prose-article li {
+            line-height: 1.9;
+        }
+        html[lang="hi"] header a,
+        html[lang="hi"] nav a {
+            line-height: 1.5;
+        }
+
         :root[data-theme="dark"],
         body.dark-mode {
             --color-bg: #0f172a;

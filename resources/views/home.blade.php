@@ -55,20 +55,23 @@
     <section class="bg-white">
         <div class="go-container py-6 sm:py-8 lg:py-10">
             {{-- Minimal Masthead Tagline & Topic Bar --}}
-            <div class="mb-5 flex flex-col justify-between gap-4 border-b border-slate-200 pb-4 lg:flex-row lg:items-end">
-                <div class="min-w-0">
+            <div class="mb-5 flex flex-col gap-3 border-b border-slate-200 pb-4 xl:flex-row xl:items-end xl:justify-between xl:gap-6">
+                <div class="min-w-0 shrink-0">
                     <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B85100]">{{ __('site.knowledge_platform') }}</p>
-                    <h1 class="mt-1.5 font-serif text-3xl font-bold leading-tight tracking-tight text-navy sm:text-4xl lg:whitespace-nowrap lg:text-[2.35rem] xl:text-[2.75rem]">
-                        {{ $tagline }}
+                    <h1 class="mt-1.5 font-serif text-3xl font-bold leading-tight tracking-tight text-navy sm:text-4xl xl:text-[2.5rem]">
+                        {{ $currentLocale === 'hi' ? __('site.hero_tagline') : $tagline }}
                     </h1>
                 </div>
 
                 @if ($categories->isNotEmpty())
-                    <div class="no-scrollbar flex w-full items-center gap-2 overflow-x-auto pb-1 md:w-auto md:justify-end">
+                    <div class="no-scrollbar flex min-w-0 items-center gap-2 overflow-x-auto pb-1 xl:justify-end">
                         @foreach ($categories as $cat)
-                            <a href="{{ route('category.show', $cat->slug) }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-none border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-navy transition hover:border-brand hover:bg-brand hover:text-white">
+                            @php
+                                $shortCat = \Illuminate\Support\Str::before(\Illuminate\Support\Str::before($cat->displayName($currentLocale), ' &'), ' और ');
+                            @endphp
+                            <a href="{{ route('category.show', $cat->slug) }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-none border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-navy transition hover:border-brand hover:bg-brand hover:text-white">
                                 <i data-lucide="{{ $categoryIcons[$cat->slug] ?? 'folder' }}" class="h-3.5 w-3.5"></i>
-                                <span>{{ \Illuminate\Support\Str::before($cat->displayName($currentLocale), ' &') }}</span>
+                                <span>{{ $shortCat }}</span>
                             </a>
                         @endforeach
                     </div>
@@ -126,9 +129,9 @@
                         <div class="mb-4 flex items-center justify-between">
                             <h2 class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-navy">
                                 <span class="h-2 w-2 rounded-full bg-brand"></span>
-                                Top Stories
+                                {{ __('site.top_stories') }}
                             </h2>
-                            <a href="{{ route('search') }}" class="text-xs font-semibold text-slate-600 transition hover:text-[#B85100]">All &rarr;</a>
+                            <a href="{{ route('search') }}" class="text-xs font-semibold text-slate-600 transition hover:text-[#B85100]">{{ __('site.all') }} &rarr;</a>
                         </div>
 
                         <div class="divide-y divide-slate-200">
@@ -173,11 +176,11 @@
             <div class="go-container">
                 <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B85100]">Fresh from the desk</p>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B85100]">{{ __('site.fresh_from_desk') }}</p>
                         <h2 class="fluid-h2 mt-1 font-serif font-bold tracking-tight text-navy">{{ __('site.latest_articles') }}</h2>
                     </div>
                     <a href="{{ route('search') }}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-none border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand">
-                        Explore all articles
+                        {{ __('site.explore_all_articles') }}
                         <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
                     </a>
                 </div>
@@ -240,19 +243,19 @@
                 <div class="lg:col-span-5">
                     <span class="inline-flex items-center gap-1.5 rounded-none bg-[#B85100] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
                         <i data-lucide="mail" class="h-3.5 w-3.5"></i>
-                        Weekly Digest
+                        {{ __('site.weekly_digest') }}
                     </span>
-                    <h2 class="fluid-h2 mt-4 font-serif font-bold leading-tight">Get smarter every week with GyanOrbit.</h2>
-                    <p class="mt-3 text-sm leading-relaxed text-white/85 sm:text-base">Practical guides on AI, career, finance, and digital safety — in English, हिन्दी, and Hinglish. Zero spam.</p>
+                    <h2 class="fluid-h2 mt-4 font-serif font-bold leading-tight">{{ __('site.newsletter_heading') }}</h2>
+                    <p class="mt-3 text-sm leading-relaxed text-white/85 sm:text-base">{{ __('site.newsletter_desc') }}</p>
                     <form action="{{ route('newsletter.subscribe') }}" method="post" class="mt-6 flex max-w-md flex-col gap-2.5 sm:flex-row">
                         @csrf
                         <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
                         <input class="flex-1 rounded-none border-0 bg-white px-4 py-3 text-sm text-navy placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand" type="email" name="email" placeholder="you@example.com" required>
-                        <button class="shrink-0 rounded-none bg-[#B85100] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#994300]" type="submit">Subscribe</button>
+                        <button class="shrink-0 rounded-none bg-[#B85100] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#994300]" type="submit">{{ __('site.subscribe') }}</button>
                     </form>
                     <p class="mt-2.5 text-[11px] text-white/85">
-                        Unsubscribe anytime. By subscribing you agree to our
-                        <a href="{{ route('page.show', 'privacy-policy') }}" class="underline hover:text-white">Privacy Policy</a>.
+                        {{ __('site.newsletter_note') }}
+                        <a href="{{ route('page.show', 'privacy-policy') }}" class="underline hover:text-white">{{ __('site.privacy_policy') }}</a>.
                     </p>
                     @if (session('newsletter_status'))
                         <p class="mt-3 text-xs font-medium text-emerald-300">{{ session('newsletter_status') }}</p>
@@ -309,12 +312,12 @@
                                 <div>
                                     <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#B85100]">
                                         <i data-lucide="{{ $categoryIcons[$spotCat->slug] ?? 'folder' }}" class="h-3.5 w-3.5"></i>
-                                        Topic Spotlight
+                                        {{ __('site.topic_spotlight') }}
                                     </p>
                                     <h2 class="fluid-h2 mt-1 font-serif font-bold tracking-tight text-navy">{{ $spotCat->displayName($currentLocale) }}</h2>
                                 </div>
                                 <a href="{{ route('category.show', $spotCat->slug) }}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-none border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand">
-                                    View all {{ $spotCat->posts_count }}
+                                    {{ __('site.view_all') }} {{ $spotCat->posts_count }}
                                     <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
                                 </a>
                             </div>
@@ -381,9 +384,9 @@
                                         @endforeach
                                     </div>
                                     <div class="mt-5 rounded-none border border-slate-200 border-l-4 border-l-brand bg-[#F5F6F8] p-5">
-                                        <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-navy">About {{ $spotCat->displayName($currentLocale) }}</p>
+                                        <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-navy">{{ __('site.about_label') }} {{ $spotCat->displayName($currentLocale) }}</p>
                                         <p class="mt-1.5 text-xs leading-relaxed text-slate-600">{{ $spotCat->translation($currentLocale)?->description ?: 'Curated, easy-to-follow articles and practical guides in this section.' }}</p>
-                                        <a href="{{ route('category.show', $spotCat->slug) }}" class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#B85100] hover:text-navy">Browse all {{ $spotCat->posts_count }} guides &rarr;</a>
+                                        <a href="{{ route('category.show', $spotCat->slug) }}" class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#B85100] hover:text-navy">{{ __('site.browse_all_guides', ['count' => $spotCat->posts_count]) }} &rarr;</a>
                                     </div>
                                 </div>
                             </div>
@@ -407,10 +410,10 @@
             <div class="go-container">
                 <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B85100]">Reader Favorites</p>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B85100]">{{ __('site.reader_favorites') }}</p>
                         <h2 class="fluid-h2 mt-1 font-serif font-bold tracking-tight text-navy">{{ __('site.popular_articles') }}</h2>
                     </div>
-                    <a href="{{ route('search', ['sort' => 'popular']) }}" class="text-xs font-semibold text-slate-600 transition hover:text-brand">View full archive &rarr;</a>
+                    <a href="{{ route('search', ['sort' => 'popular']) }}" class="text-xs font-semibold text-slate-600 transition hover:text-brand">{{ __('site.view_full_archive') }} &rarr;</a>
                 </div>
 
                 <div class="grid gap-6 lg:grid-cols-12 lg:items-stretch">
@@ -423,7 +426,7 @@
                         <div class="relative z-10 flex flex-col justify-end p-6 sm:p-8">
                             <span class="mb-3 inline-flex w-fit items-center gap-1.5 rounded-none bg-[#B85100] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white">
                                 <i data-lucide="trending-up" class="h-3 w-3"></i>
-                                Most Read
+                                {{ __('site.most_read') }}
                             </span>
                             <h3 class="max-w-xl font-serif text-2xl font-bold leading-snug text-white sm:text-3xl">
                                 <a href="{{ route('article.show', ['locale' => strtolower($plTr->locale), 'slug' => $plTr->slug]) }}" class="hover:text-amber-300">{{ $plTr->title }}</a>
@@ -481,7 +484,7 @@
             <div class="go-container">
                 <div class="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B85100]">Curated Sections</p>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B85100]">{{ __('site.curated_sections') }}</p>
                         <h2 class="fluid-h2 mt-1 font-serif font-bold tracking-tight text-navy">{{ __('site.browse_categories') }}</h2>
                     </div>
                     @if (isset($popularTags) && $popularTags->isNotEmpty())
@@ -521,7 +524,7 @@
                                         <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">{{ $catTr->description }}</p>
                                     @endif
                                 </div>
-                                <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#B85100]">Explore &rarr;</span>
+                                <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#B85100]">{{ __('site.explore') }} &rarr;</span>
                             </div>
                         </a>
                     @endforeach
@@ -534,8 +537,8 @@
                             <i data-lucide="book-open" class="h-5 w-5"></i>
                         </span>
                         <div>
-                            <h3 class="text-sm font-bold text-navy">Original Practical Guides</h3>
-                            <p class="mt-1 text-xs leading-relaxed text-slate-600">Clear, step-by-step articles built for everyday learning — zero filler or fluff.</p>
+                            <h3 class="text-sm font-bold text-navy">{{ __('site.trust_1_title') }}</h3>
+                            <p class="mt-1 text-xs leading-relaxed text-slate-600">{{ __('site.trust_1_desc') }}</p>
                         </div>
                     </div>
                     <div class="flex items-start gap-3.5 rounded-none border border-slate-200 bg-[#F9FAFB] p-5">
@@ -543,8 +546,8 @@
                             <i data-lucide="languages" class="h-5 w-5"></i>
                         </span>
                         <div>
-                            <h3 class="text-sm font-bold text-navy">English, हिन्दी &amp; Hinglish</h3>
-                            <p class="mt-1 text-xs leading-relaxed text-slate-600">Switch reading language anytime from the top bar for India and global audiences.</p>
+                            <h3 class="text-sm font-bold text-navy">{{ __('site.trust_2_title') }}</h3>
+                            <p class="mt-1 text-xs leading-relaxed text-slate-600">{{ __('site.trust_2_desc') }}</p>
                         </div>
                     </div>
                     <div class="flex items-start gap-3.5 rounded-none border border-slate-200 bg-[#F9FAFB] p-5">
@@ -552,8 +555,8 @@
                             <i data-lucide="shield-check" class="h-5 w-5"></i>
                         </span>
                         <div>
-                            <h3 class="text-sm font-bold text-navy">Reviewed &amp; Up to Date</h3>
-                            <p class="mt-1 text-xs leading-relaxed text-slate-600">Every guide goes through an editorial review workflow before publishing.</p>
+                            <h3 class="text-sm font-bold text-navy">{{ __('site.trust_3_title') }}</h3>
+                            <p class="mt-1 text-xs leading-relaxed text-slate-600">{{ __('site.trust_3_desc') }}</p>
                         </div>
                     </div>
                 </div>

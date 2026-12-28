@@ -17,8 +17,8 @@
             <a class="transition hover:text-[#B85100] {{ request()->routeIs('home') ? 'text-[#B85100]' : '' }}" href="{{ route('home') }}">{{ __('site.home') }}</a>
             <a class="transition hover:text-[#B85100]" href="{{ route('home') }}#categories">{{ __('site.categories') }}</a>
             <a class="transition hover:text-[#B85100] {{ request()->routeIs('search') ? 'text-[#B85100]' : '' }}" href="{{ route('search') }}">{{ __('site.latest') }}</a>
-            <a class="transition hover:text-[#B85100]" href="{{ route('page.show', 'about-us') }}">About</a>
-            <a class="transition hover:text-[#B85100]" href="{{ route('page.show', 'contact-us') }}">Contact</a>
+            <a class="transition hover:text-[#B85100]" href="{{ route('page.show', 'about-us') }}">{{ __('site.about') }}</a>
+            <a class="transition hover:text-[#B85100]" href="{{ route('page.show', 'contact-us') }}">{{ __('site.contact') }}</a>
         </nav>
 
         <div class="flex items-center gap-1.5 sm:gap-2.5">
@@ -67,7 +67,7 @@
             </div>
 
             <a class="hidden items-center gap-1.5 rounded-none bg-navy px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-brand lg:inline-flex" href="{{ route('home') }}#newsletter">
-                Subscribe
+                {{ __('site.subscribe') }}
                 <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
             </a>
 
@@ -88,10 +88,10 @@
             <a class="rounded-none px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('home') }}">{{ __('site.home') }}</a>
             <a class="rounded-none px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('search') }}">{{ __('site.latest') }}</a>
             <a class="rounded-none px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('home') }}#categories">{{ __('site.categories') }}</a>
-            <a class="rounded-none px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('page.show', 'about-us') }}">About Us</a>
-            <a class="rounded-none px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('page.show', 'contact-us') }}">Contact Us</a>
+            <a class="rounded-none px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('page.show', 'about-us') }}">{{ __('site.about_us') }}</a>
+            <a class="rounded-none px-3 py-2.5 hover:bg-paper hover:text-brand" href="{{ route('page.show', 'contact-us') }}">{{ __('site.contact_us') }}</a>
             <a class="mt-2 inline-flex items-center justify-center gap-1.5 rounded-none bg-navy px-4 py-2.5 text-center text-white hover:bg-brand" href="{{ route('home') }}#newsletter">
-                Subscribe
+                {{ __('site.subscribe') }}
                 <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
             </a>
         </nav>

@@ -277,35 +277,89 @@ tbody tr:hover {
     background-color: rgba(233, 120, 28, 0.65);
 }
 
-/* Quill Rich Text Editor polish */
-.rich-editor-wrap .ql-toolbar.ql-snow {
-    border: 1.5px solid #9aa7b8;
-    border-bottom: 1px solid #cbd5e1;
-    border-radius: var(--admin-radius);
-    background: #f8fafc;
+/* CKEditor 5 Classic Rich Text Editor polish */
+.rich-editor-wrap .ck.ck-editor {
+    width: 100%;
     font-family: "Source Sans 3", system-ui, sans-serif;
 }
 
-.rich-editor-wrap .ql-container.ql-snow {
-    border: 1.5px solid #9aa7b8;
-    border-top: 0;
-    border-radius: var(--admin-radius);
-    background: #fff;
-    font-family: "Source Sans 3", system-ui, sans-serif;
-    font-size: 1rem;
-    height: auto !important;
-    min-height: 16rem;
+.rich-editor-wrap .ck.ck-toolbar {
+    border: 1.5px solid #9aa7b8 !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    border-radius: var(--admin-radius) !important;
+    background: #f8fafc !important;
+    padding: 0.35rem 0.5rem !important;
 }
 
-.rich-editor-wrap .ql-editor {
-    min-height: 16rem;
-    max-height: 28rem;
+.rich-editor-wrap .ck.ck-editor__main > .ck-editor__editable {
+    border: 1.5px solid #9aa7b8 !important;
+    border-top: 0 !important;
+    border-radius: var(--admin-radius) !important;
+    background: #fff !important;
+    min-height: 24rem;
+    max-height: 44rem;
     overflow-y: auto;
-    line-height: 1.7;
+    padding: 1.25rem 1.5rem !important;
+    font-size: 1rem;
+    line-height: 1.75;
     color: #172b4d;
+    box-shadow: none !important;
 }
 
-.rich-editor-wrap .ql-editor.ql-blank::before {
-    color: #8b97a8;
+.rich-editor-wrap .ck.ck-editor__main > .ck-editor__editable.ck-focused {
+    border-color: #e9781c !important;
+    box-shadow: 0 0 0 2px rgba(233, 120, 28, 0.16) !important;
+}
+
+.rich-editor-wrap .ck-content h2 {
+    font-family: Newsreader, Georgia, serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #172b4d;
+    margin: 1.25rem 0 0.5rem;
+    line-height: 1.3;
+}
+
+.rich-editor-wrap .ck-content h3 {
+    font-family: Newsreader, Georgia, serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #172b4d;
+    margin: 1rem 0 0.4rem;
+    line-height: 1.35;
+}
+
+.rich-editor-wrap .ck-content p {
+    margin: 0.65rem 0;
+}
+
+.rich-editor-wrap .ck-content ul,
+.rich-editor-wrap .ck-content ol {
+    margin: 0.65rem 0 0.65rem 1.25rem;
+}
+
+.rich-editor-wrap .ck-content blockquote {
+    border-left: 4px solid #e9781c;
+    background: #f7f8fa;
+    padding: 0.65rem 1rem;
+    margin: 0.9rem 0;
     font-style: normal;
+}
+
+.rich-editor-wrap .ck-content table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+}
+
+.rich-editor-wrap .ck-content table td,
+.rich-editor-wrap .ck-content table th {
+    border: 1px solid #cbd5e1;
+    padding: 0.5rem 0.75rem;
+}
+
+.rich-editor-wrap .ck-content table th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #172b4d;
 }

@@ -2,12 +2,8 @@
 
 @section('title', 'New article')
 
-@push('head')
-    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
-@endpush
-
 @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
 @endpush
 
 @section('content')
@@ -106,9 +102,36 @@
                     </div>
 
                     <div class="rich-editor-wrap">
-                        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy/70" for="content-{{ $code }}">Article content ({{ $meta['label'] }}) — Use toolbar for Headings, Bold, Lists, Links &amp; Images</label>
-                        <div data-rich-editor data-rich-target="#content-{{ $code }}" data-placeholder="Start writing your blog article in {{ $meta['label'] }}..."></div>
-                        <textarea class="hidden" id="content-{{ $code }}" name="translations[{{ $code }}][content]">{{ old("translations.{$code}.content") }}</textarea>
+                        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                            <label class="block text-xs font-semibold uppercase tracking-wide text-navy/70" for="content-{{ $code }}">Article Content ({{ $meta['label'] }})</label>
+                            <span class="text-[11px] text-slate-500">Select <strong>Heading 2</strong> / <strong>Heading 3</strong> in the toolbar to auto-build Table of Contents</span>
+                        </div>
+                        <div class="grid gap-4 lg:grid-cols-[1fr_18rem] lg:items-start">
+                            <div class="min-w-0">
+                                <div data-rich-editor data-rich-target="#content-{{ $code }}" data-placeholder="Start writing your blog article in {{ $meta['label'] }}..."></div>
+                                <textarea class="hidden" id="content-{{ $code }}" name="translations[{{ $code }}][content]">{{ old("translations.{$code}.content") }}</textarea>
+                                <div class="flex flex-wrap items-center justify-between gap-2 border border-t-0 border-slate-200 bg-paper/70 px-3 py-1.5 text-[11px] font-medium text-ink/65" data-editor-stats>
+                                    <span>Words: <strong class="text-navy" data-stat-words>0</strong></span>
+                                    <span>Characters: <strong class="text-navy" data-stat-chars>0</strong></span>
+                                    <span>Est. reading time: <strong class="text-navy" data-stat-read>1 min</strong></span>
+                                </div>
+                            </div>
+                            {{-- Live Auto Table of Contents Preview --}}
+                            <aside class="border border-slate-200 bg-paper/70 p-4 lg:sticky lg:top-20">
+                                <div class="mb-2.5 flex items-center justify-between border-b border-slate-200 pb-2">
+                                    <h3 class="text-xs font-bold uppercase tracking-wider text-navy">Live Table of Contents</h3>
+                                    <span class="bg-navy px-1.5 py-0.5 text-[10px] font-bold text-white" data-live-toc-count>0</span>
+                                </div>
+                                <p class="text-[11px] leading-relaxed text-slate-500" data-live-toc-empty>
+                                    Type at least 2 headings (<strong>Heading 2</strong> or <strong>Heading 3</strong>) in the editor. Your Table of Contents appears here automatically!
+                                </p>
+                                <ol class="space-y-1.5" data-live-toc-list></ol>
+                                <p class="mt-3 border-t border-slate-200 pt-2 text-[10px] text-slate-500">
+                                    <span class="inline-block h-2 w-2 rounded-full bg-brand"></span> H2 = Main ·
+                                    <span class="inline-block h-2 w-2 rounded-full bg-slate-300"></span> H3 = Sub-heading
+                                </p>
+                            </aside>
+                        </div>
                     </div>
                 </div>
             @endforeach

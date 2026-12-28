@@ -2,6 +2,10 @@
 
 @section('title', 'Edit page')
 
+@push('scripts')
+    <script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+@endpush
+
 @section('content')
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -61,9 +65,15 @@
                     <label class="mb-1 block text-sm font-semibold text-navy">Title ({{ $meta['label'] }}) @if($code === 'en')<span class="text-red-600">*</span>@endif</label>
                     <input class="field" name="translations[{{ $code }}][title]" type="text" value="{{ old("translations.{$code}.title", $tr?->title) }}" @required($code === 'en')>
                 </div>
-                <div>
-                    <label class="mb-1 block text-sm font-semibold text-navy">Content ({{ $meta['label'] }})</label>
-                    <textarea class="field" name="translations[{{ $code }}][content]" rows="8">{{ old("translations.{$code}.content", $tr?->content) }}</textarea>
+                <div class="rich-editor-wrap">
+                    <label class="mb-1.5 block text-sm font-semibold text-navy" for="page-content-{{ $code }}">Content ({{ $meta['label'] }})</label>
+                    <div data-rich-editor data-rich-target="#page-content-{{ $code }}" data-placeholder="Write page content in {{ $meta['label'] }}..."></div>
+                    <textarea class="hidden" id="page-content-{{ $code }}" name="translations[{{ $code }}][content]">{{ old("translations.{$code}.content", $tr?->content) }}</textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2 border border-t-0 border-slate-200 bg-paper/70 px-3 py-1.5 text-[11px] font-medium text-ink/65" data-editor-stats>
+                        <span>Words: <strong class="text-navy" data-stat-words>0</strong></span>
+                        <span>Characters: <strong class="text-navy" data-stat-chars>0</strong></span>
+                        <span>Est. reading time: <strong class="text-navy" data-stat-read>1 min</strong></span>
+                    </div>
                 </div>
                 <div class="grid gap-4 rounded-lg border border-slate-200 bg-paper p-4 sm:grid-cols-2">
                     <div>

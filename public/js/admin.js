@@ -135,10 +135,52 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// Initialize Quill rich text editors (zero API key, CDN-loaded)
+// Initialize CKEditor 5 Classic rich text editors (zero API key, CDN-loaded)
 document.addEventListener('DOMContentLoaded', () => {
-    if (typeof window.Quill === 'undefined') {
+    if (typeof window.ClassicEditor === 'undefined') {
         return;
+    }
+
+    const uploadUrl = document.body.getAttribute('data-editor-upload-url');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+    class GyanOrbitUploadAdapter {
+        constructor(loader) {
+            this.loader = loader;
+        }
+
+        upload() {
+            return this.loader.file.then((file) => {
+                if (!uploadUrl || !csrfToken) {
+                    return Promise.reject('Image upload endpoint not configured.');
+                }
+
+                const formData = new FormData();
+                formData.append('image', file);
+
+                return fetch(uploadUrl, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                    },
+                    body: formData,
+                })
+                    .then((res) => {
+                        if (!res.ok) {
+                            throw new Error('Upload failed. Please use JPG, PNG, WebP, or GIF under 5 MB.');
+                        }
+                        return res.json();
+                    })
+                    .then((data) => ({ default: data.url }));
+            });
+        }
+
+        abort() {}
+    }
+
+    function GyanOrbitUploadAdapterPlugin(editor) {
+        editor.plugins.get('FileRepository').createUploadAdapter = (loader) => new GyanOrbitUploadAdapter(loader);
     }
 
     const editors = document.querySelectorAll('[data-rich-editor]');
@@ -151,112 +193,114 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const uploadUrl = document.body.getAttribute('data-editor-upload-url');
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-
-        const quill = new window.Quill(container, {
-            theme: 'snow',
+        window.ClassicEditor.create(container, {
+            extraPlugins: [GyanOrbitUploadAdapterPlugin],
             placeholder: container.getAttribute('data-placeholder') || 'Start writing your article...',
-            modules: {
-                toolbar: {
-                    container: [
-                        [{ header: [2, 3, false] }],
-                        ['bold', 'italic', 'underline', 'strike'],
-                        [{ list: 'ordered' }, { list: 'bullet' }],
-                        ['blockquote', 'code-block'],
-                        ['link', 'image'],
-                        ['clean'],
-                    ],
-                    handlers: {
-                        image: () => {
-                            if (!uploadUrl || !csrfToken) {
-                                const url = window.prompt('Paste image URL:');
-                                if (url) {
-                                    const range = quill.getSelection(true);
-                                    quill.insertEmbed(range.index, 'image', url);
-                                }
-                                return;
-                            }
-
-                            const input = document.createElement('input');
-                            input.setAttribute('type', 'file');
-                            input.setAttribute('accept', 'image/jpeg,image/png,image/webp,image/gif');
-                            input.click();
-
-                            input.onchange = async () => {
-                                const file = input.files?.[0];
-                                if (!file) {
-                                    return;
-                                }
-
-                                const formData = new FormData();
-                                formData.append('image', file);
-
-                                try {
-                                    const res = await fetch(uploadUrl, {
-                                        method: 'POST',
-                                        headers: {
-                                            'X-CSRF-TOKEN': csrfToken,
-                                            'Accept': 'application/json',
-                                        },
-                                        body: formData,
-                                    });
-
-                                    if (!res.ok) {
-                                        throw new Error('Upload failed');
-                                    }
-
-                                    const data = await res.json();
-                                    const range = quill.getSelection(true);
-                                    quill.insertEmbed(range.index, 'image', data.url);
-                                    quill.setSelection(range.index + 1);
-                                } catch (err) {
-                                    window.alert('Image upload failed. Please use JPG, PNG, WebP, or GIF under 5 MB.');
-                                }
-                            };
-                        },
-                    },
-                },
+            toolbar: [
+                'heading', '|',
+                'bold', 'italic', 'link', '|',
+                'bulletedList', 'numberedList', 'outdent', 'indent', '|',
+                'blockQuote', 'insertTable', 'uploadImage', '|',
+                'undo', 'redo',
+            ],
+            heading: {
+                options: [
+                    { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
+                    { model: 'heading2', view: 'h2', title: 'Heading 2 (Main)', class: 'ck-heading_heading2' },
+                    { model: 'heading3', view: 'h3', title: 'Heading 3 (Sub)', class: 'ck-heading_heading3' },
+                ],
             },
-        });
+            table: {
+                contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells'],
+            },
+        })
+            .then((editor) => {
+                if (textarea.value.trim() !== '') {
+                    editor.setData(textarea.value);
+                }
 
-        const statsWrap = container.parentElement?.querySelector('[data-editor-stats]');
-        const updateStats = () => {
-            if (!statsWrap) return;
-            const text = (quill.getText() || '').trim();
-            const words = text === '' ? 0 : text.split(/\s+/u).filter(Boolean).length;
-            const chars = text.length;
-            const mins = Math.max(1, Math.ceil(words / 200));
-            const wEl = statsWrap.querySelector('[data-stat-words]');
-            const cEl = statsWrap.querySelector('[data-stat-chars]');
-            const rEl = statsWrap.querySelector('[data-stat-read]');
-            if (wEl) wEl.textContent = words.toLocaleString();
-            if (cEl) cEl.textContent = chars.toLocaleString();
-            if (rEl) rEl.textContent = `${mins} min`;
-        };
+                const wrap = container.closest('.rich-editor-wrap');
+                const statsWrap = wrap?.querySelector('[data-editor-stats]');
+                const tocPreviewWrap = wrap?.querySelector('[data-live-toc-list]');
+                const tocEmptyMsg = wrap?.querySelector('[data-live-toc-empty]');
+                const tocCountEl = wrap?.querySelector('[data-live-toc-count]');
 
-        if (textarea.value.trim() !== '') {
-            quill.clipboard.dangerouslyPasteHTML(textarea.value);
-        }
-        updateStats();
+                const updateLiveToc = () => {
+                    if (!tocPreviewWrap) return;
+                    const temp = document.createElement('div');
+                    temp.innerHTML = editor.getData();
+                    const headings = temp.querySelectorAll('h2, h3');
+                    tocPreviewWrap.innerHTML = '';
+                    if (tocCountEl) tocCountEl.textContent = String(headings.length);
+                    if (headings.length < 2) {
+                        tocEmptyMsg?.classList.remove('hidden');
+                        return;
+                    }
+                    tocEmptyMsg?.classList.add('hidden');
+                    headings.forEach((h, idx) => {
+                        const text = (h.textContent || '').trim();
+                        if (!text) return;
+                        const li = document.createElement('li');
+                        li.className = 'flex items-center gap-2 text-xs ' + (h.tagName === 'H3' ? 'pl-4 text-slate-600' : 'font-semibold text-navy');
+                        const badge = document.createElement('span');
+                        badge.textContent = String(idx + 1);
+                        badge.className = h.tagName === 'H3'
+                            ? 'grid h-4 w-4 shrink-0 place-items-center rounded-full bg-slate-200 text-[9px] font-bold text-navy'
+                            : 'grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand text-[9px] font-bold text-white';
+                        const label = document.createElement('span');
+                        label.textContent = text;
+                        label.className = 'truncate';
+                        const tag = document.createElement('span');
+                        tag.textContent = h.tagName;
+                        tag.className = 'ml-auto shrink-0 border border-slate-200 bg-white px-1 py-0.5 font-mono text-[9px] text-slate-400';
+                        li.appendChild(badge);
+                        li.appendChild(label);
+                        li.appendChild(tag);
+                        tocPreviewWrap.appendChild(li);
+                    });
+                };
 
-        quill.on('text-change', () => {
-            const html = quill.root.innerHTML;
-            textarea.value = html === '<p><br></p>' ? '' : html;
-            updateStats();
-            window.dispatchEvent(new Event('seo-checklist-refresh'));
-        });
+                const updateStats = () => {
+                    if (!statsWrap) return;
+                    const temp = document.createElement('div');
+                    temp.innerHTML = editor.getData();
+                    const text = (temp.textContent || '').trim();
+                    const words = text === '' ? 0 : text.split(/\s+/u).filter(Boolean).length;
+                    const chars = text.length;
+                    const mins = Math.max(1, Math.ceil(words / 200));
+                    const wEl = statsWrap.querySelector('[data-stat-words]');
+                    const cEl = statsWrap.querySelector('[data-stat-chars]');
+                    const rEl = statsWrap.querySelector('[data-stat-read]');
+                    if (wEl) wEl.textContent = words.toLocaleString();
+                    if (cEl) cEl.textContent = chars.toLocaleString();
+                    if (rEl) rEl.textContent = `${mins} min`;
+                };
 
-        instances.push({ quill, textarea });
+                updateStats();
+                updateLiveToc();
+
+                editor.model.document.on('change:data', () => {
+                    textarea.value = editor.getData();
+                    updateStats();
+                    updateLiveToc();
+                    window.dispatchEvent(new Event('seo-checklist-refresh'));
+                });
+
+                instances.push({ editor, textarea });
+            })
+            .catch(() => {
+                // Fallback: show plain textarea if CDN fails to load
+                textarea.classList.remove('hidden');
+                container.classList.add('hidden');
+            });
     });
 
     // Ensure latest HTML is synced right before form submit
     document.querySelectorAll('form').forEach((form) => {
         form.addEventListener('submit', () => {
-            instances.forEach(({ quill, textarea }) => {
+            instances.forEach(({ editor, textarea }) => {
                 if (form.contains(textarea)) {
-                    const html = quill.root.innerHTML;
-                    textarea.value = html === '<p><br></p>' ? '' : html;
+                    textarea.value = editor.getData();
                 }
             });
         });
