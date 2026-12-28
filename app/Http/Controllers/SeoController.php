@@ -104,10 +104,45 @@ class SeoController extends Controller
             'User-agent: *',
             'Disallow: /admin/',
             'Disallow: /search',
+            'Allow: /ads.txt',
             'Sitemap: '.url('/sitemap.xml'),
         ];
 
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    public function adsTxt(): Response
+    {
+        $raw = trim((string) \App\Models\Setting::value('adsense_ads_txt_content', ''));
+
+        if ($raw === '') {
+            return response("# ads.txt is not configured yet.\n", 200, [
+                'Content-Type' => 'text/plain; charset=UTF-8',
+                'Cache-Control' => 'public, max-age=300',
+            ]);
+        }
+
+        $lines = preg_split('/\r\n|\r|\n/', $raw) ?: [];
+        $seen = [];
+        $clean = [];
+        foreach ($lines as $line) {
+            $trimmed = trim($line);
+            if ($trimmed === '' || str_starts_with($trimmed, '#')) {
+                $clean[] = $trimmed;
+                continue;
+            }
+            $key = strtolower(preg_replace('/\s+/', ' ', $trimmed) ?? $trimmed);
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $clean[] = $trimmed;
+        }
+
+        return response(implode("\n", $clean)."\n", 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=3600',
+        ]);
     }
 
     public function llms(): Response

@@ -2,7 +2,9 @@
     $seoSettings = \Illuminate\Support\Facades\Schema::hasTable('settings')
         ? \App\Models\Setting::query()->whereIn('key', [
             'site_name', 'site_logo_icon', 'site_favicon', 'site_apple_icon', 'default_seo_title', 'default_seo_description', 'default_seo_keywords',
-            'google_analytics_id', 'google_search_console_meta', 'adsense_publisher_id',
+            'google_analytics_id', 'google_search_console_meta',
+            'ads_master_enabled', 'adsense_enabled', 'adsense_publisher_id', 'adsense_auto_ads_enabled', 'adsense_manual_ads_enabled',
+            'adsense_verification_method', 'adsense_verification_meta', 'adsense_excluded_pages',
             'cookie_banner_enabled', 'cookie_policy_version', 'cookie_banner_text', 'cookie_expiry_days',
             'announcement_enabled', 'announcement_text', 'announcement_url',
             'onesignal_enabled', 'onesignal_app_id',
@@ -16,6 +18,26 @@
     $siteAppleIcon = asset(($seoSettings['site_apple_icon'] ?? '') ?: 'images/brand/favicon-180x180.png').'?v='.$faviconVer;
     $gaId = trim((string) ($seoSettings['google_analytics_id'] ?? ''));
     $gscMeta = trim((string) ($seoSettings['google_search_console_meta'] ?? ''));
+    $adsMasterOn = ($seoSettings['ads_master_enabled'] ?? '1') !== '0';
+    $adsenseEnabled = ($seoSettings['adsense_enabled'] ?? '0') === '1';
+    $adsenseAutoAds = ($seoSettings['adsense_auto_ads_enabled'] ?? '0') === '1';
+    $adsenseManualAds = ($seoSettings['adsense_manual_ads_enabled'] ?? '1') !== '0';
+    $adsenseVerifyMethod = trim((string) ($seoSettings['adsense_verification_method'] ?? 'ads_txt'));
+    $adsenseVerifyMeta = trim((string) ($seoSettings['adsense_verification_meta'] ?? ''));
+    $adsenseExcludedPages = json_decode((string) ($seoSettings['adsense_excluded_pages'] ?? '[]'), true);
+    if (! is_array($adsenseExcludedPages)) {
+        $adsenseExcludedPages = [];
+    }
+    $currentPageType = match (true) {
+        request()->routeIs('home') => 'home',
+        request()->routeIs('category.*') => 'category',
+        request()->routeIs('article.*') => 'article',
+        request()->routeIs('page.*') => 'page',
+        request()->routeIs('search') => 'search',
+        request()->routeIs('author.*') => 'author',
+        default => 'other',
+    };
+    $adsensePageExcluded = in_array($currentPageType, $adsenseExcludedPages, true);
     $adsenseId = trim((string) ($seoSettings['adsense_publisher_id'] ?? ''));
     $cookieBannerEnabled = ($seoSettings['cookie_banner_enabled'] ?? '1') !== '0';
     $cookiePolicyVersion = trim((string) ($seoSettings['cookie_policy_version'] ?? '')) ?: '1.0';
@@ -24,7 +46,10 @@
     $announcementText = trim((string) ($seoSettings['announcement_text'] ?? ''));
     $announcementUrl = trim((string) ($seoSettings['announcement_url'] ?? ''));
     $validGaId = ($gaId !== '' && preg_match('/^G-[A-Z0-9]+$/i', $gaId)) ? $gaId : '';
-    $validAdsenseId = ($adsenseId !== '' && preg_match('/^ca-pub-[0-9]+$/i', $adsenseId)) ? $adsenseId : '';
+    $normalizedAdsenseId = ($adsenseId !== '' && preg_match('/^(ca-)?pub-[0-9]{16}$/i', $adsenseId))
+        ? (str_starts_with(strtolower($adsenseId), 'ca-') ? strtolower($adsenseId) : 'ca-'.strtolower($adsenseId))
+        : '';
+    $validAdsenseId = ($adsMasterOn && $adsenseEnabled && ! $adsensePageExcluded && ($adsenseAutoAds || $adsenseManualAds)) ? $normalizedAdsenseId : '';
     $onesignalEnabled = ($seoSettings['onesignal_enabled'] ?? '0') === '1';
     $rawOneSignalId = trim((string) ($seoSettings['onesignal_app_id'] ?? ''));
     $validOneSignalId = ($onesignalEnabled && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $rawOneSignalId)) ? $rawOneSignalId : '';
@@ -63,6 +88,11 @@
     @endif
     @if ($gscMeta !== '')
         <meta name="google-site-verification" content="{{ $gscMeta }}">
+    @endif
+    @if ($adsenseEnabled && $normalizedAdsenseId !== '')
+        <meta name="google-adsense-account" content="{{ $adsenseVerifyMeta !== '' && $adsenseVerifyMethod === 'meta' ? $adsenseVerifyMeta : $normalizedAdsenseId }}">
+    @elseif ($adsenseVerifyMethod === 'meta' && $adsenseVerifyMeta !== '')
+        <meta name="google-adsense-account" content="{{ $adsenseVerifyMeta }}">
     @endif
     @php
         $bingMsvalidate = trim((string) ($seoSettings['bing_webmaster_id'] ?? ''));
@@ -104,6 +134,8 @@
             endpoint: @json(route('cookie.consent.store')),
             gaId: @json($validGaId),
             adsenseId: @json($validAdsenseId),
+            adsenseAutoAds: @json($adsenseEnabled && $adsenseAutoAds && ! $adsensePageExcluded),
+            adsenseManualAds: @json($adsenseEnabled && $adsenseManualAds && ! $adsensePageExcluded),
         };
     </script>
     @include('partials.assets')
@@ -314,9 +346,11 @@
     @endif
     @include('partials.public.header')
     @include('partials.public.ad-slot', ['placement' => 'header_top'])
+    @include('partials.public.ad-slot', ['placement' => 'below_nav'])
     <main>
         @yield('content')
     </main>
+    @include('partials.public.ad-slot', ['placement' => 'before_footer'])
     @include('partials.public.footer')
     @include('partials.public.saved-drawer')
     @include('partials.public.cookie-consent')

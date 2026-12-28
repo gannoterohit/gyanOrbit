@@ -6,6 +6,24 @@
 @section('seo')
     @php
         $homeOgImage = asset(\App\Models\Setting::value('site_logo_icon', 'images/brand/gyanorbit-icon-512.png') ?: 'images/brand/gyanorbit-icon-512.png');
+        $orgSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            'name' => $siteName ?? 'GyanOrbit',
+            'url' => url('/'),
+            'description' => $description ?? '',
+        ];
+        $webSiteSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            'name' => $siteName ?? 'GyanOrbit',
+            'url' => url('/'),
+            'potentialAction' => [
+                '@type' => 'SearchAction',
+                'target' => url('/search').'?q={search_term_string}',
+                'query-input' => 'required name=search_term_string',
+            ],
+        ];
     @endphp
     <link rel="canonical" href="{{ url('/') }}">
     <meta property="og:site_name" content="{{ $siteName ?? 'GyanOrbit' }}">
@@ -16,24 +34,8 @@
     <meta property="og:image" content="{{ $homeOgImage }}">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:image" content="{{ $homeOgImage }}">
-    <script type="application/ld+json">{!! json_encode([
-        '@context' => 'https://schema.org',
-        '@type' => 'Organization',
-        'name' => $siteName ?? 'GyanOrbit',
-        'url' => url('/'),
-        'description' => $description ?? '',
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-    <script type="application/ld+json">{!! json_encode([
-        '@context' => 'https://schema.org',
-        '@type' => 'WebSite',
-        'name' => $siteName ?? 'GyanOrbit',
-        'url' => url('/'),
-        'potentialAction' => [
-            '@type' => 'SearchAction',
-            'target' => url('/search').'?q={search_term_string}',
-            'query-input' => 'required name=search_term_string',
-        ],
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($webSiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @endsection
 
 @section('content')

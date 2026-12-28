@@ -4,7 +4,7 @@ namespace App\Support;
 
 class HtmlSanitizer
 {
-    private const ALLOWED_TAGS = '<p><br><h1><h2><h3><h4><strong><b><em><i><u><s><ul><ol><li><blockquote><pre><code><a><img><span><hr>';
+    private const ALLOWED_TAGS = '<p><br><div><h1><h2><h3><h4><strong><b><em><i><u><s><ul><ol><li><blockquote><pre><code><a><img><span><hr>';
 
     public static function clean(?string $html): string
     {

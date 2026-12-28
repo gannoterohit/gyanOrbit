@@ -248,6 +248,40 @@ class AffiliateController extends Controller
         ]);
     }
 
+    public function create(): View
+    {
+        $this->authorizeAffiliate();
+
+        return view('admin.affiliate.create', [
+            'partners' => AffiliatePartner::query()->orderBy('company_name')->get(),
+            'campaigns' => AffiliateCampaign::query()->orderBy('name')->get(),
+            'posts' => Post::query()->with('translations')->latest('id')->limit(100)->get(),
+        ]);
+    }
+
+    public function edit(AffiliateLink $link): View
+    {
+        $this->authorizeAffiliate();
+
+        return view('admin.affiliate.edit', [
+            'link' => $link,
+            'partners' => AffiliatePartner::query()->orderBy('company_name')->get(),
+            'campaigns' => AffiliateCampaign::query()->orderBy('name')->get(),
+            'posts' => Post::query()->with('translations')->latest('id')->limit(100)->get(),
+        ]);
+    }
+
+    public function toggle(AffiliateLink $link): RedirectResponse
+    {
+        $this->authorizeAffiliate();
+
+        $link->update(['is_active' => ! $link->is_active]);
+        $state = $link->is_active ? 'activated' : 'deactivated';
+        AffiliateAuditLog::record('link.toggled', "Link /go/{$link->code} {$state}", $link);
+
+        return back()->with('status', "Link /go/{$link->code} {$state}.");
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $this->authorizeAffiliate();
@@ -260,7 +294,8 @@ class AffiliateController extends Controller
             'title' => ['required', 'string', 'max:200'],
             'destination_url' => ['required', 'url:http,https', 'max:1000'],
             'product_name' => ['nullable', 'string', 'max:200'],
-            'product_image' => ['nullable', 'url', 'max:500'],
+            'product_image' => ['nullable', 'string', 'max:500'],
+            'product_image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'product_price' => ['nullable', 'numeric', 'min:0'],
             'product_category' => ['nullable', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:1000'],
@@ -268,6 +303,12 @@ class AffiliateController extends Controller
             'starts_at' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
         ]);
+
+        if ($request->hasFile('product_image_file')) {
+            $path = $request->file('product_image_file')->store('affiliate', 'public');
+            $validated['product_image'] = asset('storage/'.$path);
+        }
+        unset($validated['product_image_file']);
 
         $validated['is_active'] = $request->boolean('is_active', true);
         $link = AffiliateLink::query()->create($validated);
@@ -287,7 +328,8 @@ class AffiliateController extends Controller
             'title' => ['required', 'string', 'max:200'],
             'destination_url' => ['required', 'url:http,https', 'max:1000'],
             'product_name' => ['nullable', 'string', 'max:200'],
-            'product_image' => ['nullable', 'url', 'max:500'],
+            'product_image' => ['nullable', 'string', 'max:500'],
+            'product_image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'product_price' => ['nullable', 'numeric', 'min:0'],
             'product_category' => ['nullable', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:1000'],
@@ -295,6 +337,12 @@ class AffiliateController extends Controller
             'starts_at' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date'],
         ]);
+
+        if ($request->hasFile('product_image_file')) {
+            $path = $request->file('product_image_file')->store('affiliate', 'public');
+            $validated['product_image'] = asset('storage/'.$path);
+        }
+        unset($validated['product_image_file']);
 
         $validated['is_active'] = $request->boolean('is_active');
         $link->update($validated);

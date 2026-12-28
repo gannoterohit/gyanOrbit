@@ -204,16 +204,26 @@
                         <ol data-article-toc-list class="grid gap-1.5 sm:grid-cols-2"></ol>
                     </nav>
 
-                    {{-- Article Rich Content with clean midpoint ad slot --}}
+                    {{-- Article Rich Content with configurable paragraph-safe ad slot --}}
                     @php
                         $cleanContent = \App\Support\HtmlSanitizer::clean($translation->content ?? '');
-                        $middleAdHtml = trim(view('partials.public.ad-slot', ['placement' => 'article_middle'])->render());
+                        $middleAdHtml = trim(view('partials.public.ad-slot', ['placement' => 'article_middle', 'categoryId' => $post->category_id, 'postId' => $post->id])->render());
                         if ($middleAdHtml !== '') {
+                            $paraAfter = (int) \App\Models\Setting::value('adsense_paragraph_after', '0');
                             $parts = preg_split('/(<\/p>)/i', $cleanContent, -1, PREG_SPLIT_DELIM_CAPTURE);
-                            if (is_array($parts) && count($parts) >= 8) {
-                                $insertAfter = (int) floor((count($parts) / 2) / 2) * 2;
-                                array_splice($parts, $insertAfter, 0, [$middleAdHtml]);
-                                $cleanContent = implode('', $parts);
+                            if (is_array($parts)) {
+                                $totalParagraphs = intdiv(count($parts), 2);
+                                if ($paraAfter > 0 && $totalParagraphs > $paraAfter) {
+                                    $insertAt = $paraAfter * 2;
+                                    array_splice($parts, $insertAt, 0, [$middleAdHtml]);
+                                    $cleanContent = implode('', $parts);
+                                } elseif ($paraAfter === 0 && count($parts) >= 8) {
+                                    $insertAfter = (int) floor(($totalParagraphs / 2)) * 2;
+                                    array_splice($parts, $insertAfter, 0, [$middleAdHtml]);
+                                    $cleanContent = implode('', $parts);
+                                } else {
+                                    $cleanContent .= $middleAdHtml;
+                                }
                             } else {
                                 $cleanContent .= $middleAdHtml;
                             }

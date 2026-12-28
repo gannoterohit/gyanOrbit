@@ -39,6 +39,7 @@ Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap
 Route::get('/sitemap', [SeoController::class, 'htmlSitemap'])->name('seo.html-sitemap');
 Route::get('/feed.xml', [SeoController::class, 'feed'])->name('seo.feed');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/ads.txt', [SeoController::class, 'adsTxt'])->name('seo.ads-txt');
 Route::get('/llms.txt', [SeoController::class, 'llms'])->name('seo.llms');
 Route::get('/search', [HomeController::class, 'search'])->name('search');
 Route::get('/api/search-suggest', [HomeController::class, 'searchSuggest'])
@@ -138,9 +139,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('contacts/{contact}', [ContactMessageController::class, 'destroy'])->name('contacts.destroy');
         });
         Route::middleware('permission:ads.manage')->group(function () {
+            Route::get('ads/dashboard', [AdSlotController::class, 'dashboard'])->name('ads.dashboard');
+            Route::get('ads/settings', [AdSlotController::class, 'settings'])->name('ads.settings');
+            Route::put('ads/settings', [AdSlotController::class, 'updateSettings'])->name('ads.settings.update');
+            Route::get('ads/ads-txt', [AdSlotController::class, 'adsTxt'])->name('ads.ads-txt');
+            Route::put('ads/ads-txt', [AdSlotController::class, 'updateAdsTxt'])->name('ads.ads-txt.update');
+            Route::get('ads/reports', [AdSlotController::class, 'reports'])->name('ads.reports');
             Route::get('ads', [AdSlotController::class, 'index'])->name('ads.index');
+            Route::get('ads/create', [AdSlotController::class, 'create'])->name('ads.create');
             Route::post('ads/toggle-master', [AdSlotController::class, 'toggleMaster'])->name('ads.toggle-master');
             Route::post('ads', [AdSlotController::class, 'store'])->name('ads.store');
+            Route::get('ads/{ad}/edit', [AdSlotController::class, 'edit'])->name('ads.edit');
             Route::put('ads/{ad}', [AdSlotController::class, 'update'])->name('ads.update');
             Route::delete('ads/{ad}', [AdSlotController::class, 'destroy'])->name('ads.destroy');
         });
@@ -167,7 +176,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('affiliate/settings', [AffiliateController::class, 'updateSettings'])->name('affiliate.settings.update');
             Route::post('affiliate/bulk', [AffiliateController::class, 'bulk'])->name('affiliate.bulk');
             Route::get('affiliate', [AffiliateController::class, 'index'])->name('affiliate.index');
+            Route::get('affiliate/create', [AffiliateController::class, 'create'])->name('affiliate.create');
             Route::post('affiliate', [AffiliateController::class, 'store'])->name('affiliate.store');
+            Route::get('affiliate/{link}/edit', [AffiliateController::class, 'edit'])->name('affiliate.edit');
+            Route::post('affiliate/{link}/toggle', [AffiliateController::class, 'toggle'])->name('affiliate.toggle');
             Route::get('affiliate/{link}', [AffiliateController::class, 'show'])->name('affiliate.show');
             Route::put('affiliate/{link}', [AffiliateController::class, 'update'])->name('affiliate.update');
             Route::delete('affiliate/{link}', [AffiliateController::class, 'destroy'])->name('affiliate.destroy');

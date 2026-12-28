@@ -54,7 +54,7 @@
         [
             'heading' => 'Monetization & Finance',
             'items' => [
-                ['route' => 'admin.ads.index', 'match' => 'admin.ads.*', 'label' => 'AdSense & Ads', 'permission' => 'ads.manage', 'icon' => 'megaphone'],
+                ['route' => 'admin.ads.dashboard', 'match' => 'admin.ads.*', 'label' => 'AdSense & Ads', 'permission' => 'ads.manage', 'icon' => 'megaphone'],
                 ['route' => 'admin.affiliate.dashboard', 'match' => 'admin.affiliate.*', 'label' => 'Affiliate Marketing', 'permission' => 'affiliate.manage', 'icon' => 'link-2'],
                 ['route' => 'admin.platform.finance', 'match' => ['admin.platform.finance*', 'admin.platform.revenue-sources*', 'admin.platform.transactions*'], 'label' => 'Central Ledger', 'permission' => 'finance.manage', 'icon' => 'landmark'],
             ],

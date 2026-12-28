@@ -174,8 +174,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (c.advertising && cmpCfg.adsenseId && !adsenseLoaded) {
-            adsenseLoaded = true;
-            loadScriptOnce(`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(cmpCfg.adsenseId)}`, { crossorigin: 'anonymous' });
+            if (!document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]')) {
+                adsenseLoaded = true;
+                loadScriptOnce(`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(cmpCfg.adsenseId)}`, { crossorigin: 'anonymous' });
+            } else {
+                adsenseLoaded = true;
+            }
         }
     };
 
