@@ -8,7 +8,7 @@
         'description' => 'Control scheduled automations and inspect live server, database, cache, and backup health.',
     ])
 
-    @include('admin.platform._nav')
+    {{-- Clean standalone page --}}
 
     <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="admin-card border-t-[3px] {{ $health['db_ok'] ? 'border-t-emerald-600' : 'border-t-rose-600' }} p-4">

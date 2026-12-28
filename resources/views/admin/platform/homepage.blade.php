@@ -8,7 +8,7 @@
         'description' => 'Show, hide, rename, and reorder homepage sections dynamically without editing Blade files.',
     ])
 
-    @include('admin.platform._nav')
+    {{-- Clean standalone page --}}
 
     <form method="post" action="{{ route('admin.platform.homepage.update') }}" class="admin-card overflow-hidden">
         @csrf

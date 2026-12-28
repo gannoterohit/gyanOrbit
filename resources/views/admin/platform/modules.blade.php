@@ -8,7 +8,7 @@
         'description' => 'Enable or disable optional platform features from admin without modifying code.',
     ])
 
-    @include('admin.platform._nav')
+    {{-- Clean standalone page --}}
 
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($modules as $mod)

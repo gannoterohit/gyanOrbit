@@ -8,7 +8,7 @@
         'description' => 'Create custom blog formats and add no-code fields (e.g. Product Review rating, pros/cons, price) without code changes.',
     ])
 
-    @include('admin.platform._nav')
+    {{-- Clean standalone page (no mixed cross-module tabs) --}}
 
     <details class="admin-card mb-6">
         <summary class="cursor-pointer px-5 py-3.5 font-serif text-base font-bold text-navy">+ Create New Content Type</summary>

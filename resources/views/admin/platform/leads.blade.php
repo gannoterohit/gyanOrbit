@@ -8,7 +8,7 @@
         'description' => 'Manage sponsorship inquiries, direct advertisers, guest post submissions, and donation records in one place.',
     ])
 
-    @include('admin.platform._nav')
+    {{-- Clean standalone page --}}
 
     <details class="admin-card mb-6">
         <summary class="cursor-pointer px-5 py-3.5 font-serif text-base font-bold text-navy">+ Record New Lead / Inquiry</summary>

@@ -266,6 +266,7 @@ class AdSlotController extends Controller
 
         return view('admin.ads.create', [
             'placements' => AdSlot::PLACEMENTS,
+            'recommendedSizes' => AdSlot::RECOMMENDED_SIZES,
             'providers' => AdSlot::PROVIDERS,
             'formats' => AdSlot::AD_FORMATS,
             'devices' => AdSlot::DEVICES,
@@ -293,6 +294,7 @@ class AdSlotController extends Controller
         return view('admin.ads.edit', [
             'slot' => $ad,
             'placements' => AdSlot::PLACEMENTS,
+            'recommendedSizes' => AdSlot::RECOMMENDED_SIZES,
             'providers' => AdSlot::PROVIDERS,
             'formats' => AdSlot::AD_FORMATS,
             'devices' => AdSlot::DEVICES,
@@ -340,6 +342,8 @@ class AdSlotController extends Controller
             'excluded_categories.*' => ['integer'],
             'excluded_posts_raw' => ['nullable', 'string', 'max:500'],
             'ad_code' => ['nullable', 'string'],
+            'banner_image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048'],
+            'banner_link_url' => ['nullable', 'url:http,https', 'max:500'],
             'is_active' => ['nullable', 'boolean'],
             'is_dismissible' => ['nullable', 'boolean'],
             'is_test_mode' => ['nullable', 'boolean'],
@@ -351,6 +355,18 @@ class AdSlotController extends Controller
         $excludedPosts = [];
         if (! empty($validated['excluded_posts_raw'])) {
             $excludedPosts = array_values(array_unique(array_filter(array_map('intval', explode(',', $validated['excluded_posts_raw'])))));
+        }
+
+        $adCode = $validated['ad_code'] ?? null;
+        if ($request->hasFile('banner_image_file')) {
+            $path = $request->file('banner_image_file')->store('media/banners', 'public');
+            $imgUrl = e(asset('storage/'.$path));
+            $alt = e(trim($validated['name']));
+            $targetUrl = trim((string) ($validated['banner_link_url'] ?? ''));
+            $imgTag = '<img src="'.$imgUrl.'" alt="'.$alt.'" style="width:100%;height:auto;display:block;max-height:260px;object-fit:cover;">';
+            $adCode = $targetUrl !== ''
+                ? '<a href="'.e($targetUrl).'" target="_blank" rel="sponsored nofollow" style="display:block;width:100%;max-width:960px;margin:0 auto;">'.$imgTag.'</a>'
+                : '<div style="width:100%;max-width:960px;margin:0 auto;">'.$imgTag.'</div>';
         }
 
         return [
@@ -367,7 +383,7 @@ class AdSlotController extends Controller
             'target_pages' => ! empty($validated['target_pages']) ? array_values($validated['target_pages']) : null,
             'excluded_categories' => ! empty($validated['excluded_categories']) ? array_values(array_map('intval', $validated['excluded_categories'])) : null,
             'excluded_posts' => ! empty($excludedPosts) ? $excludedPosts : null,
-            'ad_code' => $validated['ad_code'] ?? null,
+            'ad_code' => $adCode,
             'is_active' => $request->boolean('is_active'),
             'is_dismissible' => $request->boolean('is_dismissible'),
             'is_test_mode' => $request->boolean('is_test_mode'),

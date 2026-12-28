@@ -12,7 +12,7 @@
         @endslot
     @endcomponent
 
-    @include('admin.platform._nav')
+    {{-- Clean standalone page --}}
 
     <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div class="admin-card border-t-[3px] border-t-emerald-600 p-4">

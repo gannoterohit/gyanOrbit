@@ -63,6 +63,24 @@ class AdSlot extends Model
         'in_feed' => 'In-Feed Fluid',
     ];
 
+    public const RECOMMENDED_SIZES = [
+        'header_top' => '728 × 90 px (or 970 × 90 px Leaderboard)',
+        'below_nav' => '970 × 90 px / 1200 × 120 px Wide Banner',
+        'homepage_top' => '1200 × 250 px (Desktop) · 320 × 100 px (Mobile)',
+        'homepage_between' => '970 × 250 px Billboard / 1200 × 200 px',
+        'category_top' => '728 × 90 px or 1200 × 200 px Banner',
+        'category_between' => '728 × 90 px or 336 × 280 px Rectangle',
+        'article_below_title' => '728 × 90 px Horizontal Banner',
+        'article_middle' => '728 × 90 px or 336 × 280 px Rectangle',
+        'article_bottom' => '728 × 90 px or 336 × 280 px Rectangle',
+        'sidebar' => '300 × 250 px Medium Rectangle',
+        'sidebar_middle' => '300 × 250 px or 300 × 600 px Half Page',
+        'sidebar_bottom' => '300 × 250 px Medium Rectangle',
+        'related_posts' => '728 × 90 px or 970 × 250 px Banner',
+        'before_footer' => '970 × 90 px / 1200 × 150 px Wide Banner',
+        'mobile_sticky' => '320 × 50 px or 320 × 100 px Mobile Banner',
+    ];
+
     public const DEVICES = [
         'all' => 'All Devices',
         'desktop' => 'Desktop Only',

@@ -14,7 +14,7 @@
         @endslot
     @endcomponent
 
-    <form method="post" action="{{ route('admin.ads.update', $slot) }}" class="grid w-full gap-6 lg:grid-cols-12 lg:items-start">
+    <form method="post" action="{{ route('admin.ads.update', $slot) }}" enctype="multipart/form-data" class="grid w-full gap-6 lg:grid-cols-12 lg:items-start">
         @csrf
         @method('PUT')
 
@@ -67,7 +67,27 @@
                 </div>
 
                 <div class="border-t border-slate-200 pt-5">
-                    <label class="admin-label" for="ad_code">Custom HTML / Ad Script <span class="font-normal text-slate-500">(optional if AdSense Unit ID above is set)</span></label>
+                    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-sm font-bold text-navy">Direct Banner Upload <span class="font-normal text-slate-500">(No HTML needed)</span></h3>
+                        <span data-size-hint class="border border-brand/30 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-[#B85100]">
+                            Size: {{ $recommendedSizes[old('placement', $slot->placement)] ?? '728 × 90 px' }}
+                        </span>
+                    </div>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="admin-label" for="banner_image_file">Upload New Banner Image (JPG/PNG/WebP/GIF)</label>
+                            <input class="field text-xs" id="banner_image_file" name="banner_image_file" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+                            <p class="mt-1 text-[11px] text-slate-500">Max 2 MB. Uploading replaces the current banner code.</p>
+                        </div>
+                        <div>
+                            <label class="admin-label" for="banner_link_url">Sponsor Click Link URL</label>
+                            <input class="field font-mono text-xs" id="banner_link_url" name="banner_link_url" type="url" value="{{ old('banner_link_url') }}" placeholder="https://sponsor-site.com/offer">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-200 pt-5">
+                    <label class="admin-label" for="ad_code">Custom HTML / Ad Script <span class="font-normal text-slate-500">(optional if uploading banner or using AdSense Unit ID)</span></label>
                     <textarea class="field font-mono text-xs" id="ad_code" name="ad_code" rows="5" placeholder="Paste Google AdSense, GAM, or direct banner code here...">{{ old('ad_code', $slot->ad_code) }}</textarea>
                 </div>
             </section>
@@ -168,4 +188,16 @@
             </section>
         </aside>
     </form>
+    <script>
+        (function () {
+            const sizes = @json($recommendedSizes);
+            const sel = document.getElementById('placement');
+            const hint = document.querySelector('[data-size-hint]');
+            if (sel && hint) {
+                const sync = () => { hint.textContent = 'Size: ' + (sizes[sel.value] || 'Responsive'); };
+                sel.addEventListener('change', sync);
+                sync();
+            }
+        })();
+    </script>
 @endsection
