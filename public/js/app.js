@@ -44,17 +44,25 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Article reading progress bar
+    // Article reading progress bar (rAF-throttled to avoid forced synchronous reflow)
     const progress = document.querySelector('[data-reading-progress]');
     if (progress) {
+        let rafPending = false;
         const update = () => {
+            rafPending = false;
             const scrollTop = window.scrollY;
             const docHeight = document.documentElement.scrollHeight - window.innerHeight;
             const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
             progress.style.width = `${pct}%`;
         };
-        window.addEventListener('scroll', update, { passive: true });
-        update();
+        const scheduleUpdate = () => {
+            if (!rafPending) {
+                rafPending = true;
+                window.requestAnimationFrame(update);
+            }
+        };
+        window.addEventListener('scroll', scheduleUpdate, { passive: true });
+        scheduleUpdate();
     }
 
     // Auto-generated Table of Contents from h2/h3 inside article body

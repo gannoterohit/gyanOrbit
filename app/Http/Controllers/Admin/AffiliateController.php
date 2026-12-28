@@ -12,6 +12,7 @@ use App\Models\AffiliatePartner;
 use App\Models\AffiliatePayout;
 use App\Models\Post;
 use App\Models\Setting;
+use App\Services\Admin\MediaManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -305,7 +306,7 @@ class AffiliateController extends Controller
         ]);
 
         if ($request->hasFile('product_image_file')) {
-            $path = $request->file('product_image_file')->store('affiliate', 'public');
+            $path = MediaManager::storeOptimizedImage($request->file('product_image_file'), 'affiliate', 800, 78);
             $validated['product_image'] = asset('storage/'.$path);
         }
         unset($validated['product_image_file']);
@@ -339,7 +340,7 @@ class AffiliateController extends Controller
         ]);
 
         if ($request->hasFile('product_image_file')) {
-            $path = $request->file('product_image_file')->store('affiliate', 'public');
+            $path = MediaManager::storeOptimizedImage($request->file('product_image_file'), 'affiliate', 800, 78);
             $validated['product_image'] = asset('storage/'.$path);
         }
         unset($validated['product_image_file']);

@@ -139,7 +139,9 @@
         };
     </script>
     @include('partials.assets')
-    <link rel="stylesheet" href="{{ asset('css/app.min.css') }}?v={{ is_file(public_path('css/app.min.css')) ? filemtime(public_path('css/app.min.css')) : '1' }}">
+    @php $appCssUrl = asset('css/app.min.css').'?v='.(is_file(public_path('css/app.min.css')) ? filemtime(public_path('css/app.min.css')) : '1'); @endphp
+    <link rel="preload" as="style" href="{{ $appCssUrl }}" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ $appCssUrl }}"></noscript>
     <style>
         /* Global Hindi / Devanagari Typography Fix: prevents matra clipping & line overlap */
         html[lang="hi"] body {
@@ -361,7 +363,7 @@
         body.dark-mode .comparison-col .col-btn { background: #f1f5f9; color: #0f172a; }
         body.dark-mode .comparison-col .col-btn:hover { background: #e2e8f0; }
     </style>
-    @if ($validOneSignalId !== '')
+    @if ($validOneSignalId !== '' && ! in_array(request()->getHost(), ['localhost', '127.0.0.1'], true))
         <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
         <script>
             window.OneSignalDeferred = window.OneSignalDeferred || [];

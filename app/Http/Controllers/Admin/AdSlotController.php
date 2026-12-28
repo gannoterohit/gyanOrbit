@@ -7,6 +7,7 @@ use App\Models\AdSlot;
 use App\Models\Category;
 use App\Models\Setting;
 use App\Services\ActivityLogger;
+use App\Services\Admin\MediaManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -359,7 +360,7 @@ class AdSlotController extends Controller
 
         $adCode = $validated['ad_code'] ?? null;
         if ($request->hasFile('banner_image_file')) {
-            $path = $request->file('banner_image_file')->store('media/banners', 'public');
+            $path = MediaManager::storeOptimizedImage($request->file('banner_image_file'), 'media/banners', 1200, 78);
             $imgUrl = e(asset('storage/'.$path));
             $alt = e(trim($validated['name']));
             $targetUrl = trim((string) ($validated['banner_link_url'] ?? ''));

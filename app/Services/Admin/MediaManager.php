@@ -43,8 +43,8 @@ class MediaManager
         $height = $dimensions[1] ?? null;
         $sizeBytes = $file->getSize() ?: 0;
 
-        // Auto-optimize JPEG/PNG to resized WebP when PHP GD WebP support is available.
-        $optimized = $this->tryConvertToWebp($file->getRealPath(), $mime);
+        // Auto-optimize JPEG/PNG/WebP to resized WebP when PHP GD WebP support is available.
+        $optimized = $this->tryConvertToWebp($file->getRealPath(), $mime, 1000, 78);
         if ($optimized !== null) {
             $extension = 'webp';
             $mime = 'image/webp';
@@ -77,17 +77,44 @@ class MediaManager
     }
 
     /**
+     * Reusable helper to store any uploaded image (banner, affiliate product, etc.)
+     * automatically resized & compressed to WebP when GD WebP support is enabled.
+     */
+    public static function storeOptimizedImage(UploadedFile $file, string $folder, int $maxWidth = 1000, int $quality = 78): string
+    {
+        $mime = $file->getMimeType() ?? '';
+        $ext = self::ALLOWED_MIME_EXTENSIONS[$mime] ?? strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $uuid = Str::uuid()->toString();
+        $folder = trim($folder, '/');
+
+        $instance = app(self::class);
+        $optimized = $instance->tryConvertToWebp($file->getRealPath(), $mime, $maxWidth, $quality);
+        if ($optimized !== null) {
+            $path = $folder.'/'.$uuid.'.webp';
+            Storage::disk('public')->put($path, $optimized['binary']);
+
+            return $path;
+        }
+
+        $path = $folder.'/'.$uuid.'.'.$ext;
+        Storage::disk('public')->putFileAs($folder, $file, $uuid.'.'.$ext);
+
+        return $path;
+    }
+
+    /**
      * @return array{binary: string, width: int, height: int}|null
      */
-    private function tryConvertToWebp(string|false $realPath, string $mime, int $maxWidth = 1600, int $quality = 82): ?array
+    private function tryConvertToWebp(string|false $realPath, string $mime, int $maxWidth = 1000, int $quality = 78): ?array
     {
-        if (! $realPath || ! function_exists('imagewebp') || ! in_array($mime, ['image/jpeg', 'image/png'], true)) {
+        if (! $realPath || ! function_exists('imagewebp') || ! in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
             return null;
         }
 
         $source = match ($mime) {
             'image/jpeg' => @imagecreatefromjpeg($realPath),
             'image/png' => @imagecreatefrompng($realPath),
+            'image/webp' => @imagecreatefromwebp($realPath),
             default => false,
         };
 

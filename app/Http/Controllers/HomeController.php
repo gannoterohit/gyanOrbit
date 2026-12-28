@@ -49,12 +49,15 @@ class HomeController extends Controller
             ->orderBy('display_order')
             ->get();
 
-        $categorySpotlights = $categories->filter(fn (Category $c) => $c->posts->isNotEmpty())->take(3)->map(function (Category $cat) use ($locale) {
-            return [
-                'category' => $cat,
-                'items' => $this->resolveCards($cat->posts, $locale),
-            ];
-        })->values();
+        $categorySpotlights = $categories
+            ->filter(fn (Category $c) => $c->posts->isNotEmpty())
+            ->take(5)
+            ->map(function (Category $cat) use ($locale) {
+                return [
+                    'category' => $cat,
+                    'items' => $this->resolveCards($cat->posts, $locale),
+                ];
+            })->values();
 
         $popularTags = Tag::query()
             ->where('status', 'active')

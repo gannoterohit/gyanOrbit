@@ -6,6 +6,7 @@
 @section('seo')
     @php
         $homeOgImage = asset(\App\Models\Setting::value('site_logo_icon', 'images/brand/gyanorbit-icon-512.png') ?: 'images/brand/gyanorbit-icon-512.png');
+        $lcpPreloadUrl = ($featured->first() ?? $latest->first())['post']->featuredMedia?->url() ?? null;
         $orgSchema = [
             '@context' => 'https://schema.org',
             '@type' => 'Organization',
@@ -26,6 +27,9 @@
         ];
     @endphp
     <link rel="canonical" href="{{ url('/') }}">
+    @if ($lcpPreloadUrl)
+        <link rel="preload" as="image" href="{{ $lcpPreloadUrl }}" fetchpriority="high">
+    @endif
     <meta property="og:site_name" content="{{ $siteName ?? 'GyanOrbit' }}">
     <meta property="og:type" content="website">
     <meta property="og:title" content="{{ $siteName ?? 'GyanOrbit' }} — {{ $tagline ?? '' }}">
@@ -152,7 +156,7 @@
                                             <p class="mt-1.5 text-xs text-slate-600">{{ $readMin }} min read @if($tr->published_at) · {{ $tr->published_at->format('M d') }} @endif</p>
                                         </div>
                                         @if ($post->featuredMedia)
-                                            <img class="h-16 w-20 shrink-0 rounded-none object-cover" src="{{ $post->featuredMedia->url() }}" alt="{{ $tr->featured_image_alt ?: $tr->title }}" loading="lazy">
+                                            <img class="h-16 w-20 shrink-0 rounded-none object-cover" src="{{ $post->featuredMedia->url() }}" alt="{{ $tr->featured_image_alt ?: $tr->title }}" width="80" height="64" loading="lazy" decoding="async">
                                         @endif
                                     </a>
                                 </article>
@@ -196,7 +200,7 @@
                             <a href="{{ route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]) }}" class="block overflow-hidden rounded-none bg-slate-200">
                                 <div class="aspect-[16/10] overflow-hidden">
                                     @if ($post->featuredMedia)
-                                        <img class="h-full w-full object-cover transition duration-500 group-hover:scale-105" src="{{ $post->featuredMedia->url() }}" alt="{{ $tr->featured_image_alt ?: $tr->title }}" loading="lazy">
+                                        <img class="h-full w-full object-cover transition duration-500 group-hover:scale-105" src="{{ $post->featuredMedia->url() }}" alt="{{ $tr->featured_image_alt ?: $tr->title }}" width="640" height="400" loading="lazy" decoding="async">
                                     @endif
                                 </div>
                             </a>
@@ -270,7 +274,7 @@
                                 @php $tr = $item['translation']; $post = $item['post']; @endphp
                                 <a href="{{ route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]) }}" class="group flex items-center gap-4 py-4 first:pt-0 last:pb-0">
                                     @if ($post->featuredMedia)
-                                        <img class="h-16 w-24 shrink-0 rounded-none object-cover" src="{{ $post->featuredMedia->url() }}" alt="{{ $tr->featured_image_alt ?: $tr->title }}" loading="lazy">
+                                        <img class="h-16 w-24 shrink-0 rounded-none object-cover" src="{{ $post->featuredMedia->url() }}" alt="{{ $tr->featured_image_alt ?: $tr->title }}" width="96" height="64" loading="lazy" decoding="async">
                                     @endif
                                     <div class="min-w-0 flex-1">
                                         @if ($post->category)
@@ -332,7 +336,7 @@
                                     <a href="{{ route('article.show', ['locale' => strtolower($slTr->locale), 'slug' => $slTr->slug]) }}" class="block overflow-hidden rounded-none bg-slate-100">
                                         <div class="article-image overflow-hidden">
                                             @if ($slPost->featuredMedia)
-                                                <img class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" src="{{ $slPost->featuredMedia->url() }}" alt="{{ $slTr->featured_image_alt ?: $slTr->title }}" loading="lazy">
+                                                <img class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" src="{{ $slPost->featuredMedia->url() }}" alt="{{ $slTr->featured_image_alt ?: $slTr->title }}" width="720" height="405" loading="lazy" decoding="async">
                                             @endif
                                         </div>
                                     </a>
@@ -370,7 +374,7 @@
                                             <article class="group py-5 first:pt-4 lg:first:pt-0">
                                                 <a href="{{ route('article.show', ['locale' => strtolower($srTr->locale), 'slug' => $srTr->slug]) }}" class="flex items-start gap-4">
                                                     @if ($srPost->featuredMedia)
-                                                        <img class="h-16 w-24 shrink-0 rounded-none object-cover sm:h-20 sm:w-28" src="{{ $srPost->featuredMedia->url() }}" alt="{{ $srTr->featured_image_alt ?: $srTr->title }}" loading="lazy">
+                                                        <img class="h-16 w-24 shrink-0 rounded-none object-cover sm:h-20 sm:w-28" src="{{ $srPost->featuredMedia->url() }}" alt="{{ $srTr->featured_image_alt ?: $srTr->title }}" width="112" height="80" loading="lazy" decoding="async">
                                                     @endif
                                                     <div class="min-w-0 flex-1">
                                                         <h3 class="font-serif text-lg font-bold leading-snug text-navy transition group-hover:text-brand">{{ $srTr->title }}</h3>
@@ -420,7 +424,7 @@
                     {{-- Left: Most Read Featured Overlay Card --}}
                     <article class="group relative flex min-h-[280px] flex-col justify-end overflow-hidden rounded-none bg-navy-deep sm:min-h-[340px] lg:col-span-7">
                         @if ($plPost->featuredMedia)
-                            <img class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" src="{{ $plPost->featuredMedia->url() }}" alt="{{ $plTr->featured_image_alt ?: $plTr->title }}" loading="lazy">
+                            <img class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" src="{{ $plPost->featuredMedia->url() }}" alt="{{ $plTr->featured_image_alt ?: $plTr->title }}" width="760" height="420" loading="lazy" decoding="async">
                         @endif
                         <div class="absolute inset-0 bg-gradient-to-t from-navy-deep/95 via-navy-deep/65 to-navy-deep/15"></div>
                         <div class="relative z-10 flex flex-col justify-end p-6 sm:p-8">
@@ -458,7 +462,7 @@
                                 <span class="w-7 shrink-0 font-serif text-2xl font-bold leading-none text-slate-500 transition group-hover:text-[#B85100]">{{ str_pad((string) ($pIdx + 1), 2, '0', STR_PAD_LEFT) }}</span>
                                 <a href="{{ route('article.show', ['locale' => strtolower($pTr->locale), 'slug' => $pTr->slug]) }}" class="h-16 w-24 shrink-0 overflow-hidden rounded-none bg-slate-100">
                                     @if ($pPost->featuredMedia)
-                                        <img class="h-full w-full object-cover transition duration-300 group-hover:scale-105" src="{{ $pPost->featuredMedia->url() }}" alt="{{ $pTr->featured_image_alt ?: $pTr->title }}" loading="lazy">
+                                        <img class="h-full w-full object-cover transition duration-300 group-hover:scale-105" src="{{ $pPost->featuredMedia->url() }}" alt="{{ $pTr->featured_image_alt ?: $pTr->title }}" width="96" height="64" loading="lazy" decoding="async">
                                     @endif
                                 </a>
                                 <div class="min-w-0 flex-1">
@@ -505,7 +509,7 @@
                         <a href="{{ route('category.show', $category->slug) }}" class="group flex flex-col justify-between overflow-hidden rounded-none border border-slate-200 bg-[#F9FAFB] transition hover:border-brand hover:bg-white hover:shadow-md">
                             @if ($catCover)
                                 <div class="relative h-28 w-full overflow-hidden bg-slate-100">
-                                    <img src="{{ $catCover }}" alt="{{ $catTr?->name ?? $category->slug }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+                                    <img src="{{ $catCover }}" alt="{{ $catTr?->name ?? $category->slug }}" width="320" height="112" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" decoding="async">
                                     <span class="absolute right-2 top-2 bg-navy/90 px-2 py-0.5 text-[10px] font-bold text-white">{{ $category->posts_count }}</span>
                                 </div>
                             @endif
