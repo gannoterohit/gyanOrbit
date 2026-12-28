@@ -301,6 +301,9 @@
                         $spotRest = $spotItems->slice(1)->values();
                     @endphp
                     @if ($spotLead)
+                        @if ($sIdx === 1)
+                            @include('partials.public.ad-slot', ['placement' => 'homepage_between'])
+                        @endif
                         <div class="{{ $sIdx > 0 ? 'border-t border-slate-200 pt-12' : '' }}">
                             <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
                                 <div>
