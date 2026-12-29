@@ -6,7 +6,8 @@
 @section('seo')
     @php
         $homeOgImage = asset(\App\Models\Setting::value('site_logo_icon', 'images/brand/gyanorbit-icon-512.png') ?: 'images/brand/gyanorbit-icon-512.png');
-        $lcpPreloadUrl = ($featured->first() ?? $latest->first())['post']->featuredMedia?->url() ?? null;
+        $lcpLead = $featured->first() ?? $latest->first();
+        $lcpPreloadUrl = $lcpLead ? $lcpLead['post']->featuredMedia?->url() : null;
         $orgSchema = [
             '@context' => 'https://schema.org',
             '@type' => 'Organization',

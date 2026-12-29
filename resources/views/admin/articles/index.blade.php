@@ -17,7 +17,8 @@
     </div>
 
     <div class="mt-6 flex flex-wrap items-center gap-2 text-sm">
-        <a href="{{ route('admin.articles.index') }}" class="rounded-full px-4 py-2 font-semibold {{ ! $filters['trashed'] ? 'bg-navy text-white' : 'border border-slate-300 bg-white text-navy hover:bg-navy/5' }}">Active</a>
+        <a href="{{ route('admin.articles.index') }}" class="rounded-full px-4 py-2 font-semibold {{ ! $filters['trashed'] && ! $filters['stale'] ? 'bg-navy text-white' : 'border border-slate-300 bg-white text-navy hover:bg-navy/5' }}">Active</a>
+        <a href="{{ route('admin.articles.index', ['stale' => 1]) }}" class="rounded-full px-4 py-2 font-semibold {{ $filters['stale'] ? 'bg-amber-600 text-white' : 'border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100' }}">Needs Update ({{ $staleCount }})</a>
         @if (auth()->user()->hasPermission('articles.delete'))
             <a href="{{ route('admin.articles.index', ['trashed' => 1]) }}" class="rounded-full px-4 py-2 font-semibold {{ $filters['trashed'] ? 'bg-navy text-white' : 'border border-slate-300 bg-white text-navy hover:bg-navy/5' }}">Trash ({{ $deletedCount }})</a>
         @endif
@@ -105,6 +106,9 @@
                                         @endif
                                         @if ($post->is_editors_pick)
                                             <span class="rounded-full bg-navy/10 px-2 py-0.5 text-[10px] font-bold uppercase text-navy">Editor's Pick</span>
+                                        @endif
+                                        @if ($primary && $primary->status === 'published' && $primary->updated_at && $primary->updated_at->lt(now()->subMonths(6)))
+                                            <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800">Needs Update</span>
                                         @endif
                                     </div>
                                 </td>

@@ -46,6 +46,33 @@
             '@type' => 'BreadcrumbList',
             'itemListElement' => $breadcrumbItems,
         ];
+
+        // Auto-extract real FAQPage JSON-LD schema when article contains a FAQ section (zero fake schema)
+        $faqEntities = [];
+        $rawHtml = (string) ($translation->content ?? '');
+        if (preg_match('/<h2[^>]*>[^<]*(?:Frequently Asked Questions|अक्सर पूछे जाने वाले सवाल|FAQ)[^<]*<\/h2>([\s\S]*?)(?:<h2|$)/iu', $rawHtml, $faqMatch)) {
+            if (preg_match_all('/<h3[^>]*>(.*?)<\/h3>\s*<p[^>]*>(.*?)<\/p>/isu', $faqMatch[1], $qaMatches, PREG_SET_ORDER)) {
+                foreach ($qaMatches as $qa) {
+                    $qText = trim(html_entity_decode(strip_tags($qa[1]), ENT_QUOTES, 'UTF-8'));
+                    $aText = trim(html_entity_decode(strip_tags($qa[2]), ENT_QUOTES, 'UTF-8'));
+                    if ($qText !== '' && $aText !== '') {
+                        $faqEntities[] = [
+                            '@type' => 'Question',
+                            'name' => $qText,
+                            'acceptedAnswer' => [
+                                '@type' => 'Answer',
+                                'text' => $aText,
+                            ],
+                        ];
+                    }
+                }
+            }
+        }
+        $faqSchema = ! empty($faqEntities) ? [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => $faqEntities,
+        ] : null;
     @endphp
     @php
         $xDefaultTranslation = $availableTranslations->firstWhere('locale', 'en') ?? $translation;
@@ -69,6 +96,9 @@
     <meta name="twitter:description" content="{{ $seoDesc }}">
     <script type="application/ld+json">{!! json_encode($articleSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
     <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @if ($faqSchema)
+        <script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @endif
 @endsection
 
 @section('content')

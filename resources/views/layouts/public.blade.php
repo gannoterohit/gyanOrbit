@@ -362,6 +362,54 @@
         .comparison-col .col-btn:hover { background: #1e293b; }
         body.dark-mode .comparison-col .col-btn { background: #f1f5f9; color: #0f172a; }
         body.dark-mode .comparison-col .col-btn:hover { background: #e2e8f0; }
+
+        /* Print-Friendly Article Styles (Save as PDF / Print) */
+        @media print {
+            header,
+            footer,
+            aside,
+            nav[aria-label="Mobile app navigation"],
+            nav[aria-label="Breadcrumb"],
+            [data-cookie-banner],
+            [data-cookie-modal],
+            [data-saved-drawer],
+            [data-sticky-ad],
+            [data-reading-progress],
+            [data-feedback-box],
+            [data-exit-intent],
+            [role="complementary"],
+            .reading-progress,
+            button,
+            form {
+                display: none !important;
+            }
+            body,
+            main,
+            article {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border: 0 !important;
+                box-shadow: none !important;
+            }
+            .go-container {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            a {
+                color: #000000 !important;
+                text-decoration: underline !important;
+            }
+            .prose-article h2,
+            .prose-article h3 {
+                page-break-after: avoid;
+            }
+            .prose-article img {
+                max-width: 100% !important;
+                page-break-inside: avoid;
+            }
+        }
     </style>
     @if ($validOneSignalId !== '' && ! in_array(request()->getHost(), ['localhost', '127.0.0.1'], true))
         <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>

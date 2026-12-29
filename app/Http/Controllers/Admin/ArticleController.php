@@ -31,11 +31,14 @@ class ArticleController extends Controller
         $locale = $request->string('locale')->toString();
         $categoryId = $request->integer('category_id');
         $trashed = $request->boolean('trashed') && $user->hasPermission('articles.delete');
+        $stale = $request->boolean('stale') && ! $trashed;
+        $staleCutoff = now()->subMonths(6);
         $canSeeAll = $user->hasPermission('articles.review') || $user->hasPermission('articles.publish');
         $like = '%'.addcslashes($search, '%_\\').'%';
 
         $posts = Post::query()
             ->when($trashed, fn ($q) => $q->onlyTrashed())
+            ->when($stale, fn ($q) => $q->whereHas('translations', fn ($tq) => $tq->where('status', 'published')->where('updated_at', '<', $staleCutoff)))
             ->when(! $canSeeAll, fn ($q) => $q->where('author_id', $user->id))
             ->when($categoryId > 0, fn ($q) => $q->where('category_id', $categoryId))
             ->when($status !== '' || $locale !== '' || $search !== '', function ($q) use ($status, $locale, $search, $like) {
@@ -70,8 +73,13 @@ class ArticleController extends Controller
                 'locale' => $locale,
                 'category_id' => $categoryId ?: null,
                 'trashed' => $trashed,
+                'stale' => $stale,
             ],
             'deletedCount' => $user->hasPermission('articles.delete') ? Post::onlyTrashed()->count() : 0,
+            'staleCount' => Post::query()
+                ->when(! $canSeeAll, fn ($q) => $q->where('author_id', $user->id))
+                ->whereHas('translations', fn ($tq) => $tq->where('status', 'published')->where('updated_at', '<', $staleCutoff))
+                ->count(),
         ]);
     }
 
