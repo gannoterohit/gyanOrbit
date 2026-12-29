@@ -25,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'active' => \App\Http\Middleware\EnsureActiveAccount::class,
             'permission' => \App\Http\Middleware\EnsurePermission::class,
+            '2fa' => \App\Http\Middleware\EnsureTwoFactorVerified::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('admin.login'));

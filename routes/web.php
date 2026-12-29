@@ -92,7 +92,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('password.update');
     });
 
-    Route::middleware(['auth', 'active'])->group(function () {
+    Route::middleware(['auth', 'active', '2fa'])->group(function () {
         Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
         Route::get('/', [DashboardController::class, 'index'])
             ->middleware('permission:dashboard.view')

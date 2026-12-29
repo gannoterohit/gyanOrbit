@@ -55,6 +55,7 @@ class LoginController extends Controller
 
         $request->clearRateLimiter();
         $request->session()->regenerate();
+        $request->session()->forget('2fa_verified.'.$request->user()->id);
 
         $activity->log('auth.login', 'Signed in to the admin panel.', user: $request->user());
 

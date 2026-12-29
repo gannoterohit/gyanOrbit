@@ -28,7 +28,7 @@ class TwoFactorController extends Controller
             ]);
         }
 
-        $secret = $tf?->secret ?? Totp::generateSecret();
+        $secret = $tf?->secret ?: Totp::generateSecret();
         if (! $tf) {
             TwoFactorAuth::query()->create([
                 'user_id' => $user->id,
@@ -36,6 +36,8 @@ class TwoFactorController extends Controller
                 'is_enabled' => false,
                 'recovery_codes' => null,
             ]);
+        } elseif (! $tf->secret) {
+            $tf->update(['secret' => $secret]);
         }
 
         $uri = Totp::provisioningUri($secret, $user->email);
@@ -51,7 +53,7 @@ class TwoFactorController extends Controller
     {
         $request->validate([
             'code' => ['required', 'string', 'size:6', 'digits:6'],
-            'recovery_codes' => ['required', 'boolean'],
+            'recovery_codes' => ['nullable', 'boolean'],
         ]);
 
         $user = $request->user();
@@ -72,6 +74,9 @@ class TwoFactorController extends Controller
             'is_enabled' => true,
             'recovery_codes' => $recoveryCodes,
         ]);
+
+        // Keep the user who just enabled 2FA verified in their current session.
+        $request->session()->put('2fa_verified.'.$user->id, true);
 
         $logger->log('2fa.enabled', 'Two-factor authentication enabled for user #'.$user->id, null, [], $user);
 
@@ -121,9 +126,10 @@ class TwoFactorController extends Controller
         }
 
         session()->forget('2fa_user_id');
-        session()->put('2fa_verified.' . $userId, true);
+        session()->put('2fa_verified.'.$userId, true);
         Auth::guard('web')->login($user, true);
 
+        $request->session()->regenerate();
         $request->session()->regenerateToken();
 
         return redirect()->intended(route('admin.dashboard'))->with('status', 'Welcome back.');
@@ -142,6 +148,7 @@ class TwoFactorController extends Controller
         if ($tf) {
             $tf->update(['is_enabled' => false, 'secret' => null, 'recovery_codes' => null]);
         }
+        $request->session()->forget('2fa_verified.'.$user->id);
 
         $logger->log('2fa.disabled', 'Two-factor authentication disabled for user #'.$user->id, null, [], $user);
 
