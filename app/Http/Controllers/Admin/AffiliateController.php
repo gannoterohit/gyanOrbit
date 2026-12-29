@@ -88,14 +88,19 @@ class AffiliateController extends Controller
 
         $topLinks = AffiliateLink::query()
             ->with('partner')
-            ->orderByDesc('click_count')
+            ->when($from && $to, fn ($q) => $q->withCount(['clicks as period_clicks' => fn ($c) => $c->whereBetween('clicked_at', [$from, $to])])->orderByDesc('period_clicks'), fn ($q) => $q->orderByDesc('click_count'))
             ->limit(8)
             ->get();
 
         $topPartners = AffiliatePartner::query()
             ->withCount('links')
-            ->withSum('clicks as total_clicks', DB::raw('1'))
-            ->withSum(['conversions as approved_commission' => fn ($q) => $q->where('status', 'approved')], 'commission_amount')
+            ->withCount(['clicks as total_clicks' => fn ($q) => $from && $to ? $q->whereBetween('clicked_at', [$from, $to]) : $q])
+            ->withSum(['conversions as approved_commission' => function ($q) use ($from, $to): void {
+                $q->where('status', 'approved');
+                if ($from && $to) {
+                    $q->whereBetween('transaction_date', [$from, $to]);
+                }
+            }], 'commission_amount')
             ->orderByDesc('approved_commission')
             ->limit(6)
             ->get();
@@ -336,7 +341,7 @@ class AffiliateController extends Controller
             'description' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['nullable', 'boolean'],
             'starts_at' => ['nullable', 'date'],
-            'expires_at' => ['nullable', 'date'],
+            'expires_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
         ]);
 
         if ($request->hasFile('product_image_file')) {
@@ -471,7 +476,7 @@ class AffiliateController extends Controller
             fputcsv($out, ['Date', 'Link Code', 'Partner', 'Unique', 'Device', 'Browser', 'OS', 'Country', 'UTM Source', 'UTM Campaign', 'Referrer']);
             $q->chunk(200, function ($rows) use ($out): void {
                 foreach ($rows as $r) {
-                    fputcsv($out, [
+                    fputcsv($out, \App\Support\CsvSanitizer::row([
                         $r->clicked_at?->toDateTimeString(),
                         $r->link?->code,
                         $r->partner?->company_name,
@@ -483,7 +488,7 @@ class AffiliateController extends Controller
                         $r->utm_source,
                         $r->utm_campaign,
                         $r->referrer_url,
-                    ]);
+                    ]));
                 }
             });
             fclose($out);
@@ -589,7 +594,8 @@ class AffiliateController extends Controller
 
         DB::transaction(function () use ($handle, $cols, $partnerId, &$imported, &$skipped): void {
             while (($row = fgetcsv($handle)) !== false) {
-                $assoc = array_combine($cols, array_pad($row, count($cols), null));
+                $row = array_slice(array_pad($row, count($cols), null), 0, count($cols));
+                $assoc = array_combine($cols, $row);
                 $ref = trim((string) ($assoc['transaction_ref'] ?? $assoc['order_id'] ?? ''));
                 if ($ref === '' || AffiliateConversion::query()->where('transaction_ref', $ref)->exists()) {
                     $skipped++;
@@ -601,6 +607,15 @@ class AffiliateController extends Controller
                     $status = 'pending';
                 }
 
+                $txDate = now();
+                if (! empty($assoc['transaction_date'])) {
+                    try {
+                        $txDate = Carbon::parse($assoc['transaction_date']);
+                    } catch (\Throwable) {
+                        $txDate = now();
+                    }
+                }
+
                 AffiliateConversion::query()->create([
                     'affiliate_partner_id' => $partnerId,
                     'transaction_ref' => $ref,
@@ -610,7 +625,7 @@ class AffiliateController extends Controller
                     'currency' => strtoupper(trim((string) ($assoc['currency'] ?? 'INR')) ?: 'INR'),
                     'status' => $status,
                     'source' => 'csv',
-                    'transaction_date' => ! empty($assoc['transaction_date']) ? Carbon::parse($assoc['transaction_date']) : now(),
+                    'transaction_date' => $txDate,
                     'approved_at' => $status === 'approved' ? now() : null,
                 ]);
                 $imported++;
@@ -677,7 +692,7 @@ class AffiliateController extends Controller
             fputcsv($out, ['Date', 'Partner', 'Payout Ref', 'Amount', 'Currency', 'Method', 'Transaction ID', 'Status']);
             AffiliatePayout::query()->with('partner')->latest('paid_at')->chunk(200, function ($rows) use ($out): void {
                 foreach ($rows as $r) {
-                    fputcsv($out, [
+                    fputcsv($out, \App\Support\CsvSanitizer::row([
                         $r->paid_at?->toDateString(),
                         $r->partner?->company_name,
                         $r->payout_ref,
@@ -686,7 +701,7 @@ class AffiliateController extends Controller
                         $r->payment_method,
                         $r->transaction_id,
                         $r->status,
-                    ]);
+                    ]));
                 }
             });
             fclose($out);

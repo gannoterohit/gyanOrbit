@@ -142,5 +142,30 @@
                 @endforeach
             </div>
         </section>
+
+        @if ((! empty($authors) && $authors->isNotEmpty()) || (! empty($tags) && $tags->isNotEmpty()))
+            <div class="mt-8 grid gap-6 md:grid-cols-2">
+                @if (! empty($authors) && $authors->isNotEmpty())
+                    <section class="border border-slate-200 bg-white p-6">
+                        <h2 class="mb-4 border-b border-slate-200 pb-3 font-serif text-xl font-bold text-navy">Authors</h2>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach ($authors as $author)
+                                <a href="{{ route('author.show', $author) }}" class="border border-slate-200 bg-paper px-3 py-1.5 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand">{{ $author->name }}</a>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+                @if (! empty($tags) && $tags->isNotEmpty())
+                    <section class="border border-slate-200 bg-white p-6">
+                        <h2 class="mb-4 border-b border-slate-200 pb-3 font-serif text-xl font-bold text-navy">Tags</h2>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach ($tags as $tag)
+                                <a href="{{ route('tag.show', $tag->slug) }}" class="border border-slate-200 bg-paper px-3 py-1.5 text-xs font-semibold text-navy transition hover:border-brand hover:text-brand">#{{ $tag->displayName($currentLocale) }}</a>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+            </div>
+        @endif
     </section>
 @endsection

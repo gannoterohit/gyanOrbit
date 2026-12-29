@@ -48,7 +48,7 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
             'slug' => ['nullable', 'string', 'max:120', 'unique:categories,slug'],
-            'image_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'image_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'dimensions:max_width=4096,max_height=4096', 'max:3072'],
             'status' => ['required', Rule::in(['active', 'inactive'])],
             'display_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'translations' => ['required', 'array'],
@@ -63,7 +63,11 @@ class CategoryController extends Controller
         $imagePath = null;
         if ($request->hasFile('image_file')) {
             $file = $request->file('image_file');
-            $ext = strtolower($file->getClientOriginalExtension()) ?: 'jpg';
+            $ext = match ($file->getMimeType()) {
+                'image/png' => 'png',
+                'image/webp' => 'webp',
+                default => 'jpg',
+            };
             $fileName = 'cat-'.Str::random(10).'.'.$ext;
             Storage::disk('public')->putFileAs('categories', $file, $fileName);
             $imagePath = 'storage/categories/'.$fileName;
@@ -117,7 +121,7 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'parent_id' => ['nullable', 'integer', 'exists:categories,id', Rule::notIn([$category->id])],
             'slug' => ['required', 'string', 'max:120', Rule::unique('categories', 'slug')->ignore($category->id)],
-            'image_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'image_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'dimensions:max_width=4096,max_height=4096', 'max:3072'],
             'remove_image' => ['nullable', 'boolean'],
             'status' => ['required', Rule::in(['active', 'inactive'])],
             'display_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
@@ -142,7 +146,11 @@ class CategoryController extends Controller
                 Storage::disk('public')->delete(substr($imagePath, strlen('storage/')));
             }
             $file = $request->file('image_file');
-            $ext = strtolower($file->getClientOriginalExtension()) ?: 'jpg';
+            $ext = match ($file->getMimeType()) {
+                'image/png' => 'png',
+                'image/webp' => 'webp',
+                default => 'jpg',
+            };
             $fileName = 'cat-'.Str::random(10).'.'.$ext;
             Storage::disk('public')->putFileAs('categories', $file, $fileName);
             $imagePath = 'storage/categories/'.$fileName;

@@ -148,7 +148,7 @@ class CookieManagementController extends Controller
 
             CookieConsent::query()->orderByDesc('id')->chunk(500, function ($rows) use ($handle): void {
                 foreach ($rows as $row) {
-                    fputcsv($handle, [
+                    fputcsv($handle, \App\Support\CsvSanitizer::row([
                         $row->visitor_id,
                         $row->status,
                         $row->analytics ? 'Yes' : 'No',
@@ -157,7 +157,7 @@ class CookieManagementController extends Controller
                         $row->performance ? 'Yes' : 'No',
                         $row->policy_version,
                         $row->consented_at?->toDateTimeString() ?? '',
-                    ]);
+                    ]));
                 }
             });
 

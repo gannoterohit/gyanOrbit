@@ -8,13 +8,20 @@
         $homeOgImage = asset(\App\Models\Setting::value('site_logo_icon', 'images/brand/gyanorbit-icon-512.png') ?: 'images/brand/gyanorbit-icon-512.png');
         $lcpLead = $featured->first() ?? $latest->first();
         $lcpPreloadUrl = $lcpLead ? $lcpLead['post']->featuredMedia?->url() : null;
-        $orgSchema = [
+        $socialSameAs = collect(['social_facebook', 'social_instagram', 'social_twitter', 'social_youtube', 'social_linkedin', 'social_telegram'])
+            ->map(fn ($k) => trim((string) \App\Models\Setting::value($k, '')))
+            ->filter(fn ($v) => $v !== '' && filter_var($v, FILTER_VALIDATE_URL))
+            ->values()
+            ->all();
+        $orgSchema = array_filter([
             '@context' => 'https://schema.org',
             '@type' => 'Organization',
             'name' => $siteName ?? 'GyanOrbit',
             'url' => url('/'),
+            'logo' => $homeOgImage,
             'description' => $description ?? '',
-        ];
+            'sameAs' => ! empty($socialSameAs) ? $socialSameAs : null,
+        ]);
         $webSiteSchema = [
             '@context' => 'https://schema.org',
             '@type' => 'WebSite',
@@ -39,8 +46,8 @@
     <meta property="og:image" content="{{ $homeOgImage }}">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:image" content="{{ $homeOgImage }}">
-    <script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-    <script type="application/ld+json">{!! json_encode($webSiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    <script type="application/ld+json">{!! json_encode($webSiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endsection
 
 @section('content')
@@ -309,9 +316,6 @@
                         $spotRest = $spotItems->slice(1)->values();
                     @endphp
                     @if ($spotLead)
-                        @if ($sIdx === 1)
-                            @include('partials.public.ad-slot', ['placement' => 'homepage_between'])
-                        @endif
                         <div class="{{ $sIdx > 0 ? 'border-t border-slate-200 pt-12' : '' }}">
                             <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
                                 <div>

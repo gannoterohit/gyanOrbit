@@ -36,13 +36,14 @@ class SettingController extends Controller
         $validated = $request->validate([
             'settings' => ['nullable', 'array'],
             'settings.*' => ['nullable', 'string', 'max:1000'],
-            'site_logo_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'site_logo_icon_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'settings.adsense_publisher_id' => ['nullable', 'string', 'max:40', 'regex:/^(ca-)?pub-[0-9]{16}$/i'],
+            'site_logo_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'dimensions:max_width=4096,max_height=4096', 'max:2048'],
+            'site_logo_icon_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'dimensions:max_width=4096,max_height=4096', 'max:2048'],
             'site_favicon_file' => ['nullable', 'file', 'mimes:ico,png', 'max:1024'],
             'admin_name' => ['nullable', 'string', 'max:120'],
             'admin_job_title' => ['nullable', 'string', 'max:120'],
             'admin_bio' => ['nullable', 'string', 'max:1000'],
-            'admin_avatar_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'admin_avatar_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'dimensions:max_width=4096,max_height=4096', 'max:2048'],
             'remove_admin_avatar' => ['nullable', 'boolean'],
             'mail_password_input' => ['nullable', 'string', 'max:255'],
             'active_tab' => ['nullable', 'in:general,seo,social,contact,profile,mail'],
@@ -75,10 +76,11 @@ class SettingController extends Controller
             'default_seo_keywords' => 'seo',
             'google_analytics_id' => 'seo',
             'google_search_console_meta' => 'seo',
-            'adsense_publisher_id' => 'seo',
+            'adsense_publisher_id' => 'adsense',
             'bing_webmaster_id' => 'seo',
             'onesignal_enabled' => 'seo',
             'onesignal_app_id' => 'seo',
+            'onesignal_safari_web_id' => 'seo',
             'social_facebook' => 'social',
             'social_instagram' => 'social',
             'social_twitter' => 'social',
@@ -100,10 +102,15 @@ class SettingController extends Controller
                 continue;
             }
 
+            $cleanValue = $value !== null ? trim($value) : '';
+            if ($key === 'adsense_publisher_id' && $cleanValue !== '' && ! str_starts_with(strtolower($cleanValue), 'ca-')) {
+                $cleanValue = 'ca-'.strtolower($cleanValue);
+            }
+
             Setting::query()->updateOrCreate(
                 ['key' => $key],
                 [
-                    'value' => $value !== null ? trim($value) : '',
+                    'value' => $cleanValue,
                     'group' => $groupMap[$key],
                 ],
             );
@@ -122,7 +129,12 @@ class SettingController extends Controller
             }
 
             $file = $request->file($input);
-            $ext = strtolower($file->getClientOriginalExtension()) ?: 'png';
+            $ext = match ($file->getMimeType()) {
+                'image/jpeg' => 'jpg',
+                'image/webp' => 'webp',
+                'image/x-icon', 'image/vnd.microsoft.icon' => 'ico',
+                default => 'png',
+            };
             $fileName = $settingKey.'-'.Str::random(10).'.'.$ext;
             Storage::disk('public')->putFileAs('brand', $file, $fileName);
 
@@ -177,7 +189,11 @@ class SettingController extends Controller
                 Storage::disk('public')->delete(substr($user->avatar_path, strlen('storage/')));
             }
             $avatarFile = $request->file('admin_avatar_file');
-            $ext = strtolower($avatarFile->getClientOriginalExtension()) ?: 'png';
+            $ext = match ($avatarFile->getMimeType()) {
+                'image/jpeg' => 'jpg',
+                'image/webp' => 'webp',
+                default => 'png',
+            };
             $fileName = 'avatar-'.$user->id.'-'.Str::random(10).'.'.$ext;
             Storage::disk('public')->putFileAs('avatars', $avatarFile, $fileName);
             $user->avatar_path = 'storage/avatars/'.$fileName;

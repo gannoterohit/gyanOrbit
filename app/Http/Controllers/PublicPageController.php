@@ -146,12 +146,18 @@ class PublicPageController extends Controller
         $link = AffiliateLink::query()->with('campaign')->where('code', $code)->first();
 
         if (! $link || ! $link->isAvailable() || ! $link->hasSafeDestination()) {
-            return response()->view('public.affiliate-unavailable', [], 410);
+            return response()->view('public.affiliate-unavailable', [], 410, [
+                'X-Robots-Tag' => 'noindex, nofollow',
+                'Cache-Control' => 'no-store, no-cache, must-revalidate',
+            ]);
         }
 
         $tracker->recordClick($request, $link);
 
-        return redirect()->away($link->destination_url, 302);
+        return redirect()->away($link->destination_url, 302, [
+            'X-Robots-Tag' => 'noindex, nofollow',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
+        ]);
     }
 
     public function thankYou(Request $request): View

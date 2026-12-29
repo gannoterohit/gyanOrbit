@@ -9,6 +9,7 @@ use App\Models\Post;
 use App\Models\PostTranslation;
 use App\Models\Tag;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use App\Services\Admin\MediaManager;
 use App\Services\Admin\PostManager;
 use Illuminate\Http\RedirectResponse;
@@ -270,7 +271,7 @@ class ArticleController extends Controller
             ->with('status', 'Article submitted for review.');
     }
 
-    public function toggleStatus(Request $request, Post $article, \App\Services\ActivityLogger $logger): RedirectResponse
+    public function toggleStatus(Request $request, Post $article, PostManager $posts, ActivityLogger $logger): RedirectResponse
     {
         $this->authorize('publish', $article);
 
@@ -280,15 +281,16 @@ class ArticleController extends Controller
             $article->translations()->where('status', 'published')->update(['status' => 'draft']);
             $label = 'unpublished (hidden from website)';
         } else {
-            $article->translations()->update([
-                'status' => 'published',
-                'published_at' => now(),
-                'scheduled_at' => null,
-            ]);
+            foreach ($article->translations()->get() as $translation) {
+                if ($translation->status !== 'published') {
+                    $posts->publish($request->user(), $translation);
+                }
+            }
             $label = 'published (live on website)';
         }
 
         \Illuminate\Support\Facades\Cache::forget(\App\Http\Controllers\SeoController::SITEMAP_CACHE_KEY);
+        \Illuminate\Support\Facades\Cache::forget('gyanorbit.llms.txt');
         $logger->log('article.toggled', "Article #{$article->id} {$label}", $article, [], $request->user());
 
         return back()->with('status', "Article {$label}.");
@@ -427,7 +429,11 @@ class ArticleController extends Controller
                 if (! $user->can('publish', $post)) {
                     continue;
                 }
-                $post->translations()->update(['status' => 'published', 'published_at' => now(), 'scheduled_at' => null]);
+                foreach ($post->translations as $translation) {
+                    if ($translation->status !== 'published') {
+                        $posts->publish($user, $translation);
+                    }
+                }
                 $count++;
             } elseif ($action === 'draft') {
                 if (! $user->can('publish', $post)) {
@@ -439,6 +445,7 @@ class ArticleController extends Controller
         }
 
         \Illuminate\Support\Facades\Cache::forget(\App\Http\Controllers\SeoController::SITEMAP_CACHE_KEY);
+        \Illuminate\Support\Facades\Cache::forget('gyanorbit.llms.txt');
         $logger->log('articles.bulk', "Bulk action '{$action}' applied to {$count} article(s).", null, ['action' => $action, 'count' => $count], $user);
 
         return back()->with('status', "Bulk action '{$action}' applied to {$count} article(s).");

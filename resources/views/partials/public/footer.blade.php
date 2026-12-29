@@ -49,7 +49,7 @@
             <ul class="mt-4 grid gap-2 text-sm text-white/85">
                 <li><a class="transition hover:text-brand" href="{{ route('home') }}">&rsaquo; {{ __('site.home') }}</a></li>
                 <li><a class="transition hover:text-brand" href="{{ route('search') }}">&rsaquo; {{ __('site.latest') }}</a></li>
-                @foreach ($footerPages->take(4) as $fp)
+                @foreach ($footerPages->take(6) as $fp)
                     <li><a class="transition hover:text-brand" href="{{ route('page.show', $fp->slug) }}">&rsaquo; {{ $fp->translation($footerLocale)?->title ?? $fp->slug }}</a></li>
                 @endforeach
             </ul>
@@ -84,6 +84,14 @@
         <div class="go-container flex flex-col items-center justify-between gap-2 py-5 text-xs text-white/80 sm:flex-row">
             <p>&copy; {{ date('Y') }} {{ $siteBrand }}. {{ ($footerSettings['footer_copyright'] ?? '') ?: __('site.all_rights_reserved') }}</p>
             <div class="flex flex-wrap items-center gap-3">
+                <a class="hover:text-white" href="{{ route('page.show', 'editorial-policy') }}">Editorial Policy</a>
+                <span>|</span>
+                <a class="hover:text-white" href="{{ route('page.show', 'fact-checking-policy') }}">Fact-Checking</a>
+                <span>|</span>
+                <a class="hover:text-white" href="{{ route('page.show', 'corrections-policy') }}">Corrections</a>
+                <span>|</span>
+                <a class="hover:text-white" href="{{ route('page.show', 'advertising-affiliate-disclosure') }}">Affiliate Disclosure</a>
+                <span>|</span>
                 <a class="hover:text-white" href="{{ route('page.show', 'disclaimer') }}">{{ __('site.disclaimer') }}</a>
                 <span>|</span>
                 <a class="hover:text-white" href="{{ route('page.show', 'cookie-policy') }}">{{ __('site.cookie_policy') }}</a>
@@ -91,8 +99,6 @@
                 <button type="button" data-cookie-open-prefs class="hover:text-white">{{ __('site.cookie_settings') }}</button>
                 <span>|</span>
                 <a class="hover:text-white" href="{{ route('seo.html-sitemap') }}">{{ __('site.sitemap') }}</a>
-                <span>|</span>
-                <a class="hover:text-white" href="{{ route('admin.login') }}">{{ __('site.admin') }}</a>
             </div>
         </div>
     </div>

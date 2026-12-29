@@ -23,6 +23,12 @@
                 @if ($post->category)
                     <category>{{ $post->category->displayName($tr->locale) }}</category>
                 @endif
+                @if ($post->author)
+                    <author>{{ $post->author->name }}</author>
+                @endif
+                @if ($post->featuredMedia)
+                    <enclosure url="{{ $post->featuredMedia->url() }}" length="{{ max(0, (int) $post->featuredMedia->size_bytes) }}" type="{{ $post->featuredMedia->mime_type ?: 'image/webp' }}" />
+                @endif
             </item>
         @endforeach
     </channel>

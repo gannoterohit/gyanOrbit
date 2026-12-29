@@ -287,7 +287,7 @@ class PlatformController extends Controller
             fputcsv($out, ['Date', 'Ref', 'Type', 'Source', 'Description', 'Gross', 'Tax', 'Fee', 'Net', 'Currency', 'Status', 'Method']);
             FinancialTransaction::query()->with('revenueSource')->latest('transaction_date')->chunk(200, function ($rows) use ($out): void {
                 foreach ($rows as $t) {
-                    fputcsv($out, [
+                    fputcsv($out, \App\Support\CsvSanitizer::row([
                         $t->transaction_date?->toDateString(),
                         $t->transaction_ref,
                         $t->type,
@@ -300,7 +300,7 @@ class PlatformController extends Controller
                         $t->currency,
                         $t->status,
                         $t->payment_method,
-                    ]);
+                    ]));
                 }
             });
             fclose($out);

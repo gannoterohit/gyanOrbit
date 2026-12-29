@@ -13,6 +13,7 @@ class TwoFactorAuth extends Model
     protected function casts(): array
     {
         return [
+            'secret' => 'encrypted',
             'is_enabled' => 'boolean',
             'recovery_codes' => 'array',
         ];

@@ -19,11 +19,20 @@
                     @endforeach
                 </div>
                 <div class="flex flex-wrap justify-center gap-2">
-                    <button type="button" class="admin-btn admin-btn-outline" onclick="navigator.clipboard?.writeText('{{ implode("\n", $codes) }}'); this.textContent='Copied!'; setTimeout(()=>this.textContent='Copy codes', 1500);">Copy codes</button>
+                    <button type="button" class="admin-btn admin-btn-outline" data-copy-codes="{{ implode("\n", $codes) }}">Copy codes</button>
                     <a class="admin-btn admin-btn-primary" href="{{ route('admin.dashboard') }}">Go to dashboard</a>
                 </div>
                 <p class="mt-4 text-[11px] text-slate-500">Each code can only be used once.</p>
             </div>
         </div>
     </div>
+    <script>
+        document.querySelector('[data-copy-codes]')?.addEventListener('click', function () {
+            const btn = this;
+            navigator.clipboard?.writeText(btn.dataset.copyCodes || '').then(function () {
+                btn.textContent = 'Copied!';
+                setTimeout(function () { btn.textContent = 'Copy codes'; }, 1500);
+            });
+        });
+    </script>
 @endsection

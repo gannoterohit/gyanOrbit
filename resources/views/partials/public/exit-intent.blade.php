@@ -3,11 +3,11 @@
         ? ((\App\Models\Setting::value('exit_intent_enabled', '0') ?? '0') === '1')
         : false;
     $exitTitle = \Illuminate\Support\Facades\Schema::hasTable('settings')
-        ? trim((string) (\App\Models\Setting::value('exit_intent_title', '') ?: 'Wait! Get our free guide'))
-        : 'Wait! Get our free guide';
+        ? trim((string) (\App\Models\Setting::value('exit_intent_title', '') ?: 'Enjoying GyanOrbit?'))
+        : 'Enjoying GyanOrbit?';
     $exitText = \Illuminate\Support\Facades\Schema::hasTable('settings')
-        ? trim((string) (\App\Models\Setting::value('exit_intent_text', '') ?: 'Subscribe to GyanOrbit and receive a free PDF checklist delivered to your inbox.'))
-        : 'Subscribe to GyanOrbit and receive a free PDF checklist delivered to your inbox.';
+        ? trim((string) (\App\Models\Setting::value('exit_intent_text', '') ?: 'Subscribe to get our latest guides on tech, career, finance, and digital safety straight to your inbox.'))
+        : 'Subscribe to get our latest guides on tech, career, finance, and digital safety straight to your inbox.';
 @endphp
 
 @if ($exitEnabled)
@@ -22,7 +22,7 @@
                 @csrf
                 <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
                 <input class="field !rounded-none !border-0 !py-2.5 !text-sm !text-ink" type="email" name="email" placeholder="Enter your email address" required>
-                <button class="rounded-none bg-navy py-2.5 text-xs font-semibold text-white transition hover:bg-brand" type="submit">Send me the guide</button>
+                <button class="rounded-none bg-navy py-2.5 text-xs font-semibold text-white transition hover:bg-brand" type="submit">Subscribe for updates</button>
             </form>
             <p class="mt-2 text-[11px] text-slate-500">No spam, unsubscribe anytime.</p>
         </div>

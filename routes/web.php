@@ -101,7 +101,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('2fa/enable', [TwoFactorController::class, 'enable'])->name('2fa.enable');
         Route::post('2fa/disable', [TwoFactorController::class, 'disable'])->name('2fa.disable');
         Route::get('2fa/verify', [TwoFactorController::class, 'verifyForm'])->name('2fa.verify');
-        Route::post('2fa/verify', [TwoFactorController::class, 'verify'])->name('2fa.verify.submit');
+        Route::post('2fa/verify', [TwoFactorController::class, 'verify'])
+            ->middleware('throttle:6,1')
+            ->name('2fa.verify.submit');
         Route::get('2fa/recovery', [TwoFactorController::class, 'recovery'])->name('2fa.recovery');
         Route::get('analytics', [AnalyticsController::class, 'index'])
             ->middleware('permission:analytics.view')

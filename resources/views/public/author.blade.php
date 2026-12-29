@@ -5,7 +5,8 @@
 
 @section('seo')
     @php
-        $authorUrl = route('author.show', $author);
+        $currentPage = isset($paginator) ? $paginator->currentPage() : 1;
+        $authorUrl = $currentPage > 1 ? route('author.show', $author).'?page='.$currentPage : route('author.show', $author);
         $authorDesc = $author->bio ? \Illuminate\Support\Str::limit(strip_tags($author->bio), 155) : 'Read articles written by '.$author->name.' on GyanOrbit.';
         $authorAvatar = $author->avatarUrl();
         $personSchema = array_filter([
@@ -31,6 +32,8 @@
         ];
     @endphp
     <link rel="canonical" href="{{ $authorUrl }}">
+    @if (isset($paginator) && $paginator->previousPageUrl())<link rel="prev" href="{{ $paginator->previousPageUrl() }}">@endif
+    @if (isset($paginator) && $paginator->nextPageUrl())<link rel="next" href="{{ $paginator->nextPageUrl() }}">@endif
     <meta property="og:site_name" content="GyanOrbit">
     <meta property="og:type" content="profile">
     <meta property="og:title" content="{{ $author->name }} — GyanOrbit">
@@ -42,8 +45,8 @@
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="{{ $author->name }} — GyanOrbit">
     <meta name="twitter:description" content="{{ $authorDesc }}">
-    <script type="application/ld+json">{!! json_encode($profileSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-    <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($profileSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endsection
 
 @section('content')

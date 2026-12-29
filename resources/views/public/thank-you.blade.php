@@ -2,6 +2,7 @@
 
 @section('title', 'Thank You — GyanOrbit')
 @section('description', $message ?? 'Thank you.')
+@section('robots', 'noindex, nofollow')
 
 @section('seo')
     <link rel="canonical" href="{{ url('/thank-you') }}">

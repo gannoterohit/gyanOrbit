@@ -27,7 +27,20 @@ class RedirectController extends Controller
 
         $validated = $request->validate([
             'source_path' => ['required', 'string', 'max:255'],
-            'target_url' => ['required', 'string', 'max:255'],
+            'target_url' => [
+                'required',
+                'string',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $url = trim((string) $value);
+                    $isRelative = str_starts_with($url, '/') && ! str_starts_with($url, '//');
+                    $isHttp = filter_var($url, FILTER_VALIDATE_URL) !== false
+                        && in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true);
+                    if (! $isRelative && ! $isHttp) {
+                        $fail('The target URL must be a relative path starting with / or a valid http/https URL.');
+                    }
+                },
+            ],
             'status_code' => ['required', Rule::in([301, 302])],
             'is_active' => ['nullable', 'boolean'],
         ]);

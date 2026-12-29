@@ -41,7 +41,21 @@
         </url>
     @endforeach
 
+    @foreach ($tags ?? [] as $tag)
+        <url>
+            <loc>{{ route('tag.show', $tag->slug) }}</loc>
+            @if ($tag->updated_at)
+                <lastmod>{{ $tag->updated_at->toAtomString() }}</lastmod>
+            @endif
+            <changefreq>weekly</changefreq>
+            <priority>0.5</priority>
+        </url>
+    @endforeach
+
     @foreach ($posts as $post)
+        @php
+            $xDef = $post->translations->firstWhere('locale', 'en') ?? $post->translations->first();
+        @endphp
         @foreach ($post->translations as $tr)
             <url>
                 <loc>{{ route('article.show', ['locale' => strtolower($tr->locale), 'slug' => $tr->slug]) }}</loc>
@@ -53,6 +67,11 @@
                                 hreflang="{{ config("gyanorbit.locales.{$alt->locale}.hreflang", $alt->locale) }}"
                                 href="{{ route('article.show', ['locale' => strtolower($alt->locale), 'slug' => $alt->slug]) }}" />
                 @endforeach
+                @if ($xDef)
+                    <xhtml:link rel="alternate"
+                                hreflang="x-default"
+                                href="{{ route('article.show', ['locale' => strtolower($xDef->locale), 'slug' => $xDef->slug]) }}" />
+                @endif
                 <changefreq>weekly</changefreq>
                 <priority>0.8</priority>
             </url>

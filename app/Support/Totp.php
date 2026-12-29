@@ -4,7 +4,7 @@ namespace App\Support;
 
 class Totp
 {
-    public static function generateSecret(int $length = 16): string
+    public static function generateSecret(int $length = 32): string
     {
         $chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
         $secret = '';

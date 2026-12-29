@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\TwoFactorAuth;
-use App\Support\Totp;
 use App\Services\ActivityLogger;
+use App\Support\Totp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
 class TwoFactorController extends Controller
@@ -59,20 +60,23 @@ class TwoFactorController extends Controller
         $user = $request->user();
         $tf = TwoFactorAuth::query()->where('user_id', $user->id)->first();
         abort_if(! $tf, 404);
+        abort_if($tf->is_enabled, 400, 'Two-factor authentication is already enabled.');
 
         if (! Totp::verifyCode($tf->secret, $request->string('code'))) {
             return back()->withErrors(['code' => 'Invalid verification code.'])->withInput();
         }
 
-        $recoveryCodes = null;
+        $plainRecoveryCodes = null;
+        $hashedRecoveryCodes = null;
         if ($request->boolean('recovery_codes')) {
-            $recoveryCodes = Totp::generateRecoveryCodes();
+            $plainRecoveryCodes = Totp::generateRecoveryCodes();
+            $hashedRecoveryCodes = array_map(fn (string $code) => Hash::make($code), $plainRecoveryCodes);
         }
 
         $tf->update([
             'secret' => $tf->secret,
             'is_enabled' => true,
-            'recovery_codes' => $recoveryCodes,
+            'recovery_codes' => $hashedRecoveryCodes,
         ]);
 
         // Keep the user who just enabled 2FA verified in their current session.
@@ -80,8 +84,11 @@ class TwoFactorController extends Controller
 
         $logger->log('2fa.enabled', 'Two-factor authentication enabled for user #'.$user->id, null, [], $user);
 
-        if ($recoveryCodes) {
-            return redirect()->route('admin.2fa.recovery', ['codes' => implode(' ', $recoveryCodes)])->with('status', 'Two-factor authentication enabled. Save your recovery codes.');
+        if ($plainRecoveryCodes) {
+            return redirect()
+                ->route('admin.2fa.recovery')
+                ->with('recovery_codes', $plainRecoveryCodes)
+                ->with('status', 'Two-factor authentication enabled. Save your recovery codes.');
         }
 
         return redirect()->route('admin.dashboard')->with('status', 'Two-factor authentication enabled.');
@@ -103,6 +110,12 @@ class TwoFactorController extends Controller
         $userId = session('2fa_user_id');
         abort_if(! $userId, 403);
 
+        $throttleKey = '2fa-verify:'.$userId.':'.$request->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            return back()->withErrors(['code' => "Too many attempts. Please try again in {$seconds} seconds."]);
+        }
+
         $user = \App\Models\User::query()->findOrFail($userId);
         $tf = TwoFactorAuth::query()->where('user_id', $user->id)->first();
 
@@ -112,22 +125,31 @@ class TwoFactorController extends Controller
                 $valid = true;
             } elseif ($request->filled('recovery_code') && $tf->recovery_codes) {
                 $codes = (array) $tf->recovery_codes;
-                $code = strtoupper(trim($request->string('recovery_code')));
-                if (in_array($code, $codes, true)) {
-                    $valid = true;
-                    $codes = array_values(array_filter($codes, fn ($c) => $c !== $code));
-                    $tf->update(['recovery_codes' => empty($codes) ? null : $codes]);
+                $submitted = strtoupper(trim($request->string('recovery_code')));
+                foreach ($codes as $idx => $stored) {
+                    $matched = str_starts_with((string) $stored, '$2y$')
+                        ? Hash::check($submitted, (string) $stored)
+                        : hash_equals(strtoupper((string) $stored), $submitted);
+                    if ($matched) {
+                        $valid = true;
+                        unset($codes[$idx]);
+                        $tf->update(['recovery_codes' => empty($codes) ? null : array_values($codes)]);
+                        break;
+                    }
                 }
             }
         }
 
         if (! $valid) {
+            RateLimiter::hit($throttleKey, 300);
             return back()->withErrors(['code' => 'Invalid verification code.']);
         }
 
+        RateLimiter::clear($throttleKey);
+        $remember = (bool) session()->pull('2fa_remember', false);
         session()->forget('2fa_user_id');
         session()->put('2fa_verified.'.$userId, true);
-        Auth::guard('web')->login($user, true);
+        Auth::guard('web')->login($user, $remember);
 
         $request->session()->regenerate();
         $request->session()->regenerateToken();
@@ -142,7 +164,9 @@ class TwoFactorController extends Controller
         ]);
 
         $user = $request->user();
-        abort_if(! password_verify($request->string('password'), $user->password), 403, 'Invalid password.');
+        if (! Hash::check($request->string('password')->toString(), $user->password)) {
+            return back()->withErrors(['password' => 'Invalid password.']);
+        }
 
         $tf = TwoFactorAuth::query()->where('user_id', $user->id)->first();
         if ($tf) {
@@ -157,9 +181,9 @@ class TwoFactorController extends Controller
 
     public function recovery(Request $request): View
     {
-        $codes = $request->query('codes');
-        abort_if(! $codes, 403);
+        $codes = $request->session()->get('recovery_codes');
+        abort_if(! is_array($codes) || empty($codes), 403);
 
-        return view('admin.2fa.recovery', ['codes' => explode(' ', $codes)]);
+        return view('admin.2fa.recovery', ['codes' => $codes]);
     }
 }

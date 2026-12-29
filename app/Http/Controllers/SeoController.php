@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -39,11 +40,18 @@ class SeoController extends Controller
                 ->orderBy('id')
                 ->get();
 
+            $tags = Tag::query()
+                ->where('status', 'active')
+                ->whereHas('posts.translations', fn ($q) => $q->where('status', 'published')->where('no_index', false))
+                ->orderBy('id')
+                ->get();
+
             return view('seo.sitemap', [
                 'posts' => $posts,
                 'categories' => $categories,
                 'pages' => $pages,
                 'authors' => $authors,
+                'tags' => $tags,
             ])->render();
         });
 
@@ -72,10 +80,25 @@ class SeoController extends Controller
             ->orderBy('display_order')
             ->get();
 
+        $authors = User::query()
+            ->where('status', 'active')
+            ->whereHas('posts.translations', fn ($q) => $q->where('status', 'published')->where('no_index', false))
+            ->orderBy('id')
+            ->get();
+
+        $tags = Tag::query()
+            ->where('status', 'active')
+            ->whereHas('posts.translations', fn ($q) => $q->where('status', 'published')->where('no_index', false))
+            ->with('translations')
+            ->orderBy('id')
+            ->get();
+
         return view('public.sitemap', [
             'posts' => $posts,
             'categories' => $categories,
             'pages' => $pages,
+            'authors' => $authors,
+            'tags' => $tags,
             'currentLocale' => $locale,
         ]);
     }
@@ -84,7 +107,7 @@ class SeoController extends Controller
     {
         $posts = Post::query()
             ->whereHas('translations', fn ($q) => $q->where('status', 'published')->where('no_index', false))
-            ->with(['category.translations', 'translations' => fn ($q) => $q->where('status', 'published')->where('no_index', false)])
+            ->with(['author', 'featuredMedia', 'category.translations', 'translations' => fn ($q) => $q->where('status', 'published')->where('no_index', false)])
             ->latest('id')
             ->limit(25)
             ->get();
@@ -104,6 +127,11 @@ class SeoController extends Controller
             'User-agent: *',
             'Disallow: /admin/',
             'Disallow: /search',
+            'Disallow: /go/',
+            'Disallow: /thank-you',
+            'Disallow: /api/',
+            'Disallow: /cookie-consent',
+            'Disallow: /locale',
             'Allow: /ads.txt',
             'Sitemap: '.url('/sitemap.xml'),
         ];

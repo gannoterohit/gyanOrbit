@@ -10,6 +10,7 @@ use App\Models\Post;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -102,8 +103,9 @@ class EngagementController extends Controller
                             ->subject('[GyanOrbit Contact] '.$contact->subject);
                     },
                 );
-            } catch (Throwable) {
+            } catch (Throwable $e) {
                 // Keep contact form submission reliable even if SMTP fails temporarily.
+                Log::warning('Contact notification email failed: '.$e->getMessage(), ['contact_id' => $contact->id]);
             }
         }
 
@@ -131,7 +133,11 @@ class EngagementController extends Controller
         $parentId = $validated['parent_id'] ?? null;
         if ($parentId) {
             $parent = Comment::query()->find($parentId);
-            abort_if(! $parent || $parent->post_id !== $post->id, 404);
+            abort_if(! $parent || $parent->post_id !== $post->id || $parent->status !== 'approved', 404);
+            // Keep replies 1-level deep so nested replies always remain visible in UI.
+            if ($parent->parent_id !== null) {
+                $parentId = $parent->parent_id;
+            }
         }
 
         Comment::query()->create([
@@ -149,6 +155,8 @@ class EngagementController extends Controller
 
     public function commentLike(Request $request, Comment $comment): \Illuminate\Http\JsonResponse
     {
+        abort_if($comment->status !== 'approved', 404);
+
         $validated = $request->validate([
             'vote' => ['required', 'in:like'],
         ]);

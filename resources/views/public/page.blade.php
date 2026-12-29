@@ -28,7 +28,7 @@
     <meta name="twitter:image" content="{{ asset(\App\Models\Setting::value('site_logo_icon', 'images/brand/gyanorbit-icon-512.png') ?: 'images/brand/gyanorbit-icon-512.png') }}">
     <meta name="twitter:title" content="{{ $pageTitle }}">
     <meta name="twitter:description" content="{{ $pageDesc }}">
-    <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endsection
 
 @section('content')
@@ -95,6 +95,15 @@
                     @if (session('contact_status'))
                         <div class="mt-6 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">
                             {{ session('contact_status') }}
+                        </div>
+                    @endif
+                    @if ($errors->any())
+                        <div class="mt-6 rounded-none border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+                            <ul class="list-disc pl-5 space-y-0.5">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
                         </div>
                     @endif
                     <form method="post" action="{{ route('contact.store') }}" class="mt-8 grid gap-4 border-t border-slate-200 pt-8">

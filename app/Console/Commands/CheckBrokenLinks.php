@@ -19,21 +19,26 @@ class CheckBrokenLinks extends Command
         $limit = (int) $this->option('limit');
         $count = 0;
 
-        // Extract outbound links from published article content
+        // Extract outbound links from published article content (chunked for low memory)
         $outbound = [];
-        foreach (Post::query()->whereHas('translations', fn ($q) => $q->where('status', 'published'))->with('translations')->get() as $post) {
-            foreach ($post->translations as $tr) {
-                if ($tr->status !== 'published') {
-                    continue;
-                }
-                preg_match_all('/<a\s+[^>]*href=["\']([^"\']+)["\']/i', $tr->content ?? '', $matches);
-                foreach ($matches[1] as $href) {
-                    if (Str::startsWith($href, 'http') && ! Str::contains($href, config('app.url'))) {
-                        $outbound[$href] = true;
+        Post::query()
+            ->whereHas('translations', fn ($q) => $q->where('status', 'published'))
+            ->with('translations')
+            ->chunkById(100, function ($posts) use (&$outbound): void {
+                foreach ($posts as $post) {
+                    foreach ($post->translations as $tr) {
+                        if ($tr->status !== 'published') {
+                            continue;
+                        }
+                        preg_match_all('/<a\s+[^>]*href=["\']([^"\']+)["\']/i', $tr->content ?? '', $matches);
+                        foreach ($matches[1] as $href) {
+                            if (Str::startsWith($href, 'http') && ! Str::contains($href, config('app.url')) && $this->isPublicUrl($href)) {
+                                $outbound[$href] = true;
+                            }
+                        }
                     }
                 }
-            }
-        }
+            });
 
         $checked = 0;
         foreach (array_keys($outbound) as $target) {
@@ -67,5 +72,27 @@ class CheckBrokenLinks extends Command
         $this->info("Checked {$count} outbound link(s).");
 
         return self::SUCCESS;
+    }
+
+    private function isPublicUrl(string $url): bool
+    {
+        $parts = parse_url($url);
+        if (! is_array($parts)) {
+            return false;
+        }
+        $scheme = strtolower($parts['scheme'] ?? '');
+        $host = strtolower($parts['host'] ?? '');
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return false;
+        }
+        if ($host === 'localhost' || str_ends_with($host, '.local') || str_ends_with($host, '.internal')) {
+            return false;
+        }
+        $ip = filter_var($host, FILTER_VALIDATE_IP) ? $host : gethostbyname($host);
+        if (! filter_var($ip, FILTER_VALIDATE_IP)) {
+            return false;
+        }
+
+        return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
     }
 }

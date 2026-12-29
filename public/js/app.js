@@ -189,6 +189,50 @@ document.addEventListener('DOMContentLoaded', () => {
                 adsenseLoaded = true;
             }
         }
+
+        if (c.advertising) {
+            document.querySelectorAll('[data-consent-ad-box]').forEach((box) => {
+                box.classList.remove('hidden');
+            });
+            document.querySelectorAll('ins[data-consent-adsense-unit]:not([data-ad-pushed])').forEach((ins) => {
+                ins.setAttribute('data-ad-pushed', '1');
+                try {
+                    (window.adsbygoogle = window.adsbygoogle || []).push({});
+                } catch (e) {}
+            });
+            document.querySelectorAll('template[data-consent-ad-template]:not([data-ad-mounted])').forEach((tpl) => {
+                tpl.setAttribute('data-ad-mounted', '1');
+                const parent = tpl.parentNode;
+                if (!parent) return;
+                const clone = tpl.content.cloneNode(true);
+                clone.querySelectorAll('script').forEach((oldScript) => {
+                    const s = document.createElement('script');
+                    Array.from(oldScript.attributes).forEach((attr) => s.setAttribute(attr.name, attr.value));
+                    s.textContent = oldScript.textContent;
+                    oldScript.replaceWith(s);
+                });
+                parent.appendChild(clone);
+            });
+        }
+
+        if (c.functional && cmpCfg.onesignalAppId && !window.__goOneSignalLoaded) {
+            window.__goOneSignalLoaded = true;
+            window.OneSignalDeferred = window.OneSignalDeferred || [];
+            window.OneSignalDeferred.push(async function (OneSignal) {
+                const initOpts = {
+                    appId: cmpCfg.onesignalAppId,
+                    notifyButton: { enable: true },
+                };
+                if (cmpCfg.onesignalSafariId) {
+                    initOpts.safari_web_id = cmpCfg.onesignalSafariId;
+                }
+                await OneSignal.init(initOpts);
+                if (!OneSignal.User.PushSubscription.optedIn) {
+                    setTimeout(() => OneSignal.Slidedown.promptPush(), 2500);
+                }
+            });
+            loadScriptOnce('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js', { defer: '' });
+        }
     };
 
     const syncModalToggles = (consent) => {
@@ -298,6 +342,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    const escapeHtml = (val) => String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    const safeUrl = (val) => {
+        const s = String(val ?? '').trim();
+        if (s === '') return '#';
+        if (s.startsWith('/') && !s.startsWith('//')) return s;
+        try {
+            const parsed = new URL(s, window.location.origin);
+            return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : '#';
+        } catch (e) {
+            return '#';
+        }
+    };
+
     // Live Instant Search Dropdown
     const liveSearchForm = document.querySelector('[data-live-search]');
     if (liveSearchForm) {
@@ -323,11 +385,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         box.innerHTML = '<p class="px-4 py-3 text-xs text-slate-500">No matching articles.</p>';
                     } else {
                         box.innerHTML = items.map((item) => `
-                            <a href="${item.url}" class="flex items-center gap-3 border-b border-slate-100 px-3 py-2.5 text-left transition last:border-0 hover:bg-paper">
-                                ${item.image ? `<img src="${item.image}" alt="" class="h-10 w-14 shrink-0 object-cover">` : ''}
+                            <a href="${escapeHtml(safeUrl(item.url))}" class="flex items-center gap-3 border-b border-slate-100 px-3 py-2.5 text-left transition last:border-0 hover:bg-paper">
+                                ${item.image ? `<img src="${escapeHtml(safeUrl(item.image))}" alt="" class="h-10 w-14 shrink-0 object-cover">` : ''}
                                 <span class="min-w-0 flex-1">
-                                    <span class="block truncate text-xs font-semibold text-navy">${item.title.replace(/</g, '&lt;')}</span>
-                                    ${item.category ? `<span class="block text-[10px] font-bold uppercase text-[#B85100]">${item.category.replace(/</g, '&lt;')}</span>` : ''}
+                                    <span class="block truncate text-xs font-semibold text-navy">${escapeHtml(item.title)}</span>
+                                    ${item.category ? `<span class="block text-[10px] font-bold uppercase text-[#B85100]">${escapeHtml(item.category)}</span>` : ''}
                                 </span>
                             </a>
                         `).join('');
@@ -366,9 +428,9 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 listEl.innerHTML = list.map((b, i) => `
                     <div class="flex items-start justify-between gap-2 py-3">
-                        <a href="${b.url}" class="min-w-0 flex-1 hover:text-brand">
-                            <span class="block text-sm font-semibold leading-snug text-navy">${(b.title || '').replace(/</g, '&lt;')}</span>
-                            ${b.cat ? `<span class="mt-0.5 block text-[10px] font-bold uppercase text-[#B85100]">${b.cat.replace(/</g, '&lt;')}</span>` : ''}
+                        <a href="${escapeHtml(safeUrl(b.url))}" class="min-w-0 flex-1 hover:text-brand">
+                            <span class="block text-sm font-semibold leading-snug text-navy">${escapeHtml(b.title || '')}</span>
+                            ${b.cat ? `<span class="mt-0.5 block text-[10px] font-bold uppercase text-[#B85100]">${escapeHtml(b.cat)}</span>` : ''}
                         </a>
                         <button type="button" data-bm-remove="${i}" class="shrink-0 border border-slate-200 px-2 py-1 text-[10px] font-bold text-slate-500 hover:border-red-400 hover:text-red-700">×</button>
                     </div>
@@ -546,12 +608,16 @@ document.addEventListener('DOMContentLoaded', () => {
     // Exit-intent popup (lead magnet) — shows once per session
     const exitPopup = document.querySelector('[data-exit-intent]');
     const exitClose = document.querySelector('[data-exit-close]');
-    if (exitPopup && exitClose && !localStorage.getItem('gyanorbit_exit_seen')) {
+    const closeExit = () => {
+        exitPopup?.classList.add('hidden');
+        exitPopup?.classList.remove('flex');
+    };
+    if (exitPopup && exitClose && !sessionStorage.getItem('gyanorbit_exit_seen')) {
         let shown = false;
         const showExit = () => {
             if (shown) return;
             shown = true;
-            localStorage.setItem('gyanorbit_exit_seen', '1');
+            sessionStorage.setItem('gyanorbit_exit_seen', '1');
             exitPopup.classList.remove('hidden');
             exitPopup.classList.add('flex');
         };
@@ -560,11 +626,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 setTimeout(showExit, 200);
             }
         }, { once: true });
-        exitClose.addEventListener('click', () => {
-            exitPopup.classList.add('hidden');
-            exitPopup.classList.remove('flex');
+        exitClose.addEventListener('click', closeExit);
+        exitPopup.addEventListener('click', (e) => {
+            if (e.target === exitPopup) closeExit();
         });
     }
+
+    // Safe copy-link button handler (no inline JS URL interpolation)
+    document.querySelectorAll('[data-copy-url]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const url = btn.getAttribute('data-copy-url') || window.location.href;
+            navigator.clipboard?.writeText(url).then(() => {
+                btn.textContent = 'Copied!';
+                setTimeout(() => { btn.textContent = 'Copy Link'; }, 1500);
+            }).catch(() => {});
+        });
+    });
+
+    // Global Escape handler for saved drawer & exit popup
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (exitPopup && !exitPopup.classList.contains('hidden')) closeExit();
+            if (savedDrawer && !savedDrawer.classList.contains('hidden')) savedDrawer.classList.add('hidden');
+        }
+    });
+    savedDrawer?.addEventListener('click', (e) => {
+        if (e.target === savedDrawer) savedDrawer.classList.add('hidden');
+    });
 
     // Dark / Light mode toggle
     const themeBtn = document.querySelector('[data-theme-toggle]');

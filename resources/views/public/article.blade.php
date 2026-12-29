@@ -30,6 +30,10 @@
                 '@type' => 'Organization',
                 'name' => 'GyanOrbit',
                 'url' => url('/'),
+                'logo' => [
+                    '@type' => 'ImageObject',
+                    'url' => asset(\App\Models\Setting::value('site_logo_icon', 'images/brand/gyanorbit-icon-512.png') ?: 'images/brand/gyanorbit-icon-512.png'),
+                ],
             ],
         ]);
         $breadcrumbItems = [
@@ -90,14 +94,24 @@
     <meta property="og:url" content="{{ $canonicalUrl }}">
     @if ($ogImage)
         <meta property="og:image" content="{{ $ogImage }}">
+        <meta name="twitter:image" content="{{ $ogImage }}">
+    @endif
+    @if ($translation->published_at)
+        <meta property="article:published_time" content="{{ $translation->published_at->toAtomString() }}">
+    @endif
+    @if ($translation->updated_at)
+        <meta property="article:modified_time" content="{{ $translation->updated_at->toAtomString() }}">
+    @endif
+    @if ($post->category)
+        <meta property="article:section" content="{{ $post->category->displayName($currentLocale) }}">
     @endif
     <meta name="twitter:card" content="{{ $ogImage ? 'summary_large_image' : 'summary' }}">
     <meta name="twitter:title" content="{{ $translation->seo_title ?: $translation->title }}">
     <meta name="twitter:description" content="{{ $seoDesc }}">
-    <script type="application/ld+json">{!! json_encode($articleSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-    <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($articleSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     @if ($faqSchema)
-        <script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        <script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     @endif
 @endsection
 
@@ -214,11 +228,11 @@
                         </div>
                     </header>
 
-                    @include('partials.public.ad-slot', ['placement' => 'article_below_title'])
+                    @include('partials.public.ad-slot', ['placement' => 'article_below_title', 'categoryId' => $post->category_id, 'postId' => $post->id])
 
                     @if ($post->featuredMedia)
                         <figure class="mt-6">
-                            <img class="max-h-[32rem] w-full rounded-none object-cover shadow-sm" src="{{ $post->featuredMedia->url() }}" alt="{{ $translation->featured_image_alt ?: $post->featuredMedia->alt_text ?: $translation->title }}">
+                            <img class="max-h-[32rem] w-full rounded-none object-cover shadow-sm" src="{{ $post->featuredMedia->url() }}" alt="{{ $translation->featured_image_alt ?: $post->featuredMedia->alt_text ?: $translation->title }}" @if ($post->featuredMedia->width) width="{{ $post->featuredMedia->width }}" @endif @if ($post->featuredMedia->height) height="{{ $post->featuredMedia->height }}" @endif fetchpriority="high" decoding="async">
                         </figure>
                     @endif
 
@@ -307,25 +321,25 @@
                         <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-sky-700 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">LinkedIn</a>
                         <a href="https://t.me/share/url?url={{ $shareUrl }}&text={{ $shareTitle }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-sky-500 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">Telegram</a>
                         <a href="https://pinterest.com/pin/create/button/?url={{ $shareUrl }}&description={{ $shareTitle }}{{ $ogImage ? '&media='.urlencode($ogImage) : '' }}" target="_blank" rel="noopener noreferrer" class="rounded-none bg-red-700 px-3.5 py-1.5 font-semibold text-white transition hover:opacity-90">Pinterest</a>
-                        <button type="button" onclick="navigator.clipboard?.writeText('{{ url()->current() }}'); this.textContent='Copied!'; setTimeout(() => this.textContent='Copy Link', 1500);" class="rounded-none border border-slate-300 bg-white px-3.5 py-1.5 font-semibold text-navy transition hover:border-brand hover:text-brand">Copy Link</button>
+                        <button type="button" data-copy-url="{{ url()->current() }}" class="rounded-none border border-slate-300 bg-white px-3.5 py-1.5 font-semibold text-navy transition hover:border-brand hover:text-brand">Copy Link</button>
                     </div>
                 </div>
 
-                @if ($post->author && $post->author->bio)
+                @if ($post->author)
                     <section class="mt-6 flex flex-col gap-4 rounded-none border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center">
                         @include('partials.avatar', ['user' => $post->author, 'class' => 'h-14 w-14 text-xl'])
                         <div>
                             <p class="text-[11px] font-bold uppercase tracking-wide text-brand">{{ __('site.by') }}</p>
-                            <h2 class="font-serif text-2xl font-bold text-navy">{{ $post->author->name }}</h2>
+                            <h2 class="font-serif text-2xl font-bold text-navy"><a href="{{ route('author.show', $post->author) }}" class="hover:text-brand">{{ $post->author->name }}</a></h2>
                             @if ($post->author->job_title)
                                 <p class="text-xs font-semibold text-ink/60">{{ $post->author->job_title }}</p>
                             @endif
-                            <p class="mt-1.5 text-sm leading-relaxed text-ink/75">{{ $post->author->bio }}</p>
+                            <p class="mt-1.5 text-sm leading-relaxed text-ink/75">{{ $post->author->bio ?: 'Contributor at GyanOrbit sharing practical guides and helpful insights.' }}</p>
                         </div>
                     </section>
                 @endif
 
-                @include('partials.public.ad-slot', ['placement' => 'article_bottom'])
+                @include('partials.public.ad-slot', ['placement' => 'article_bottom', 'categoryId' => $post->category_id, 'postId' => $post->id])
 
                 {{-- Previous / Next Article Navigation --}}
                 @if (! empty($prevArticle) || ! empty($nextArticle))
@@ -389,26 +403,40 @@
                 @if ($post->allow_comments)
                     @php
                         $topComments = $post->comments()->where('status', 'approved')->whereNull('parent_id')->with(['replies' => fn ($q) => $q->where('status', 'approved')])->latest('id')->get();
+                        $totalCommentCount = $topComments->count() + $topComments->sum(fn ($c) => $c->replies->count());
                         $visitorId = session('visitor_id', \Illuminate\Support\Str::uuid()->toString());
                         if (! session('visitor_id')) { session(['visitor_id' => $visitorId]); }
+                        $allCommentIds = $topComments->pluck('id')->merge($topComments->flatMap(fn ($c) => $c->replies->pluck('id')));
+                        $likedCommentIds = $allCommentIds->isNotEmpty()
+                            ? \App\Models\CommentLike::query()->where('visitor_id', $visitorId)->whereIn('comment_id', $allCommentIds)->pluck('comment_id')->all()
+                            : [];
                     @endphp
                     <section class="mt-8 rounded-none border border-slate-200 bg-white p-6 shadow-sm">
                         <div class="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
                             <span class="h-5 w-1.5 rounded-full bg-brand"></span>
-                            <h2 class="font-serif text-2xl font-bold text-navy">Comments ({{ $topComments->count() }})</h2>
+                            <h2 class="font-serif text-2xl font-bold text-navy">Comments ({{ $totalCommentCount }})</h2>
                         </div>
                         @if (session('comment_status'))
                             <p class="mb-4 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">{{ session('comment_status') }}</p>
                         @endif
+                        @if ($errors->has('name') || $errors->has('email') || $errors->has('body') || $errors->has('parent_id'))
+                            <div class="mb-4 rounded-none border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-900">
+                                <ul class="list-disc pl-5 space-y-0.5">
+                                    @foreach (['name', 'email', 'body', 'parent_id'] as $field)
+                                        @error($field)<li>{{ $message }}</li>@enderror
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
                         <form method="post" action="{{ route('comments.store', $post) }}" class="grid gap-3 mb-6" id="comment-form">
                             @csrf
                             <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
-                            <input type="hidden" name="parent_id" id="comment-parent-id" value="">
+                            <input type="hidden" name="parent_id" id="comment-parent-id" value="{{ old('parent_id') }}">
                             <div class="grid gap-3 sm:grid-cols-2">
-                                <input class="field" name="name" type="text" placeholder="Your name" required>
-                                <input class="field" name="email" type="email" placeholder="Your email (not published)" required>
+                                <input class="field" name="name" type="text" value="{{ old('name') }}" placeholder="Your name" required>
+                                <input class="field" name="email" type="email" value="{{ old('email') }}" placeholder="Your email (not published)" required>
                             </div>
-                            <textarea class="field" name="body" rows="3" placeholder="Write a comment or reply..." required></textarea>
+                            <textarea class="field" name="body" rows="3" placeholder="Write a comment or reply..." required>{{ old('body') }}</textarea>
                             <div class="flex justify-end gap-2">
                                 <button type="button" id="comment-cancel-reply" class="hidden text-xs text-slate-500 hover:underline">Cancel reply</button>
                                 <button class="rounded-none bg-brand px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-navy" type="submit">Post Comment</button>
@@ -419,14 +447,14 @@
                             <div class="mt-6 grid gap-3 border-t border-slate-100 pt-5">
                                 @foreach ($topComments as $comment)
                                     @php
-                                        $isLiked = false; // visitor-side like state handled by JS
+                                        $isLiked = in_array($comment->id, $likedCommentIds, true);
                                     @endphp
                                     <div class="comment-wrapper rounded-none border border-slate-200 bg-paper p-4 text-sm" data-comment-id="{{ $comment->id }}">
                                         <div class="flex items-start gap-3 mb-2">
                                             <div class="flex flex-col gap-1">
                                                 <p class="font-semibold text-navy">{{ $comment->name }} <span class="text-xs font-normal text-ink/50">· {{ $comment->created_at?->format('d M Y') }}</span></p>
                                                 <div class="flex items-center gap-1.5">
-                                                    <button type="button" data-comment-like="{{ $comment->id }}" data-like-url="{{ route('comments.like', $comment) }}" class="inline-flex items-center gap-1 rounded-none border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-navy transition hover:border-emerald-600 hover:text-emerald-700">
+                                                    <button type="button" data-comment-like="{{ $comment->id }}" data-like-url="{{ route('comments.like', $comment) }}" class="inline-flex items-center gap-1 rounded-none border px-2 py-0.5 text-[10px] font-semibold transition {{ $isLiked ? 'border-emerald-600 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-navy hover:border-emerald-600 hover:text-emerald-700' }}">
                                                         <i data-lucide="thumbs-up" class="h-3 w-3"></i>
                                                         <span data-comment-like-count="{{ $comment->id }}">{{ (int) $comment->like_count }}</span>
                                                     </button>
@@ -440,11 +468,12 @@
                                         @if ($comment->replies->isNotEmpty())
                                             <div class="mt-3 pl-6 border-l-2 border-slate-200 space-y-2">
                                                 @foreach ($comment->replies as $reply)
+                                                    @php $replyLiked = in_array($reply->id, $likedCommentIds, true); @endphp
                                                     <div class="rounded-none border border-slate-100 bg-white/50 p-3 text-xs">
                                                         <p class="font-semibold text-navy text-sm">{{ $reply->name }} <span class="text-[10px] font-normal text-ink/50">· {{ $reply->created_at?->format('d M Y') }}</span></p>
                                                         <p class="mt-0.5 leading-relaxed text-ink/70">{{ $reply->body }}</p>
                                                         <div class="flex items-center gap-1.5 mt-1.5">
-                                                            <button type="button" data-comment-like="{{ $reply->id }}" data-like-url="{{ route('comments.like', $reply) }}" class="inline-flex items-center gap-1 rounded-none border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-navy transition hover:border-emerald-600 hover:text-emerald-700">
+                                                            <button type="button" data-comment-like="{{ $reply->id }}" data-like-url="{{ route('comments.like', $reply) }}" class="inline-flex items-center gap-1 rounded-none border px-2 py-0.5 text-[10px] font-semibold transition {{ $replyLiked ? 'border-emerald-600 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-navy hover:border-emerald-600 hover:text-emerald-700' }}">
                                                                 <i data-lucide="thumbs-up" class="h-3 w-3"></i>
                                                                 <span data-comment-like-count="{{ $reply->id }}">{{ (int) $reply->like_count }}</span>
                                                             </button>
@@ -501,6 +530,9 @@
                 <section class="rounded-none bg-gradient-to-br from-brand to-brand-dark p-5 text-white shadow-card">
                     <h2 class="font-serif text-xl font-bold">Subscribe to Our Newsletter</h2>
                     <p class="mt-1 text-xs text-white/85">Get the latest articles and updates directly in your inbox.</p>
+                    @if (session('newsletter_status'))
+                        <p class="mt-3 border border-white/30 bg-white/15 px-3 py-2 text-xs font-medium text-white">{{ session('newsletter_status') }}</p>
+                    @endif
                     <form action="{{ route('newsletter.subscribe') }}" method="post" class="mt-4 grid gap-2">
                         @csrf
                         <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">

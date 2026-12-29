@@ -83,7 +83,7 @@ class MediaManager
     public static function storeOptimizedImage(UploadedFile $file, string $folder, int $maxWidth = 1000, int $quality = 78): string
     {
         $mime = $file->getMimeType() ?? '';
-        $ext = self::ALLOWED_MIME_EXTENSIONS[$mime] ?? strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $ext = self::ALLOWED_MIME_EXTENSIONS[$mime] ?? ($file->guessExtension() ?: 'jpg');
         $uuid = Str::uuid()->toString();
         $folder = trim($folder, '/');
 

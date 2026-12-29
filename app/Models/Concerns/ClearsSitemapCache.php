@@ -11,6 +11,7 @@ trait ClearsSitemapCache
     {
         $flush = static function (): void {
             Cache::forget(SeoController::SITEMAP_CACHE_KEY);
+            Cache::forget('gyanorbit.llms.txt');
         };
 
         static::saved($flush);

@@ -69,7 +69,7 @@
         @endphp
 
         @if ($isSticky)
-            <div data-sticky-ad class="{{ $visClass }} fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 border-t border-slate-200 bg-white px-3 py-1.5 shadow-lg lg:hidden" role="complementary" aria-label="{{ $adSlot->label ?: 'Advertisement' }}">
+            <div data-sticky-ad @if (! $showPreviewBox) data-consent-ad-box @endif class="{{ $visClass }} {{ ! $showPreviewBox ? 'hidden' : '' }} fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 border-t border-slate-200 bg-white px-3 py-1.5 shadow-lg lg:hidden" role="complementary" aria-label="{{ $adSlot->label ?: 'Advertisement' }}">
                 <div class="relative mx-auto flex max-w-md items-center justify-center" style="min-height: {{ min($minH, 90) }}px;">
                     @if ($adSlot->is_dismissible)
                         <button type="button" onclick="this.closest('[data-sticky-ad]')?.remove()" aria-label="Close ad" class="absolute -top-3 right-0 grid h-6 w-6 place-items-center border border-slate-300 bg-white text-xs font-bold text-slate-700">&times;</button>
@@ -80,19 +80,19 @@
                         </div>
                     @elseif ($canRenderAdsenseUnit)
                         <ins class="adsbygoogle"
+                             data-consent-adsense-unit
                              style="display:block;width:100%"
                              data-ad-client="{{ $validPubId }}"
                              data-ad-slot="{{ trim((string) $adSlot->ad_unit_id) }}"
                              data-ad-format="{{ $adSlot->ad_format ?: 'auto' }}"
                              @if ($adSlot->is_responsive) data-full-width-responsive="true" @endif></ins>
-                        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
                     @else
-                        {!! $adSlot->ad_code !!}
+                        <template data-consent-ad-template>{!! $adSlot->ad_code !!}</template>
                     @endif
                 </div>
             </div>
         @else
-            <div class="{{ $visClass }} my-6 overflow-hidden text-center" role="complementary" aria-label="{{ $adSlot->label ?: 'Advertisement' }}">
+            <div @if (! $showPreviewBox) data-consent-ad-box @endif class="{{ $visClass }} {{ ! $showPreviewBox ? 'hidden' : '' }} my-6 overflow-hidden text-center" role="complementary" aria-label="{{ $adSlot->label ?: 'Advertisement' }}">
                 <p class="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">{{ $adSlot->label ?: 'Advertisement' }}</p>
                 <div class="mx-auto flex w-full items-center justify-center overflow-hidden bg-slate-50/60" style="min-height: {{ $minH }}px;">
                     @if ($showPreviewBox)
@@ -101,14 +101,14 @@
                         </div>
                     @elseif ($canRenderAdsenseUnit)
                         <ins class="adsbygoogle"
+                             data-consent-adsense-unit
                              style="display:block;width:100%"
                              data-ad-client="{{ $validPubId }}"
                              data-ad-slot="{{ trim((string) $adSlot->ad_unit_id) }}"
                              data-ad-format="{{ $adSlot->ad_format ?: 'auto' }}"
                              @if ($adSlot->is_responsive) data-full-width-responsive="true" @endif></ins>
-                        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
                     @else
-                        {!! $adSlot->ad_code !!}
+                        <template data-consent-ad-template>{!! $adSlot->ad_code !!}</template>
                     @endif
                 </div>
             </div>

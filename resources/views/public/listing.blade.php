@@ -5,7 +5,10 @@
 
 @section('seo')
     @php
-        $listingUrl = url()->current();
+        $currentPage = $paginator->currentPage();
+        $listingUrl = $currentPage > 1 ? url()->current().'?page='.$currentPage : url()->current();
+        $prevPageUrl = $paginator->previousPageUrl();
+        $nextPageUrl = $paginator->nextPageUrl();
         $listingTitle = $seoTitle ?? ($heading.' — GyanOrbit');
         $listingDesc = $seoDescription ?? ($description ?? '');
         $collectionSchema = [
@@ -25,6 +28,8 @@
         ];
     @endphp
     <link rel="canonical" href="{{ $listingUrl }}">
+    @if ($prevPageUrl)<link rel="prev" href="{{ $prevPageUrl }}">@endif
+    @if ($nextPageUrl)<link rel="next" href="{{ $nextPageUrl }}">@endif
     <meta property="og:site_name" content="GyanOrbit">
     <meta property="og:type" content="website">
     <meta property="og:title" content="{{ $listingTitle }}">
@@ -35,8 +40,8 @@
     <meta name="twitter:image" content="{{ asset(\App\Models\Setting::value('site_logo_icon', 'images/brand/gyanorbit-icon-512.png') ?: 'images/brand/gyanorbit-icon-512.png') }}">
     <meta name="twitter:title" content="{{ $listingTitle }}">
     <meta name="twitter:description" content="{{ $listingDesc }}">
-    <script type="application/ld+json">{!! json_encode($collectionSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-    <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($collectionSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endsection
 
 @section('content')
@@ -89,7 +94,7 @@
                     </form>
                 </div>
 
-                @include('partials.public.ad-slot', ['placement' => 'homepage_between'])
+                @include('partials.public.ad-slot', ['placement' => 'category_between', 'categoryId' => $categoryId ?? null])
 
                 @if ($items->isEmpty())
                     <div class="mt-6 rounded-none border border-dashed border-navy/20 bg-white p-10 text-center">

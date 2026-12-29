@@ -7,7 +7,7 @@
             'adsense_verification_method', 'adsense_verification_meta', 'adsense_excluded_pages',
             'cookie_banner_enabled', 'cookie_policy_version', 'cookie_banner_text', 'cookie_expiry_days',
             'announcement_enabled', 'announcement_text', 'announcement_url',
-            'onesignal_enabled', 'onesignal_app_id',
+            'onesignal_enabled', 'onesignal_app_id', 'onesignal_safari_web_id', 'bing_webmaster_id',
         ])->pluck('value', 'key')
         : collect();
     $rawFavicon = trim((string) ($seoSettings['site_favicon'] ?? '')) ?: 'images/brand/favicon.ico';
@@ -52,7 +52,8 @@
     $validAdsenseId = ($adsMasterOn && $adsenseEnabled && ! $adsensePageExcluded && ($adsenseAutoAds || $adsenseManualAds)) ? $normalizedAdsenseId : '';
     $onesignalEnabled = ($seoSettings['onesignal_enabled'] ?? '0') === '1';
     $rawOneSignalId = trim((string) ($seoSettings['onesignal_app_id'] ?? ''));
-    $validOneSignalId = ($onesignalEnabled && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $rawOneSignalId)) ? $rawOneSignalId : '';
+    $rawOneSignalSafariId = trim((string) ($seoSettings['onesignal_safari_web_id'] ?? ''));
+    $validOneSignalId = ($onesignalEnabled && ! in_array(request()->getHost(), ['localhost', '127.0.0.1'], true) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $rawOneSignalId)) ? $rawOneSignalId : '';
     $defaultTitle = ($seoSettings['default_seo_title'] ?? '') ?: ($seoSettings['site_name'] ?? 'GyanOrbit');
     $defaultDesc = ($seoSettings['default_seo_description'] ?? '') ?: 'Explore Knowledge. Discover More.';
     $defaultKeywords = trim((string) ($seoSettings['default_seo_keywords'] ?? ''));
@@ -79,6 +80,7 @@
         <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/brand/favicon-16x16.png') }}?v={{ $faviconVer }}">
     @endif
     <link rel="apple-touch-icon" sizes="180x180" href="{{ $siteAppleIcon }}">
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
     <link rel="alternate" type="application/rss+xml" title="{{ $seoSettings['site_name'] ?? 'GyanOrbit' }} RSS Feed" href="{{ route('seo.feed') }}">
     <meta name="description" content="@yield('description', $defaultDesc)">
     @if (trim($__env->yieldContent('keywords')) !== '')
@@ -89,9 +91,9 @@
     @if ($gscMeta !== '')
         <meta name="google-site-verification" content="{{ $gscMeta }}">
     @endif
-    @if ($adsenseEnabled && $normalizedAdsenseId !== '')
+    @if ($adsMasterOn && $adsenseEnabled && $normalizedAdsenseId !== '')
         <meta name="google-adsense-account" content="{{ $adsenseVerifyMeta !== '' && $adsenseVerifyMethod === 'meta' ? $adsenseVerifyMeta : $normalizedAdsenseId }}">
-    @elseif ($adsenseVerifyMethod === 'meta' && $adsenseVerifyMeta !== '')
+    @elseif ($adsMasterOn && $adsenseVerifyMethod === 'meta' && $adsenseVerifyMeta !== '')
         <meta name="google-adsense-account" content="{{ $adsenseVerifyMeta }}">
     @endif
     @php
@@ -134,9 +136,16 @@
             endpoint: @json(route('cookie.consent.store')),
             gaId: @json($validGaId),
             adsenseId: @json($validAdsenseId),
-            adsenseAutoAds: @json($adsenseEnabled && $adsenseAutoAds && ! $adsensePageExcluded),
-            adsenseManualAds: @json($adsenseEnabled && $adsenseManualAds && ! $adsensePageExcluded),
+            adsenseAutoAds: @json($adsMasterOn && $adsenseEnabled && $adsenseAutoAds && ! $adsensePageExcluded),
+            adsenseManualAds: @json($adsMasterOn && $adsenseEnabled && $adsenseManualAds && ! $adsensePageExcluded),
+            onesignalAppId: @json($validOneSignalId),
+            onesignalSafariId: @json($rawOneSignalSafariId),
         };
+        try {
+            if (localStorage.getItem('gyanorbit_theme') === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        } catch (e) {}
     </script>
     @include('partials.assets')
     @php $appCssUrl = asset('css/app.min.css').'?v='.(is_file(public_path('css/app.min.css')) ? filemtime(public_path('css/app.min.css')) : '1'); @endphp
@@ -411,26 +420,6 @@
             }
         }
     </style>
-    @if ($validOneSignalId !== '' && ! in_array(request()->getHost(), ['localhost', '127.0.0.1'], true))
-        <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-        <script>
-            window.OneSignalDeferred = window.OneSignalDeferred || [];
-            OneSignalDeferred.push(async function(OneSignal) {
-                await OneSignal.init({
-                    appId: @json($validOneSignalId),
-                    safari_web_id: "web.onesignal.auto.092506a7-b452-4a06-a822-c1d343884087",
-                    notifyButton: {
-                        enable: true,
-                    },
-                });
-                if (!OneSignal.User.PushSubscription.optedIn) {
-                    setTimeout(function() {
-                        OneSignal.Slidedown.promptPush();
-                    }, 2500);
-                }
-            });
-        </script>
-    @endif
 </head>
 <body class="min-h-screen bg-paper pb-16 font-sans text-ink antialiased lg:pb-0">
     <div class="reading-progress" data-reading-progress aria-hidden="true"></div>

@@ -78,13 +78,18 @@ class AppServiceProvider extends ServiceProvider
                 }
             }
 
-            $encryption = trim((string) ($mail['mail_encryption'] ?? 'tls'));
+            $encryption = strtolower(trim((string) ($mail['mail_encryption'] ?? 'tls')));
+            $scheme = match ($encryption) {
+                'ssl', 'smtps' => 'smtps',
+                'tls', 'starttls' => 'smtp',
+                default => null,
+            };
 
             config([
                 'mail.default' => 'smtp',
                 'mail.mailers.smtp.host' => $host,
                 'mail.mailers.smtp.port' => (int) ($mail['mail_port'] ?? 587),
-                'mail.mailers.smtp.encryption' => ($encryption === 'none' || $encryption === '') ? null : $encryption,
+                'mail.mailers.smtp.scheme' => $scheme,
                 'mail.mailers.smtp.username' => trim((string) ($mail['mail_username'] ?? '')) ?: null,
                 'mail.mailers.smtp.password' => $password !== '' ? $password : null,
             ]);
