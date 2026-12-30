@@ -64,6 +64,86 @@
                     <textarea class="field" id="site_description" name="settings[site_description]" rows="3">{{ old('settings.site_description', $values['site_description'] ?? '') }}</textarea>
                 </div>
 
+                {{-- Live Website Color Theme Picker (No Code / No Rebuild Needed) --}}
+                @php
+                    $tBrand = old('settings.theme_brand_color', $values['theme_brand_color'] ?? '#C2410C') ?: '#C2410C';
+                    $tPrimary = old('settings.theme_primary_color', $values['theme_primary_color'] ?? '#18181B') ?: '#18181B';
+                    $tPaper = old('settings.theme_paper_color', $values['theme_paper_color'] ?? '#FAF9F6') ?: '#FAF9F6';
+                    $tInk = old('settings.theme_ink_color', $values['theme_ink_color'] ?? '#27272A') ?: '#27272A';
+                @endphp
+                <div class="grid gap-4 border border-slate-200 bg-paper/70 p-4" data-theme-picker>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wide text-navy">Website Color Theme</p>
+                            <p class="mt-0.5 text-[11px] text-ink/65">Pick a 1-click preset or custom colors, then click <strong>Save settings</strong> — changes apply immediately across both Public Website &amp; Admin Panel.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                        @foreach ([
+                            ['Terracotta Ink', '#C2410C', '#18181B', '#FAF9F6', '#27272A'],
+                            ['Editorial Royal', '#2563EB', '#0B132B', '#F8FAFC', '#1E293B'],
+                            ['FT Deep Teal', '#0D7377', '#1C2526', '#FFFBF5', '#2D3748'],
+                            ['Emerald Trust', '#047857', '#111827', '#F6F8F7', '#334155'],
+                        ] as [$label, $b, $p, $bg, $ink])
+                            <button type="button" data-theme-preset data-brand="{{ $b }}" data-primary="{{ $p }}" data-paper="{{ $bg }}" data-ink="{{ $ink }}"
+                                class="flex items-center justify-between gap-2 border border-slate-300 bg-white px-3 py-2 text-left text-xs font-semibold text-navy transition hover:border-brand">
+                                <span>{{ $label }}</span>
+                                <span class="flex shrink-0 items-center gap-1">
+                                    <span class="h-3.5 w-3.5 border border-slate-300" style="background: {{ $p }};"></span>
+                                    <span class="h-3.5 w-3.5 border border-slate-300" style="background: {{ $b }};"></span>
+                                    <span class="h-3.5 w-3.5 border border-slate-300" style="background: {{ $bg }};"></span>
+                                </span>
+                            </button>
+                        @endforeach
+                    </div>
+
+                    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        @foreach ([
+                            ['theme_brand_color', 'Accent / Buttons', $tBrand],
+                            ['theme_primary_color', 'Primary / Dark', $tPrimary],
+                            ['theme_paper_color', 'Paper Background', $tPaper],
+                            ['theme_ink_color', 'Body Text', $tInk],
+                        ] as [$key, $label, $val])
+                            <div>
+                                <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-navy/70" for="{{ $key }}">{{ $label }}</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="color" data-color-sync="#{{ $key }}" value="{{ $val }}" class="h-10 w-12 shrink-0 cursor-pointer border border-slate-300 bg-white p-0.5">
+                                    <input class="field bg-white font-mono text-xs uppercase" id="{{ $key }}" name="settings[{{ $key }}]" type="text" value="{{ $val }}" maxlength="7" placeholder="#C2410C">
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <script>
+                        (function () {
+                            const wrap = document.querySelector('[data-theme-picker]');
+                            if (!wrap) return;
+                            wrap.querySelectorAll('[data-color-sync]').forEach((picker) => {
+                                const text = wrap.querySelector(picker.getAttribute('data-color-sync'));
+                                picker.addEventListener('input', () => { if (text) text.value = picker.value.toUpperCase(); });
+                                text?.addEventListener('input', () => { if (/^#[0-9a-fA-F]{6}$/.test(text.value)) picker.value = text.value; });
+                            });
+                            wrap.querySelectorAll('[data-theme-preset]').forEach((btn) => {
+                                btn.addEventListener('click', () => {
+                                    const map = {
+                                        theme_brand_color: btn.dataset.brand,
+                                        theme_primary_color: btn.dataset.primary,
+                                        theme_paper_color: btn.dataset.paper,
+                                        theme_ink_color: btn.dataset.ink,
+                                    };
+                                    Object.entries(map).forEach(([id, hex]) => {
+                                        const text = wrap.querySelector('#' + id);
+                                        const picker = wrap.querySelector('[data-color-sync="#' + id + '"]');
+                                        if (text) text.value = hex;
+                                        if (picker) picker.value = hex;
+                                    });
+                                });
+                            });
+                        })();
+                    </script>
+                </div>
+
                 {{-- Author Editorial Approval Toggle --}}
                 @php
                     $requireApproval = ($values['require_admin_approval'] ?? '1') === '1';

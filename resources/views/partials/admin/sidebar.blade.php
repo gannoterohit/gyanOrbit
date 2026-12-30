@@ -90,9 +90,9 @@
     ];
     $primaryRole = $user->roles->first()?->name ?? 'Staff';
 @endphp
-<aside id="admin-sidebar" data-sidebar class="admin-sidebar fixed inset-y-0 left-0 z-40 hidden w-[16.5rem] flex-col overflow-y-auto border-t-[3px] border-t-brand bg-[#0F1E38] text-white shadow-2xl lg:flex lg:shadow-none">
+<aside id="admin-sidebar" data-sidebar class="admin-sidebar fixed inset-y-0 left-0 z-40 hidden w-[16.5rem] flex-col overflow-y-auto border-t-[3px] border-t-brand bg-[#18181B] text-white shadow-2xl lg:flex lg:shadow-none">
     {{-- Brand Header --}}
-    <div class="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#0F1E38] px-4 py-4">
+    <div class="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#18181B] px-4 py-4">
         <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
             <img src="{{ asset($sidebarIcon) }}" alt="GyanOrbit" class="h-9 w-9 shrink-0 rounded-none bg-white object-contain p-0.5">
             <span class="leading-tight">
@@ -167,7 +167,7 @@
     </nav>
 
     {{-- Bottom Staff Profile Card --}}
-    <div class="mt-auto border-t border-white/10 bg-[#0B172B] p-3">
+    <div class="mt-auto border-t border-white/10 bg-[#09090B] p-3">
         <div class="flex items-center gap-2.5">
             @include('partials.avatar', ['user' => $user, 'class' => 'h-8 w-8 text-xs'])
             <div class="min-w-0 flex-1">

@@ -22,6 +22,20 @@ class TwoFactorController extends Controller
         $user = $request->user();
         $tf = TwoFactorAuth::query()->where('user_id', $user->id)->first();
 
+        // Recover gracefully if stored secret cannot be decrypted (e.g. APP_KEY changed after pull).
+        // Use query builder update to bypass Eloquent's originalIsEquivalent() decryption of the corrupt value.
+        if ($tf && $tf->hasUnreadableSecret()) {
+            \Illuminate\Support\Facades\DB::table('two_factor_auth')
+                ->where('id', $tf->id)
+                ->update([
+                    'secret' => \Illuminate\Support\Facades\Crypt::encryptString(Totp::generateSecret()),
+                    'is_enabled' => false,
+                    'recovery_codes' => null,
+                    'updated_at' => now(),
+                ]);
+            $tf->refresh();
+        }
+
         if ($tf?->is_enabled) {
             return view('admin.2fa.setup', [
                 'enabled' => true,
@@ -29,7 +43,7 @@ class TwoFactorController extends Controller
             ]);
         }
 
-        $secret = $tf?->secret ?: Totp::generateSecret();
+        $secret = $tf?->safeSecret() ?: Totp::generateSecret();
         if (! $tf) {
             TwoFactorAuth::query()->create([
                 'user_id' => $user->id,
@@ -62,7 +76,8 @@ class TwoFactorController extends Controller
         abort_if(! $tf, 404);
         abort_if($tf->is_enabled, 400, 'Two-factor authentication is already enabled.');
 
-        if (! Totp::verifyCode($tf->secret, $request->string('code'))) {
+        $secret = $tf->safeSecret();
+        if (! $secret || ! Totp::verifyCode($secret, $request->string('code'))) {
             return back()->withErrors(['code' => 'Invalid verification code.'])->withInput();
         }
 
@@ -74,7 +89,7 @@ class TwoFactorController extends Controller
         }
 
         $tf->update([
-            'secret' => $tf->secret,
+            'secret' => $secret,
             'is_enabled' => true,
             'recovery_codes' => $hashedRecoveryCodes,
         ]);
@@ -121,7 +136,11 @@ class TwoFactorController extends Controller
 
         $valid = false;
         if ($tf && $tf->is_enabled) {
-            if ($request->filled('code') && Totp::verifyCode($tf->secret, $request->string('code'))) {
+            $secret = $tf->safeSecret();
+            if ($request->filled('code') && ! $secret) {
+                return back()->withErrors(['code' => 'Stored 2FA key cannot be decrypted (APP_KEY changed). Use a recovery code or re-setup 2FA.']);
+            }
+            if ($request->filled('code') && $secret && Totp::verifyCode($secret, $request->string('code'))) {
                 $valid = true;
             } elseif ($request->filled('recovery_code') && $tf->recovery_codes) {
                 $codes = (array) $tf->recovery_codes;

@@ -76,4 +76,33 @@ class TwoFactorSecurityTest extends TestCase
 
         $this->assertTrue($tf->fresh()->is_enabled);
     }
+
+    public function test_unreadable_secret_after_app_key_change_recovers_without_500(): void
+    {
+        $admin = $this->makeAdmin();
+
+        TwoFactorAuth::query()->create([
+            'user_id' => $admin->id,
+            'secret' => 'TEMPSECRETABCDEF',
+            'is_enabled' => true,
+            'recovery_codes' => ['RECOV-1234'],
+        ]);
+
+        // Simulate a corrupted / wrong-APP_KEY encrypted payload directly in DB
+        \Illuminate\Support\Facades\DB::table('two_factor_auth')
+            ->where('user_id', $admin->id)
+            ->update(['secret' => 'not-a-valid-encrypted-payload']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertRedirect(route('admin.2fa.setup'));
+
+        $this->actingAs($admin)
+            ->get(route('admin.2fa.setup'))
+            ->assertOk();
+
+        $fresh = TwoFactorAuth::query()->where('user_id', $admin->id)->first();
+        $this->assertFalse($fresh->is_enabled);
+        $this->assertNotNull($fresh->safeSecret());
+    }
 }

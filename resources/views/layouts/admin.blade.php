@@ -18,6 +18,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/brand/favicon-180x180.png') }}?v={{ $adminFavVer }}">
     @include('partials.assets')
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ is_file(public_path('css/admin.css')) ? filemtime(public_path('css/admin.css')) : '1' }}">
+    @include('partials.theme-vars')
     @stack('head')
 </head>
 <body class="min-h-screen bg-paper font-sans text-ink antialiased" data-editor-upload-url="{{ auth()->check() && auth()->user()->hasPermission('media.manage') ? route('admin.media.editor-upload') : '' }}">

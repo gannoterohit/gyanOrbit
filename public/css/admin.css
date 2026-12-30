@@ -3,13 +3,13 @@
    Brand: Primary #E9781C | Navy #172B4D | Bg #F7F8FA | Text #242B36
    ========================================================================== */
 :root {
-    --admin-brand: #E9781C;
-    --admin-brand-dark: #CF630D;
-    --admin-navy: #172B4D;
-    --admin-navy-deep: #0F1E38;
-    --admin-bg: #F7F8FA;
+    --admin-brand: #C2410C;
+    --admin-brand-dark: #9A3412;
+    --admin-navy: #18181B;
+    --admin-navy-deep: #09090B;
+    --admin-bg: #FAF9F6;
     --admin-surface: #FFFFFF;
-    --admin-text: #242B36;
+    --admin-text: #27272A;
     --admin-muted: #64748B;
     --admin-border: #E2E8F0;
     /* Change ONCE here: 0px = Full Square | 4px = Sharp Editorial | 8px = Soft */

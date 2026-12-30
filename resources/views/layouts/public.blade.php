@@ -151,6 +151,7 @@
     @php $appCssUrl = asset('css/app.min.css').'?v='.(is_file(public_path('css/app.min.css')) ? filemtime(public_path('css/app.min.css')) : '1'); @endphp
     <link rel="preload" as="style" href="{{ $appCssUrl }}" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="{{ $appCssUrl }}"></noscript>
+    @include('partials.theme-vars')
     <style>
         /* Global Hindi / Devanagari Typography Fix: prevents matra clipping & line overlap */
         html[lang="hi"] body {
