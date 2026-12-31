@@ -66,10 +66,10 @@
 
                 {{-- Live Website Color Theme Picker (No Code / No Rebuild Needed) --}}
                 @php
-                    $tBrand = old('settings.theme_brand_color', $values['theme_brand_color'] ?? '#C2410C') ?: '#C2410C';
-                    $tPrimary = old('settings.theme_primary_color', $values['theme_primary_color'] ?? '#18181B') ?: '#18181B';
-                    $tPaper = old('settings.theme_paper_color', $values['theme_paper_color'] ?? '#FAF9F6') ?: '#FAF9F6';
-                    $tInk = old('settings.theme_ink_color', $values['theme_ink_color'] ?? '#27272A') ?: '#27272A';
+                    $tBrand = old('settings.theme_brand_color', $values['theme_brand_color'] ?? '#E9781C') ?: '#E9781C';
+                    $tPrimary = old('settings.theme_primary_color', $values['theme_primary_color'] ?? '#172B4D') ?: '#172B4D';
+                    $tPaper = old('settings.theme_paper_color', $values['theme_paper_color'] ?? '#F7F8FA') ?: '#F7F8FA';
+                    $tInk = old('settings.theme_ink_color', $values['theme_ink_color'] ?? '#242B36') ?: '#242B36';
                 @endphp
                 <div class="grid gap-4 border border-slate-200 bg-paper/70 p-4" data-theme-picker>
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -79,16 +79,20 @@
                         </div>
                     </div>
 
-                    <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
                         @foreach ([
+                            ['GyanOrbit Classic', '#E9781C', '#172B4D', '#F7F8FA', '#242B36'],
                             ['Terracotta Ink', '#C2410C', '#18181B', '#FAF9F6', '#27272A'],
                             ['Editorial Royal', '#2563EB', '#0B132B', '#F8FAFC', '#1E293B'],
                             ['FT Deep Teal', '#0D7377', '#1C2526', '#FFFBF5', '#2D3748'],
-                            ['Emerald Trust', '#047857', '#111827', '#F6F8F7', '#334155'],
+                            ['Gold & Slate', '#B58A55', '#202A35', '#F7F7F5', '#343A40'],
                         ] as [$label, $b, $p, $bg, $ink])
+                            @php
+                                $isCurrentPreset = strtoupper($tBrand) === $b && strtoupper($tPrimary) === $p && strtoupper($tPaper) === $bg && strtoupper($tInk) === $ink;
+                            @endphp
                             <button type="button" data-theme-preset data-brand="{{ $b }}" data-primary="{{ $p }}" data-paper="{{ $bg }}" data-ink="{{ $ink }}"
-                                class="flex items-center justify-between gap-2 border border-slate-300 bg-white px-3 py-2 text-left text-xs font-semibold text-navy transition hover:border-brand">
-                                <span>{{ $label }}</span>
+                                class="flex items-center justify-between gap-2 border px-3 py-2 text-left text-xs font-semibold text-navy transition hover:border-brand {{ $isCurrentPreset ? 'border-brand bg-paper ring-1 ring-brand' : 'border-slate-300 bg-white' }}">
+                                <span class="truncate">{{ $label }}</span>
                                 <span class="flex shrink-0 items-center gap-1">
                                     <span class="h-3.5 w-3.5 border border-slate-300" style="background: {{ $p }};"></span>
                                     <span class="h-3.5 w-3.5 border border-slate-300" style="background: {{ $b }};"></span>
